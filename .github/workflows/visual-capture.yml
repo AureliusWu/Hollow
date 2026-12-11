@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install X11 / software GL dependencies
         shell: bash
         run: |
@@ -73,7 +73,7 @@ jobs:
           test "$(find build/visual-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 13
           for png in build/visual-captures/*.png; do test -s "$png"; done
       - name: Upload actual game images
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Game2-Actual-Render-Screenshots
           path: build/visual-captures/*.png
@@ -93,7 +93,7 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:|FREE_ROAM_CAPTURE_FAILED:' /tmp/free-roam-visual.log; then exit 1; fi
           grep -q 'FREE_ROAM_CAPTURE_OK: 11' /tmp/free-roam-visual.log
           test "$(find build/free-roam-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 11
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Game2-Free-Roam-Regression
@@ -114,7 +114,7 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:|SCHOOL_CAPTURE_FAILED:' /tmp/school-visual.log; then exit 1; fi
           grep -q 'SCHOOL_CAPTURE_OK: 4' /tmp/school-visual.log
           test "$(find build/school-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Game2-School-Regression
@@ -136,7 +136,7 @@ jobs:
           grep -q 'PLAYER_JOURNEY_OK: 16' /tmp/player-journey.log
           test "$(find build/player-journey -maxdepth 1 -name '*.png' | wc -l)" -eq 16
           test -s build/player-journey/journey.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Game2-Player-Journey
@@ -157,7 +157,7 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:|INQUIRY_FAILED:' /tmp/inquiry-visual.log; then exit 1; fi
           grep -q 'INQUIRY_OK:' /tmp/inquiry-visual.log
           test "$(find build/inquiry-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 11
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Game2-v20-Inquiry-Regression
@@ -166,7 +166,7 @@ jobs:
           if-no-files-found: error
       - name: Preserve failed renderer diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Game2-Renderer-Failure-Logs
           path: |
