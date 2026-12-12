@@ -161,6 +161,24 @@ func _run() -> void:
     # Minimum supported window + actual focus-follow scroll and Enter.
     root.size = Vector2i(640, 360)
     await process_frame
+    game._journal_evidence()
+    for i in range(4):
+        await process_frame
+    var archive: ScrollContainer = game.modal_stack.get_parent()
+    for id in game.EVIDENCE:
+        if not game.collected.has(id):
+            continue
+        await _key(KEY_TAB)
+        var focused := root.gui_get_focus_owner()
+        if not _check(focused is Label and focused.text.begins_with("【" + game.EVIDENCE[id]["name"] + "】"), "Skipped evidence: " + id):
+            return
+        if not _check(archive.get_global_rect().grow(1.0).encloses(focused.get_global_rect()), "Evidence outside viewport: " + id):
+            return
+    if not _check(archive.scroll_vertical > 0, "Long evidence archive did not scroll"):
+        return
+    await _key(KEY_TAB)
+    if not _check(root.gui_get_focus_owner() is Button and root.gui_get_focus_owner().text == "返回调查", "Cannot leave evidence list with keyboard"):
+        return
     game._inquiry_select("origin")
     await _click("＋ 林小禾的练声簿")
     await _click("＋ 21:47 的录音")
