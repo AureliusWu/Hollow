@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-godot
       - name: Import and validate scripts (strict errors)
         shell: bash
@@ -99,7 +99,7 @@ jobs:
 
       - name: Preserve failed test diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Game2-Test-Failure-Logs
           path: /tmp/godot-*.log
@@ -112,7 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-godot
         with:
           windows-templates: 'true'
@@ -130,7 +130,7 @@ jobs:
             exit 1
           fi
           test -s build/Game2.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Game2-Windows-x64
           path: build/
@@ -138,7 +138,7 @@ jobs:
           retention-days: 14
       - name: Preserve failed export diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Game2-Export-Failure-Logs
           path: /tmp/build-*.log
@@ -150,8 +150,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           name: Game2-Windows-x64
           path: build/package
@@ -168,7 +168,7 @@ jobs:
       - name: Test Windows filesystem and actual exported EXE
         shell: pwsh
         run: ./tests/windows_persistence.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Game2-Windows-Acceptance
