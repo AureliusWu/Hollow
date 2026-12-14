@@ -453,7 +453,7 @@ func _menu() -> void:
 
 func _controls() -> void:
     var stack := _begin_modal("操作与方位提示")
-    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键选择，Enter 确认。\n\n方位提示按当前调查进度显示方向与距离，可随时关闭。", 240)
+    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n方位提示按当前调查进度显示方向与距离，可随时关闭。", 240)
     _add_button(stack, "关闭方位提示" if guidance_enabled else "开启方位提示", Callable(self, "_toggle_guidance"))
     _add_button(stack, "返回菜单", Callable(self, "_menu"))
 
@@ -868,13 +868,25 @@ func _journal_evidence() -> void:
     evidence_list.add_theme_constant_override("separation", 10)
     evidence_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     stack.add_child(evidence_list)
+    # Keep the text in place when moving the reading marker between entries.
+    var paper := StyleBoxFlat.new()
+    paper.set_content_margin_all(8.0)
+    paper.bg_color = Color(0.85, 0.87, 0.83, 0.04)
+    var marker := paper.duplicate() as StyleBoxFlat
+    marker.bg_color = Color(0.98, 0.83, 0.58, 0.13)
+    marker.border_color = Color(0.98, 0.83, 0.58)
+    marker.border_width_left = 3
     var discovered_count: int = 0
     for id in EVIDENCE.keys():
         if not collected.has(id):
             continue
         discovered_count += 1
         var item: Dictionary = EVIDENCE[id]
-        _add_text(evidence_list, "【" + item["name"] + "】\n" + item["text"], 82)
+        var entry := _add_text(evidence_list, "【" + item["name"] + "】\n" + item["text"], 82)
+        entry.focus_mode = Control.FOCUS_ALL
+        entry.add_theme_stylebox_override("normal", paper)
+        entry.focus_entered.connect(entry.add_theme_stylebox_override.bind("normal", marker))
+        entry.focus_exited.connect(entry.add_theme_stylebox_override.bind("normal", paper))
     if discovered_count == 0:
         _add_text(evidence_list, "还没有收集任何线索。先调查街道上的寻人启事。", 100)
     _add_button(stack, "返回调查", Callable(self, "_close_modal"))
