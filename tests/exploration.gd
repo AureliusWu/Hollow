@@ -84,6 +84,23 @@ func _run() -> void:
     if not Interaction.choose(eye, hidden, game.get_world_3d().direct_space_state).is_empty():
         _fail("Solid shop wall no longer blocks investigation")
         return
+    # The best-aligned object is behind the wall. It cannot suppress a visible
+    # candidate, and tied visible objects keep their authored order.
+    var open_point := eye.global_position - eye.global_transform.basis.z * 0.8
+    var side_point := open_point + eye.global_transform.basis.x * 0.42
+    var candidates: Array[Dictionary] = [
+        hidden[0],
+        {"id": "visible", "position": side_point},
+        {"id": "tied", "position": side_point},
+    ]
+    var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+    if Interaction.choose(eye, candidates, space).get("id") != "visible":
+        _fail("An occluded candidate or later tie displaced the visible clue")
+        return
+    candidates.append({"id": "center", "position": open_point})
+    if Interaction.choose(eye, candidates, space).get("id") != "center":
+        _fail("A later, better visible clue was not considered")
+        return
     # Recovery uses the current zone's entry point and removes falling velocity.
     var entry_point: Vector3 = actor.safe_position
     actor.global_position = Vector3(60, -10, 60)
