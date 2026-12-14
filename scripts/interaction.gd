@@ -25,6 +25,11 @@ static func choose(
         var alignment: float = forward.dot(delta / distance)
         if alignment < MIN_ALIGNMENT:
             continue
+        # Only an unobstructed candidate updates best_score. A lower score (or
+        # a tie) cannot win, so avoid allocating and casting another physics ray.
+        var score: float = alignment * 6.0 - distance * 0.40
+        if score <= best_score:
+            continue
         var query := PhysicsRayQueryParameters3D.create(origin, target, 1)
         query.collide_with_areas = false
         var hit: Dictionary = space.intersect_ray(query)
@@ -33,8 +38,6 @@ static func choose(
             var own_target: bool = entry.has("target_rid") and hit.get("rid") == entry["target_rid"]
             if not own_target and hit_distance < distance - 0.12:
                 continue
-        var score: float = alignment * 6.0 - distance * 0.40
-        if score > best_score:
-            best_score = score
-            best = entry
+        best_score = score
+        best = entry
     return best
