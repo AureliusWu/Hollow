@@ -209,10 +209,6 @@ static func _equipment(root: Node3D) -> void:
             Color(0.14, 0.20, 0.20), "bakelite")
         _disk(root, Vector3(x, 2.02, -2.193), 0.071, 0.025,
             Color(0.77, 0.68, 0.46), "brass")
-        for i in range(5):
-            var angle: float = TAU * float(i) / 5.0
-            _disk(root, Vector3(x + cos(angle) * 0.17, 2.02 + sin(angle) * 0.17, -2.194),
-                0.029, 0.013, Color(0.24, 0.28, 0.27), "steel")
     _box(root, Vector3(1.86, 1.63, -2.18), Vector3(0.72, 0.15, 0.07),
         Color(0.21, 0.23, 0.22), "bakelite")
     for i in range(5):
@@ -230,6 +226,7 @@ static func _equipment(root: Node3D) -> void:
             var x: float = 4.07 + float(k) * 0.17
             _box(root, Vector3(x, y + 0.21, -2.72), Vector3(0.13, 0.38, 0.11),
                 Color(0.49 + 0.025 * float((i + k) % 4), 0.42, 0.32), "bakelite")
+    _box(root, Vector3(4.51,2.67,-2.67), Vector3(1.41,0.35,0.084), Color("45544b"), "wood")
     _text(root, "原始磁带 / 2003", Vector3(4.51, 2.67, -2.61), 19,
         Color(0.78, 0.70, 0.53))
 

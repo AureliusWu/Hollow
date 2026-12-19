@@ -107,6 +107,10 @@ static func leads(found: Dictionary) -> String:
         lines.append("镇小学 · 教室的交接簿与练习本仍可调查。")
     if not found.has("ritual"):
         lines.append("祠堂 · 桌上的残页可帮助理解当地的说法。")
+    if not found.has("tablet"):
+        lines.append("祠堂 · 留意供桌正中的牌位。")
+    if not found.has("ferry_manifest"):
+        lines.append("河埠候船室 · 靠窗的桌上有渡船开航记录。")
     if found.has("tape") and not found.has("phone_whisper"):
         lines.append("镇中心 · 回到公用电话旁，核查听到的动静。")
     for person in FOLLOWUPS:
@@ -114,7 +118,7 @@ static func leads(found: Dictionary) -> String:
             if has_all(found, item["requires"]) and not found.has(item["result"]):
                 lines.append(("吴婶 · " if person == "npc_shop" else "陈站长 · ") + item["label"])
     if lines.is_empty():
-        return "可发现材料与追问均已记录。回到关联板核查结论；失踪者去向仍待后续调查。"
+        return "六处旧址的走访和追问已经记录。到关联板检查尚未归档的疑点。"
     return "\n\n".join(lines)
 
 static func dossier(found: Dictionary, finished: bool) -> String:
@@ -125,7 +129,14 @@ static func dossier(found: Dictionary, finished: bool) -> String:
             lines.append(thread["text"])
     lines.append("\n【材料与证词】")
     lines.append("已记录 %d / 4 条出示材料后的补充证词。" % followup_count(found))
-    lines.append("\n【仍待核查】\n林小禾的去向、异常声音的来源，以及相似声音背后是否是同一个人，仍未得到证明。" if finished else "从镇口记录开始，分别检查实物与证词，再建立关联。")
+    if found.has("return_verified"):
+        lines.append("【已核实的去向】\n接诊与撤寻记录互相印证。林小禾当晚在东岸与家属会合。")
+    elif finished:
+        lines.append("【去向待核实】\n去镇小查校务交接簿，沿救护渡船的记录追查孩子的下落。")
+    else:
+        lines.append("从镇口记录开始，分别检查实物与证词，再建立关联。")
+    if finished:
+        lines.append("【仍待核查】\n相似声音的来源和门外来人的身份仍未得到证明。")
     return "\n\n".join(lines)
 
 static func followup_count(found: Dictionary) -> int:

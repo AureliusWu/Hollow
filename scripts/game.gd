@@ -11,80 +11,19 @@ const Landmarks = preload("res://scripts/landmarks.gd")
 const CaseBoard = preload("res://scripts/case_board.gd")
 const ConversationStage = preload("res://scripts/conversation_stage.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
-const EVIDENCE := {
-    "poster": {
-        "name": "寻人启事",
-        "text": "2003 年 7 月 17 日，21:10。林小禾，女，11 岁，于镇小学放学后失踪。告示右下角的印章颜色异常新。"
-    },
-    "ledger": {
-        "name": "小卖部账本",
-        "text": "7 月 20 日，林小禾赊购汽水一瓶。日期比寻人启事晚三天。字迹与其他记录相同。"
-    },
-    "log": {
-        "name": "广播站值班日志",
-        "text": "2003 年 7 月 17 日，22:16。临时播报寻人启事。值班员写着：播完以后，镇上有人敲门。"
-    },
-    "tape": {
-        "name": "21:47 的录音",
-        "text": "一盘标注 21:47 的旧磁带上，清晰地录着林小禾的声音：『有人替我回家了。』录音比 22:16 的寻人广播更早。"
-    },
-    "ritual": {
-        "name": "封声残页",
-        "text": "地方仪式的残本记载：夏夜封声，不呼全名，不以铜喉代人传名。后有批注：『它记下声，却不识人。』"
-    },
-    "calendar": {
-        "name": "小卖部旧日历",
-        "text": "撕到 2003 年七月的挂历还在墙上，背面写着：『小禾说她已经回家了，不要再找她。』墨迹看起来不像二十多年前留下的。"
-    },
-    "broadcast_notice": {
-        "name": "广播站停播通知",
-        "text": "镇广播站在 2003 年 7 月 18 日接到停播通知：『午夜起禁止寻人广播，禁止连续三次宣读同一姓名。』通知上的签字无法辨认。"
-    },
-    "tablet": {
-        "name": "无名牌位",
-        "text": "祠堂正中的牌位没有姓氏，只有两个深浅不同的刻痕。香灰沿桌边排成整齐的线，像有人在数经过这里的声音。"
-    },
-    "shop_testimony": {
-        "name": "吴婶的证词",
-        "text": "7 月 20 日小卖部账本上的林小禾，是吴婶丈夫隔着卷帘门听人报出的名字。吴婶没有看见小禾本人。姓名记录不等于在场证明。"
-    },
-    "radio_testimony": {
-        "name": "陈站长的证词",
-        "text": "21:47 听到的是广播站内线监听设备的声音，当时没有对全镇播放。22:16 才正式播报寻人启事；这两个时间对应不同事件。"
-    },
-    "town_echo": {
-        "name": "镇中心的回声",
-        "text": "从广播站回到街上时，原本空荡的巷口响起三次敲门声。广播喇叭没有接电，却传来一句：『怀声镇的乡亲，请不要回答。』声音与录音内的异常节奏一致。"
-    },
-    "phone_whisper": {
-        "name": "无人的公用电话",
-        "text": "广播站的录音之后，公用电话竟然自己响了三声。听筒里没有语言，只有与林小禾录音同样的断续节拍。电话线已被剪断，柜体上仍贴着『九月起撤机』的旧告示。"
-    },
-    "school_register": {
-        "name": "小学夜间交接簿",
-        "text": "2003 年 7 月 17 日，暑期播音训练晚课于 20:30 结束。20:43，老师在交接簿上登记林小禾独自离校。21:10 发布寻人启事。交接簿能证明离校时间，无法说明之后谁跟她说过话。"
-    },
-    "school_notebook": {
-        "name": "林小禾的练声簿",
-        "text": "林小禾在广播练习本边缘写着：『我念完一句，机器里总有个声音比我慢一点；我停下，它还在接着念。』这只是孩子的记录，尚不能证实声音来自何处。"
-    },
-    "identity_check": {
-        "name": "证据互证：名字与目击",
-        "text": "学校交接簿记录她 7 月 17 日 20:43 离校，7 月 20 日小卖部账本却出现她的名字。吴婶指出记账来自隔门传来的自报姓名，没有任何人确认报名字的是林小禾本人。账本不能证明失踪者返回。"
-    },
-    "broadcast_crosscheck": {"name": "关联：声音出现与全镇传播", "text": Inquiry.THREADS["broadcast"]["text"]},
-    "voice_boundary": {"name": "关联：练声与回声", "text": Inquiry.THREADS["origin"]["text"]},
-    "notice_crosscheck": {"name": "关联：播报与停播通知", "text": Inquiry.THREADS["notice"]["text"]},
-    "ritual_boundary": {"name": "关联：禁忌与电话", "text": Inquiry.THREADS["folklore"]["text"]},
-    "shop_door_account": {"name": Inquiry.FOLLOWUPS["npc_shop"][0]["label"], "text": Inquiry.FOLLOWUPS["npc_shop"][0]["text"]},
-    "calendar_testimony": {"name": Inquiry.FOLLOWUPS["npc_shop"][1]["label"], "text": Inquiry.FOLLOWUPS["npc_shop"][1]["text"]},
-    "practice_testimony": {"name": Inquiry.FOLLOWUPS["npc_radio"][0]["label"], "text": Inquiry.FOLLOWUPS["npc_radio"][0]["text"]},
-    "notice_testimony": {"name": Inquiry.FOLLOWUPS["npc_radio"][1]["label"], "text": Inquiry.FOLLOWUPS["npc_radio"][1]["text"]},
-    "ledger_crosscheck": {
-        "name": "账本与证词的互证",
-        "text": "7 月 20 日账本确实记下了“林小禾”，但吴婶没有目击本人；写下名字的人只听见卷帘门外有人自报姓名。记录证明有人报出了名字，不能证明失踪者已回来。声音、名字与本人，必须分别核对。"
-    }
-}
+const Atmosphere = preload("res://scripts/sets/atmosphere.gd")
+const CaseSequence = preload("res://scripts/case/return_investigation.gd")
+const Scope = preload("res://scripts/ui/oscilloscope.gd")
+const ReturnFile = preload("res://scripts/case/return_file.gd")
+const Options = preload("res://scripts/options/player_options.gd")
+const OptionsView = preload("res://scripts/options/options_view.gd")
+const FieldHud = preload("res://scripts/ui/field_hud.gd")
+const Folio = preload("res://scripts/ui/folio.gd")
+const Timeline = preload("res://scripts/ui/timeline.gd")
+const FieldRoutes = preload("res://scripts/case/field_routes.gd")
+const TownMap = preload("res://scripts/ui/town_map.gd")
+const Ink = preload("res://scripts/ui/ink.gd")
+const EVIDENCE = preload("res://scripts/case/evidence.gd").ENTRIES
 const REQUIRED := ["poster", "ledger", "log", "tape"]
 
 @onready var player: CharacterBody3D = $Player
@@ -95,7 +34,7 @@ var ambience
 var current_zone: String = "street"
 var collected: Dictionary = {}
 var finished: bool = false
-var save_path: String = "user://case01-save.json"
+var save_path: String = SaveStore.CURRENT
 var persistence_enabled: bool = true
 var save_error: String = ""
 var save_recovered: bool = false
@@ -103,7 +42,14 @@ var focus_id: String = ""
 var active_witness: String = ""
 
 var layer: CanvasLayer
-var hud: Control
+var hud: FieldHud
+var folio := Folio.new()
+var options := Options.new()
+var resume_zone := "street"
+var page := ""
+var normal_session := false
+var continuation: CaseSequence
+var lighting := Atmosphere.new()
 var title_label: Label
 var help_label: Label
 var objective_label: Label
@@ -119,16 +65,24 @@ var modal: PanelContainer
 var modal_stack: VBoxContainer
 var navigation_label: Label
 var guidance_enabled: bool = false
+var map_pin := {}
 var inquiry_thread: String = ""
 var inquiry_pair: Array = []
 var conversation_stage = ConversationStage.new()
 
 func _ready() -> void:
-    # The exported QA route uses the real scene and input stack, with an empty,
-    # non-persistent investigation. It cannot be passed arbitrary scripts.
-    if OS.get_cmdline_user_args().has("--qa-journey"):
-        persistence_enabled = false
+    # No arbitrary script paths or player records are accepted by the QA modes.
+    var args := OS.get_cmdline_user_args()
+    if not args.has("--qa-persistence") and (args.has("--qa-journey") or args.has("--qa-case")):
+        var full := args.has("--qa-case")
+        persistence_enabled = full
+        if full:
+            var suffix := "paper" if args.has("--paper") else "air"
+            var folder := "user://qa/case-" + suffix + "-" + str(ProjectSettings.get_setting("application/config/version"))
+            save_path = folder.path_join("run-%d-%d.json" % [OS.get_process_id(), Time.get_unix_time_from_system()])
         var journey: Node = load("res://tests/journey_runner.gd").new()
+        journey.set("full_case", full)
+        journey.set("paper_outcome", args.has("--paper"))
         journey.set("game", self)
         get_tree().root.add_child.call_deferred(journey)
     # Fixed, opt-in QA entry: official export templates ignore --script overrides.
@@ -144,8 +98,14 @@ func _ready() -> void:
     get_window().content_scale_size = Vector2i.ZERO
     get_window().min_size = Vector2i(640, 360)
     get_window().title = str(ProjectSettings.get_setting("application/config/name")) + " · v" + str(ProjectSettings.get_setting("application/config/version"))
+    normal_session = persistence_enabled and save_path == SaveStore.CURRENT and get_tree().current_scene == self
+    options.initialize(normal_session)
+    options.apply_to_player(player, eye)
+    if normal_session:
+        options.apply_to_window(get_window(), true)
+    continuation = CaseSequence.new(self)
     _load_save()
-    _setup_lighting()
+    lighting.setup(self)
     world = WorldBuilder.new()
     world.name = "World"
     add_child(world)
@@ -153,7 +113,7 @@ func _ready() -> void:
     ambience.name = "Ambience"
     add_child(ambience)
     _create_ui()
-    _go_to("street", true)
+    _go_to(resume_zone, true)
     get_viewport().size_changed.connect(_resize_ui)
     tree_exiting.connect(conversation_stage.finish)
     if save_recovered:
@@ -163,266 +123,59 @@ func _ready() -> void:
     elif save_error != "":
         _message("调查记录暂时无法读取", save_error + "\n\n本次从镇口开始调查。")
         return
-    if finished:
-        _message("《旧梦乡》· 广播里的人",
-            "你已经揭开了这起案件的第一层矛盾。\n\n档案与线索仍然保留。按 J 可以重新阅读调查笔记。")
+    if not collected.is_empty():
+        var end_id := ReturnFile.ending(collected)
+        var task := ReturnFile.goal(collected, finished)
+        var next := str(task.get("detail", "你仍可以补全走访，回看卷宗，或在调查菜单里重新开始。"))
+        if not end_id.is_empty():
+            next = str(EVIDENCE[end_id]["name"]) + "\n\n" + next
+        _message("续查  /  " + str(ReturnFile.ZONES[current_zone]), "已找回 %d 条记录。\n\n" % collected.size() + next + "\n\n按 J 看笔记，按 M 看地图。")
     else:
-        _message("《旧梦乡》· 广播里的人",
-            "2026 年夏，你收到一盘写有『2003.7.17』的磁带。\n\n磁带中播放着一则寻人启事。录音结束前，有人用你的声音说：『回来看看。』\n\n你来到怀声镇。街道与二十三年前一模一样。\n\n调查那则寻人广播，弄清当年究竟发生了什么。")
-
-func _setup_lighting() -> void:
-    var environment := WorldEnvironment.new()
-    environment.name = "WorldEnvironment"
-    var env := Environment.new()
-    env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.36, 0.43, 0.46)
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.75, 0.74, 0.66)
-    env.ambient_light_energy = 0.55
-    env.fog_enabled = true
-    env.fog_light_color = Color(0.46, 0.45, 0.42)
-    env.fog_density = 0.009
-    environment.environment = env
-    add_child(environment)
-    var sunlight := DirectionalLight3D.new()
-    sunlight.name = "Sunlight"
-    sunlight.rotation_degrees = Vector3(-45.0, -24.0, 0.0)
-    sunlight.light_color = Color(1.0, 0.78, 0.56)
-    sunlight.light_energy = 0.9
-    sunlight.shadow_enabled = true
-    add_child(sunlight)
+        _message("序  /  寄来的磁带", "2026 年夏。信箱里躺着一盘旧磁带，标签上是二十三年前的日期。\n\n广播员正念着一则寻人启事。磁带快转到头时，你听见自己的声音。\n\n“回来看看。”\n\n长途车停在怀声镇。街边的汽水还是五毛钱一瓶。")
 
 func _create_ui() -> void:
     layer = CanvasLayer.new()
     add_child(layer)
-    hud = Control.new()
-    hud.set_anchors_preset(Control.PRESET_FULL_RECT)
-    hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud = FieldHud.new()
     layer.add_child(hud)
-    title_label = Label.new()
-    title_label.position = Vector2(22, 18)
-    title_label.add_theme_font_size_override("font_size", 24)
-    title_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.67))
-    hud.add_child(title_label)
-    help_label = Label.new()
-    help_label.position = Vector2(24, 58)
-    help_label.text = "WASD 移动 · E/F 调查 · J 笔记 · H 方位提示 · F12 截图 · Esc 菜单"
-    help_label.add_theme_font_size_override("font_size", 16)
-    help_label.add_theme_color_override("font_color", Color(0.82, 0.82, 0.77))
-    hud.add_child(help_label)
-    photo_notice = Label.new()
-    photo_notice.anchor_top = 1.0
-    photo_notice.anchor_bottom = 1.0
-    photo_notice.offset_left = 24.0
-    photo_notice.offset_right = 940.0
-    photo_notice.offset_top = -64.0
-    photo_notice.offset_bottom = -22.0
-    photo_notice.add_theme_font_size_override("font_size", 16)
-    photo_notice.add_theme_color_override("font_color", Color(0.94, 0.86, 0.67))
-    photo_notice.visible = false
-    hud.add_child(photo_notice)
-    objective_label = Label.new()
-    objective_label.anchor_left = 1.0
-    objective_label.anchor_right = 1.0
-    objective_label.offset_left = -380.0
-    objective_label.offset_right = -25.0
-    objective_label.offset_top = 20.0
-    objective_label.offset_bottom = 84.0
-    objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    objective_label.add_theme_font_size_override("font_size", 17)
-    objective_label.add_theme_color_override("font_color", Color(0.96, 0.82, 0.60))
-    hud.add_child(objective_label)
-    navigation_label = Label.new()
-    navigation_label.position = Vector2(24, 100)
-    navigation_label.add_theme_font_size_override("font_size", 17)
-    navigation_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    navigation_label.add_theme_color_override("font_color", Color(0.81, 0.85, 0.75))
-    navigation_label.visible = false
-    hud.add_child(navigation_label)
-    crosshair = Label.new()
-    crosshair.text = "·"
-    crosshair.set_anchors_preset(Control.PRESET_CENTER)
-    crosshair.offset_left = -6
-    crosshair.offset_top = -14
-    crosshair.add_theme_font_size_override("font_size", 30)
-    crosshair.add_theme_color_override("font_color", Color(0.96, 0.82, 0.51))
-    hud.add_child(crosshair)
-    prompt_label = Label.new()
-    prompt_label.anchor_left = 0.2
-    prompt_label.anchor_right = 0.8
-    prompt_label.anchor_top = 0.85
-    prompt_label.anchor_bottom = 0.95
-    prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    prompt_label.add_theme_font_size_override("font_size", 24)
-    prompt_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.71))
-    hud.add_child(prompt_label)
-    modal = PanelContainer.new()
-    modal.anchor_left = 0.5
-    modal.anchor_top = 0.5
-    modal.anchor_right = 0.5
-    modal.anchor_bottom = 0.5
-    modal.offset_left = -350
-    modal.offset_top = -240
-    modal.offset_right = 350
-    modal.offset_bottom = 240
-    var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.085, 0.11, 0.13, 0.97)
-    style.border_color = Color(0.55, 0.49, 0.35, 0.85)
-    style.set_border_width_all(2)
-    style.set_corner_radius_all(7)
-    modal.add_theme_stylebox_override("panel", style)
-    modal.visible = false
-    layer.add_child(modal)
-    _layout_modal()
-
-func _layout_modal() -> void:
-    if modal == null:
-        return
-    var view: Vector2 = get_viewport().get_visible_rect().size
-    var half_width: float = minf(350.0, maxf(160.0, (view.x - 36.0) * 0.5))
-    var half_height: float = minf(280.0, maxf(130.0, (view.y - 36.0) * 0.5))
-    modal.anchor_left = 0.5
-    modal.anchor_right = 0.5
-    modal.offset_left = -half_width
-    modal.offset_right = half_width
-    if witness_panel_mode and view.x >= 1100.0:
-        modal.anchor_left = 1.0
-        modal.anchor_right = 1.0
-        modal.offset_left = -minf(420.0, view.x * 0.36) - 22.0
-        modal.offset_right = -22.0
-    modal.offset_top = -half_height
-    modal.offset_bottom = half_height
-    modal.anchor_top = 0.5
-    modal.anchor_bottom = 0.5
-    if witness_panel_mode and view.x < 1100.0:
-        modal.anchor_left = 0.0
-        modal.anchor_right = 1.0
-        modal.anchor_top = 1.0
-        modal.anchor_bottom = 1.0
-        modal.offset_left = 18.0
-        modal.offset_right = -18.0
-        modal.offset_top = -minf(350.0, view.y * 0.56)
-        modal.offset_bottom = -18.0
-    if modal_stack != null:
-        modal_stack.custom_minimum_size.x = 0
-    # Keep the objective away from the controls and title in smaller windows.
-    help_label.offset_right = view.x - 24.0
-    help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    objective_label.offset_left = -minf(360.0, view.x - 48.0)
-    objective_label.offset_top = 100.0 if view.x < 1100.0 else 20.0
-    objective_label.offset_bottom = objective_label.offset_top + 64.0
-    photo_notice.offset_right = view.x - 24.0
-    photo_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    navigation_label.position.y = 158.0 if view.x < 1100.0 else 100.0
-    navigation_label.size.x = view.x - 48.0
-    title_label.visible = not modal.visible or view.x >= 1100.0
+    title_label = hud.location
+    help_label = hud.controls
+    photo_notice = hud.message
+    objective_label = hud.objective
+    navigation_label = hud.guidance
+    crosshair = hud.crosshair
+    prompt_label = hud.prompt
+    hud.enhanced = options.values.contrast == 1
+    modal = folio.setup(self, layer)
 
 func _resize_ui() -> void:
-    _layout_modal()
+    folio.layout()
     conversation_stage.reframe()
 
-func _begin_modal(heading: String, witness_panel: bool = false) -> VBoxContainer:
+func _begin_modal(heading: String, witness_panel: bool = false, wide := false) -> VBoxContainer:
     if not witness_panel:
         conversation_stage.finish()
         _set_witness_speaking("")
+    if page == "sync":
+        ambience.stop_tape()
     witness_panel_mode = witness_panel
-    _layout_modal()
-    for old in modal.get_children():
-        modal.remove_child(old)
-        old.queue_free()
-    var margin := MarginContainer.new()
-    margin.add_theme_constant_override("margin_left", 20)
-    margin.add_theme_constant_override("margin_right", 20)
-    margin.add_theme_constant_override("margin_top", 16)
-    margin.add_theme_constant_override("margin_bottom", 16)
-    modal.add_child(margin)
-    var frame := VBoxContainer.new()
-    frame.add_theme_constant_override("separation", 12)
-    margin.add_child(frame)
-    var header := HBoxContainer.new()
-    frame.add_child(header)
-    var title := Label.new()
-    title.text = heading
-    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    title.add_theme_font_size_override("font_size", 24 if witness_panel else 26)
-    title.add_theme_color_override("font_color", Color(0.98, 0.83, 0.58))
-    header.add_child(title)
-    var close := Button.new()
-    close.text = "×"
-    close.tooltip_text = "关闭 · Esc"
-    close.custom_minimum_size = Vector2(36, 36)
-    close.focus_mode = Control.FOCUS_NONE
-    close.add_theme_font_size_override("font_size", 26)
-    close.pressed.connect(_close_modal)
-    header.add_child(close)
-    var stack := VBoxContainer.new()
-    modal_stack = stack
-    stack.add_theme_constant_override("separation", 14)
-    stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    var scroller := ScrollContainer.new()
-    scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    scroller.follow_focus = true
-    scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    frame.add_child(scroller)
-    scroller.add_child(stack)
-    modal.visible = true
-    title_label.visible = get_viewport().get_visible_rect().size.x >= 1100.0
-    help_label.visible = false
-    objective_label.visible = false
-    navigation_label.visible = false
-    prompt_label.text = ""
-    crosshair.visible = false
+    page = ""
+    modal_stack = folio.show(heading, witness_panel, wide)
+    hud.set_modal(true)
+    focus_id = ""
     player.can_move = false
     player.velocity = Vector3.ZERO
     Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-    return stack
+    return modal_stack
 
 func _add_text(parent: Node, value: String, minimum_height: float = 140.0) -> Label:
-    var label := Label.new()
-    label.text = value
-    label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-    label.custom_minimum_size = Vector2(0, minimum_height)
-    label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    label.add_theme_font_size_override("font_size", 19)
-    label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.83))
-    parent.add_child(label)
-    return label
+    return folio.paragraph(parent, value, minimum_height)
 
 func _add_button(parent: Node, name: String, callback: Callable) -> Button:
-    var button := Button.new()
-    button.text = name
-    button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    button.custom_minimum_size = Vector2(0, 42)
-    button.add_theme_font_size_override("font_size", 18)
-    parent.add_child(button)
-    button.pressed.connect(callback)
-    # Only the first button owns initial focus; arrows/Tab navigate the rest.
-    var first_button: bool = true
-    for sibling in parent.get_children():
-        if sibling is Button and sibling != button:
-            first_button = false
-            break
-    if first_button:
-        button.grab_focus()
-        _focus_choice.call_deferred(button)
-    return button
+    return folio.action(parent, name, callback)
 
 func _focus_choice(button: Button) -> void:
-    # Containers compute text wrapping and scroll extents after construction.
-    await get_tree().process_frame
-    await get_tree().process_frame
-    if not is_instance_valid(button) or not button.is_inside_tree():
-        return
-    button.grab_focus()
-    var ancestor: Node = button.get_parent()
-    while ancestor != null:
-        if ancestor is ScrollContainer:
-            ancestor.ensure_control_visible(button)
-            return
-        ancestor = ancestor.get_parent()
+    folio.focus(button)
 
 func _message(title: String, content: String) -> void:
     var stack := _begin_modal(title)
@@ -433,17 +186,21 @@ func _close_modal() -> void:
     inquiry_thread = ""
     inquiry_pair.clear()
     conversation_stage.finish()
+    if page == "sync":
+        ambience.stop_tape()
+    continuation.reset()
     if tape_active:
         tape_active = false
         tape_step = -1
         ambience.stop_tape()
         _set_mood(collected.has("tape"))
     _set_witness_speaking("")
-    modal.visible = false
-    title_label.visible = true
-    help_label.visible = true
-    objective_label.visible = true
-    crosshair.visible = true
+    options.stop_voice()
+    page = ""
+    folio.hide()
+    hud.set_modal(false)
+    _update_location_label()
+    _update_objective()
     player.can_move = true
     Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
@@ -454,13 +211,102 @@ func _menu() -> void:
         _add_text(stack, "调查进度暂未保存 · " + save_error, 64)
         _add_button(stack, "重试保存当前调查", Callable(self, "_retry_save"))
     _add_button(stack, "调查笔记", Callable(self, "_journal"))
+    _add_button(stack, "怀声镇地图", _town_map)
     _add_button(stack, "操作与方位提示", Callable(self, "_controls"))
+    _add_button(stack, "画面、操作与声音", _options)
+    _add_button(stack, "制作与许可", _credits)
     _add_button(stack, "重新开始调查", Callable(self, "_confirm_restart"))
-    _add_button(stack, "退出游戏", func(): get_tree().quit())
+    if normal_session:
+        _add_button(stack, "返回标题画面", _return_to_title)
+    _add_button(stack, "退出游戏", _exit_game)
+
+func _return_to_title() -> void:
+    if not normal_session or (save_error != "" and not _save()):
+        _menu()
+        return
+    options.stop_voice()
+    if get_tree().change_scene_to_file("res://scenes/title.tscn") != OK:
+        _message("标题暂时无法打开", "本次调查仍然保留，可继续游玩。")
+
+func _credits() -> void:
+    var stack := _begin_modal("旧梦乡  /  广播里的人")
+    _add_text(stack, "第一案    广播里的人\nAureliusWu    ·    Hollow\n\n虚构的怀声镇，二〇〇三年夏。剧中人物、地点及“封声”习俗均为虚构。\n\nGodot 4.7.2   /   原创场景、角色与合成音效\n文字采用 Noto Sans SC 与 Noto Serif SC 的字重子集。开启广播读白时调用本机中文语音。\n\n随包附有程序、字体与引擎许可。")
+    _add_button(stack, "继续走访", _close_modal)
+    _add_button(stack, "调查菜单", _menu)
+
+func _exit_game() -> void:
+    if save_error != "" and not _save():
+        var stack := _begin_modal("有尚未保存的记录")
+        _add_text(stack, save_error + "\n退出将失去本次未能保存的进度。")
+        _add_button(stack, "返回调查菜单", _menu)
+        _add_button(stack, "放弃未保存的进度并退出", func(): get_tree().quit())
+        return
+    get_tree().quit()
+
+func _options(focus: String = "window") -> void:
+    var stack := _begin_modal("设置   /   左右键切换")
+    page = "settings"
+    var selected := OptionsView.build(stack, options, _change_option, _menu, focus)
+    _focus_choice.call_deferred(selected)
+
+func _change_option(key: String, direction: int) -> void:
+    options.stop_voice()
+    if key == "reset":
+        options.values = Options.DEFAULTS.duplicate()
+    else:
+        options.cycle(key, direction)
+    options.apply_to_player(player, eye)
+    options.apply_to_window(get_window(), key in ["window", "reset"])
+    hud.enhanced = options.values.contrast == 1
+    if key in ["quality", "motion", "reset"]:
+        world.reduced = options.values.motion == 1
+        world.build_zone(current_zone)
+        _set_mood(collected.has("tape"))
+    if not options.persist():
+        _show_notice("设置仅在本次游戏生效，无法写入配置文件。")
+    _options(key)
+
+func _town_map() -> void:
+    var stack := _begin_modal("旧街地图", false, true)
+    page = "map"
+    var chart := TownMap.new()
+    chart.setup(self)
+    chart.destination.connect(_track_location)
+    stack.add_child(chart)
+    var task := tracked_goal()
+    _add_text(stack, str(task.get("detail", "结案后仍可继续走访和关联证据。")))
+    _add_button(stack, "收起地图  ·  M", _close_modal)
+    if not map_pin.is_empty():
+        _add_button(stack, "清除标记 · 恢复主线指路", _track_location.bind(""))
+    _add_button(stack, "选择走访地点", _choose_route)
+    _add_button(stack, "查阅笔记  ·  J", _journal)
+
+func _choose_route() -> void:
+    var stack := _begin_modal("走访标记")
+    _add_text(stack, "选一个地点，沿箭头步行前往。新记录归档后自动恢复主线指路。")
+    for key in FieldRoutes.LABELS:
+        var pin := FieldRoutes.choose(key, collected, finished)
+        var note: String = "" if pin.name == FieldRoutes.LABELS[key] else "    /    " + str(pin.name)
+        _add_button(stack, str(FieldRoutes.LABELS[key]) + note, _track_location.bind(key))
+    _add_button(stack, "返回地图", _town_map)
+
+func _track_location(key: String) -> void:
+    map_pin = FieldRoutes.choose(key, collected, finished)
+    guidance_enabled = true
+    _close_modal()
+    _update_navigation()
+
+func tracked_goal() -> Dictionary:
+    if not map_pin.is_empty():
+        if collected.has(map_pin.watch) or (map_pin.watch == "" and map_pin.zone == current_zone and current_zone != "street"):
+            map_pin.clear()
+        else:
+            return map_pin
+    return ReturnFile.goal(collected, finished)
 
 func _controls() -> void:
     var stack := _begin_modal("操作与方位提示")
-    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n方位提示按当前调查进度显示方向与距离，可随时关闭。", 240)
+    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记 · M 地图\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n方位提示按当前调查进度显示方向与距离，可随时关闭。", 240)
     _add_button(stack, "关闭方位提示" if guidance_enabled else "开启方位提示", Callable(self, "_toggle_guidance"))
     _add_button(stack, "返回菜单", Callable(self, "_menu"))
 
@@ -470,7 +316,7 @@ func _toggle_guidance() -> void:
 
 func _confirm_restart() -> void:
     var stack := _begin_modal("重新开始调查？")
-    _add_text(stack, "本次线索与时间线会从镇口重新开始。上一份调查记录将保留为备份。", 130)
+    _add_text(stack, "从镇口重新开始将清空本次调查和结案选择。旧进度仅保留到下一次自动保存。", 130)
     _add_button(stack, "保留当前调查 · 返回菜单", Callable(self, "_menu"))
     _add_button(stack, "确认重新开始", Callable(self, "_restart_case"))
 
@@ -484,7 +330,11 @@ func _restart_case() -> void:
         _message("暂时无法重新开始", "新调查未能保存，当前调查进度已保留。\n\n" + save_error)
         return
     collected.clear()
+    map_pin.clear()
+    guidance_enabled = false
     finished = false
+    resume_zone = "street"
+    save_recovered = false
     inquiry_thread = ""
     inquiry_pair.clear()
     _close_modal()
@@ -492,6 +342,9 @@ func _restart_case() -> void:
     _message("重新抵达 · 怀声镇", "你又站在镇口。左侧木告示栏上，寻人启事的印章仍然异常鲜红。\n\nWASD 移动，E 调查。需要方向时可以按 H，按 J 整理笔记。")
 
 func _go_to(zone: String, initial: bool = false) -> void:
+    continuation.reset()
+    options.stop_voice()
+    page = ""
     inquiry_thread = ""
     inquiry_pair.clear()
     conversation_stage.finish()
@@ -503,8 +356,12 @@ func _go_to(zone: String, initial: bool = false) -> void:
     tape_active = false
     tape_step = -1
     var previous: String = current_zone
+    if not ReturnFile.ZONES.has(zone):
+        return
     current_zone = zone
     world.haunted = collected.has("tape")
+    world.resolution = ReturnFile.ending(collected)
+    world.reduced = options.values.motion == 1
     world.build_zone(zone)
     _set_mood(world.haunted)
     ambience.play_zone(zone)
@@ -517,6 +374,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
                     "radio": spawn = Vector3(3.4, 1.01, -8)
                     "shrine": spawn = Landmarks.SHRINE_RETURN
                     "school": spawn = Landmarks.SCHOOL_RETURN
+                    "ferry": spawn = Landmarks.FERRY_RETURN
             player.global_position = spawn
         _:
             player.global_position = Vector3(0, 1.01, 3.1)
@@ -525,8 +383,8 @@ func _go_to(zone: String, initial: bool = false) -> void:
     player.rotation.y = 0
     if zone == "street" and previous == "shrine" and not initial:
         player.rotation.y = PI
-    elif zone == "street" and previous in ["shop", "radio", "school"] and not initial:
-        player.rotation.y = -PI * 0.5 if previous == "shop" else PI * 0.5
+    elif zone == "street" and previous in ["shop", "radio", "school", "ferry"] and not initial:
+        player.rotation.y = -PI * 0.5 if previous in ["shop", "ferry"] else PI * 0.5
     eye.rotation = Vector3.ZERO
     _update_location_label()
     _update_objective()
@@ -536,118 +394,119 @@ func _go_to(zone: String, initial: bool = false) -> void:
         _save()
         ambience.play_radio_anomaly()
         _message("异常记录 · 失声的广播", str(EVIDENCE["town_echo"]["text"]))
+        options.speak("怀声镇的乡亲，请不要回答。")
+    elif not initial and previous != zone and not collected.is_empty():
+        _save()
+
+func _apply_resolution() -> void:
+    world.resolution = ReturnFile.ending(collected)
+    world.build_zone(current_zone)
+    _set_mood(true)
 
 func _set_mood(unstable: bool) -> void:
-    var atmosphere := get_node_or_null("WorldEnvironment") as WorldEnvironment
-    var sunlight := get_node_or_null("Sunlight") as DirectionalLight3D
-    if atmosphere != null and atmosphere.environment != null:
-        if current_zone == "street":
-            # Overcast blue hour, not a brightly sunlit procedural playground.
-            atmosphere.environment.background_color = Color(0.16, 0.22, 0.25) if unstable else Color(0.23, 0.29, 0.30)
-            atmosphere.environment.fog_light_color = Color(0.18, 0.24, 0.28) if unstable else Color(0.29, 0.34, 0.34)
-            atmosphere.environment.fog_density = 0.018 if unstable else 0.009
-            atmosphere.environment.ambient_light_energy = 0.34 if unstable else 0.43
-        else:
-            atmosphere.environment.background_color = Color(0.31, 0.37, 0.43) if unstable else Color(0.36, 0.43, 0.46)
-            atmosphere.environment.fog_light_color = Color(0.37, 0.40, 0.45) if unstable else Color(0.46, 0.45, 0.42)
-            atmosphere.environment.fog_density = 0.003
-            atmosphere.environment.ambient_light_energy = 0.38
-    if sunlight != null:
-        if current_zone == "street":
-            sunlight.light_energy = 0.24 if unstable else 0.43
-            sunlight.light_color = Color(0.69, 0.80, 0.84)
-        else:
-            sunlight.light_energy = 0.12
-            sunlight.light_color = Color(1.0, 0.78, 0.56)
+    lighting.adjust(current_zone, unstable, ReturnFile.ending(collected), options.values.quality, options.values.motion == 1)
 
 func _update_objective() -> void:
     if objective_label == null:
         return
-    if finished:
-        objective_label.text = "时间线已确认 · 按 J 回看笔记"
+    var goal := tracked_goal()
+    if goal.is_empty():
+        objective_label.text = "案卷已结  ·  J 回看调查"
         return
-    if _ready_to_deduce():
-        objective_label.text = "线索已齐 · 按 J 整理时间线并推理"
-        return
-    var count: int = _required_found()
-    if current_zone == "shop" and not collected.has("ledger"):
-        objective_label.text = "当前目标 · 柜台近侧，翻阅摊开的赊账簿"
-    elif current_zone == "radio" and not collected.has("log"):
-        objective_label.text = "当前目标 · 控制台左侧，阅读值班记录"
-    elif current_zone == "radio" and not collected.has("tape"):
-        objective_label.text = "当前目标 · 控制台右侧，监听旧录音"
-    elif not collected.has("poster"):
-        objective_label.text = "当前目标 · 镇口左侧，查看木告示栏"
-    elif not collected.has("ledger"):
-        objective_label.text = "当前目标 · 街道左侧，前往吉祥小卖部"
-    elif not collected.has("log") or not collected.has("tape"):
-        objective_label.text = "当前目标 · 街道右侧，前往旧广播站"
-    else:
-        objective_label.text = "关键线索 " + str(count) + " / 4"
+    var destination: String = goal["zone"]
+    var target: String = goal["name"]
+    if destination != "" and destination != current_zone:
+        target = ("前往" if current_zone == "street" else "出门去") + str(ReturnFile.ZONES[destination])
+        if destination == "street":
+            target = "返回旧街  ·  " + str(goal["name"])
+    objective_label.text = ("标记  ·  " if not map_pin.is_empty() else "") + target
 
 func _update_location_label() -> void:
-    var names := {"street": "怀声镇 · 镇中心", "shop": "吉祥小卖部", "radio": "旧广播站", "shrine": "怀声祠", "school": "怀声镇小学"}
-    title_label.text = "旧梦乡 / " + names.get(current_zone, current_zone)
-    if finished:
-        title_label.text += "  ·  时间线已确认"
+    hud.set_zone(current_zone, collected, finished)
 
 func _update_navigation() -> void:
-    navigation_label.visible = guidance_enabled and not modal.visible
-    if not navigation_label.visible:
+    if not guidance_enabled or modal.visible:
+        hud.guide("")
         return
-    var next: Dictionary = CaseBoard.guidance(current_zone, collected)
-    if next.is_empty():
-        navigation_label.text = "方位提示 · 按 J 整理时间线与证词 · H 关闭"
+    var next := ReturnFile.directions(tracked_goal(), current_zone)
+    if next.is_empty() or next.get("zone", current_zone) == "":
+        hud.guide(str(next.get("name", "按 J 回看卷宗")) + "   ·   H 关闭")
         return
     var delta: Vector3 = next["at"] - player.global_position
     var bearing: float = angle_difference(player.rotation.y, atan2(-delta.x, -delta.z))
-    var direction: String = "前方"
+    var direction := "前方"
     if absf(bearing) > PI * 0.72:
         direction = "身后"
     elif absf(bearing) > 0.40:
         direction = "左侧" if bearing > 0 else "右侧"
-    var metres: int = int(ceil(Vector2(delta.x, delta.z).length()))
-    navigation_label.text = str(next["name"]) + " · " + direction + "约 " + str(metres) + " 米 · H 关闭"
+    var metres := ceili(Vector2(delta.x, delta.z).length())
+    hud.guide(str(next["name"]) + "    " + direction + " " + str(metres) + " 米", bearing, true)
 
 func _process(_delta: float) -> void:
+    if hud == null:
+        return
     _update_navigation()
-    if photo_notice != null and photo_notice.visible and Time.get_ticks_msec() >= photo_notice_end:
+    if world.deck != null:
+        world.deck.running = tape_active or page == "sync"
+    if player.can_move and player.is_on_floor() and not modal.visible:
+        ambience.walk(Vector2(player.velocity.x, player.velocity.z).length() * minf(_delta, 0.1))
+    if photo_notice.visible and Time.get_ticks_msec() >= photo_notice_end:
         photo_notice.visible = false
+        hud.queue_redraw()
     if modal.visible:
-        prompt_label.text = ""
-        focus_id = ""
         return
-    focus_id = ""
-    prompt_label.text = ""
-    if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-        return
-    var selected: Dictionary = Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
-    if not selected.is_empty():
-        focus_id = str(selected["id"])
-        prompt_label.text = "[ E ]  " + str(selected["name"])
-        if collected.has(focus_id):
-            prompt_label.text += "  ·  已记录"
+    var selected: Dictionary = {}
+    if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+        selected = Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
+    focus_id = str(selected.get("id", ""))
+    var hint := str(selected.get("name", ""))
+    if focus_id == "tape" and collected.has("withdrawal_note"):
+        hint = "核对磁带 B 面" if not collected.has("return_verified") else "查看广播控制台"
+    if focus_id == "public_phone" and ReturnFile.allowed("last_letter", collected, finished) and not collected.has("last_letter"):
+        hint = "打开退币口"
+    hud.set_focus(hint, collected.has(focus_id))
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT and normal_session and is_node_ready() and is_inside_tree() and not modal.visible:
+        _menu()
 
 func _input(event: InputEvent) -> void:
+    if not is_node_ready() or modal == null:
+        return
     if event is InputEventKey and event.pressed and not event.echo:
-        if event.keycode == KEY_F12:
-            _capture_photo()
-            get_viewport().set_input_as_handled()
-        elif event.keycode == KEY_ESCAPE:
-            if modal.visible:
-                _close_modal()
-            else:
-                _menu()
-            get_viewport().set_input_as_handled()
-        elif not modal.visible and event.keycode == KEY_J:
-            _journal()
-            get_viewport().set_input_as_handled()
-        elif not modal.visible and event.keycode == KEY_H:
-            guidance_enabled = not guidance_enabled
-            get_viewport().set_input_as_handled()
-        elif not modal.visible and event.keycode in [KEY_E, KEY_F] and focus_id != "":
-            _interact(focus_id)
-            get_viewport().set_input_as_handled()
+        match event.keycode:
+            KEY_F12: _capture_photo()
+            KEY_ESCAPE:
+                if modal.visible:
+                    _close_modal()
+                else:
+                    _menu()
+            KEY_J:
+                if page == "journal":
+                    _close_modal()
+                elif not modal.visible or page == "map":
+                    _journal()
+                else:
+                    return
+            KEY_M:
+                if page == "map":
+                    _close_modal()
+                elif not modal.visible or page == "journal":
+                    _town_map()
+                else:
+                    return
+            KEY_H when not modal.visible:
+                guidance_enabled = not guidance_enabled
+            KEY_E, KEY_F when not modal.visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+                # Recompute for this event; moving the camera and pressing E can
+                # otherwise consume a stale hotspot cached during the last frame.
+                var hit := Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
+                if not hit.is_empty():
+                    _interact(str(hit["id"]))
+            _:
+                if not modal.visible or not folio.page_key(event.keycode):
+                    return
+        get_viewport().set_input_as_handled()
     elif event is InputEventMouseButton and event.pressed and not modal.visible:
         if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
             Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -661,6 +520,7 @@ func _capture_photo() -> void:
     var path: String = Screenshots.store(frame, current_zone,
         Time.get_datetime_string_from_system(), Time.get_ticks_msec())
     photo_busy = false
+    hud.queue_redraw()
     photo_notice.visible = true
     photo_notice_end = Time.get_ticks_msec() + 4500
     if path == "":
@@ -674,6 +534,8 @@ func _interact(id: String) -> void:
         "enter_radio": _go_to("radio")
         "enter_shrine": _go_to("shrine")
         "enter_school": _go_to("school")
+        "enter_ferry": _go_to("ferry")
+        "ferry_tray": continuation.tray()
         "exit": _go_to("street")
         "npc_shop", "npc_radio": _interview(id)
         "public_phone": _inspect_phone()
@@ -682,7 +544,13 @@ func _interact(id: String) -> void:
 func _tape_intro() -> void:
     tape_active = false
     tape_step = -1
-    var stack := _begin_modal("21:47 · 内线监听磁带")
+    var stack := _begin_modal("磁带机  /  返送线路" if collected.has("withdrawal_note") else "21:47 · 内线监听磁带")
+    if collected.has("withdrawal_note"):
+        _add_text(stack, "A 面  ·  失踪当夜的内线监听\nB 面  ·  从东岸打回的电话")
+        continuation.console_actions(stack)
+        _add_button(stack, "复听 A 面 · 按下播放键", _tape_start)
+        _add_button(stack, "离开控制台", _close_modal)
+        return
     var opening: String = "桌上躺着一盘褪色的录音带。你摸到一行日期：2003.7.17。\n\n" + \
         "陈站长说：『只有值班室听得到。全镇喇叭是后来才开的。』\n\n" + \
         "磁带分为四段，你可逐段监听，或跳过演出直接记下时间线。"
@@ -702,19 +570,18 @@ func _show_tape_beat() -> void:
     var beat: Dictionary = TapeSequence.beat(tape_step)
     if beat.is_empty():
         return
+    if tape_step == TapeSequence.count() - 1 and not collected.has("log") and not collected.has("radio_testimony"):
+        beat = beat.duplicate()
+        beat.scene = "话音停下，磁带还在转。窗外的日光灯暗了一瞬。\n\n这盘磁带只记录了值班室里的声音。公开播报的时间要另查值班日志。"
+        beat.caption = "【记录完毕  ·  内线监听 21:47】"
     var stack := _begin_modal("监听录音 · " + str(beat["clock"]))
     stack.add_theme_constant_override("separation", 10)
     _add_text(stack, str(beat["marker"]) + "\n\n" + str(beat["scene"]) + \
         "\n\n" + str(beat["caption"]), 165.0)
-    var wave := HBoxContainer.new()
-    wave.add_theme_constant_override("separation", 3)
+    var wave := Scope.new()
+    wave.cassette = true
+    wave.reduced = options.values.motion == 1
     stack.add_child(wave)
-    for i in range(30):
-        var bar := ColorRect.new()
-        bar.color = Color(0.73, 0.65, 0.45) if tape_step < 2 else Color(0.49, 0.73, 0.69)
-        bar.custom_minimum_size = Vector2(5.0, 6.0 + float((i * 17 + tape_step * 11) % 14) * 2.0)
-        bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-        wave.add_child(bar)
     var stage_label: String = "监听进度  " + str(tape_step + 1) + " / " + str(TapeSequence.count())
     _add_text(stack, stage_label, 24.0)
     _add_button(stack, "记录线索并结束" if tape_step == TapeSequence.count() - 1 \
@@ -723,6 +590,9 @@ func _show_tape_beat() -> void:
     if tape_step >= 2:
         _set_mood(true)
     ambience.play_tape_stage(TapeSequence.cue(tape_step))
+    wave.from_pcm(ambience.event_player)
+    if tape_step == 2:
+        options.speak("有人替我回家了。")
 
 func _tape_next() -> void:
     if not tape_active:
@@ -753,6 +623,8 @@ func _tape_complete() -> void:
     _message("磁带归档 · 21:47", message)
 
 func _inspect_phone() -> void:
+    if collected.has("phone_whisper") and continuation.letter():
+        return
     if not collected.has("tape"):
         _message("镇中心 · 公用电话", "电话听筒冰凉，没有拨号音。机身上写着：『九月起撤机』。")
         return
@@ -779,10 +651,12 @@ func _interview(person: String) -> void:
     _set_witness_speaking(person)
     var actor: Node3D = world.get_node_or_null("Witness_" + person)
     if actor != null:
+        conversation_stage.reduced_motion = options.values.motion == 1
         conversation_stage.begin(actor, eye)
     var witness: Dictionary = Interviews.PEOPLE[person]
     var stack := _begin_modal(str(witness.get("short_name", witness["name"])), true)
     _add_text(stack, str(witness["intro"]), 80.0)
+    continuation.interview_action(stack, person)
     for topic in witness["topics"]:
         var id: String = str(topic["id"])
         var question: String = str(topic["label"])
@@ -819,26 +693,29 @@ func _interview_topic(person: String, topic_id: String) -> void:
         return
 
 func _investigate(id: String) -> void:
+    if id == "poster" and not ReturnFile.ending(collected).is_empty():
+        var sign := "七月十七日寻找的孩子，当晚已经与家人会合。"
+        sign += "\n\n“谢谢各位，都回家吧。”\n\n一扇窗户关了，另一扇窗户里的收音机还亮着。" if collected.has("end_air") else "\n\n“再听见有人借她的名字敲门，请先问清来意。”\n\n纸背上的墨已经干了。"
+        _message("撤寻更正", sign)
+        _add_button(modal_stack, "回看当年的寻人启事", _message.bind(EVIDENCE.poster.name, EVIDENCE.poster.text))
+        return
     if id == "tape":
         _tape_intro()
         return
-    if not EVIDENCE.has(id):
+    if id not in ["poster", "ledger", "log", "ritual", "calendar", "broadcast_notice", "tablet",
+            "school_register", "school_notebook", "ferry_manifest"]:
         return
     var first_time: bool = not collected.has(id)
     collected[id] = true
     if first_time:
+        ambience.effect("drawer")
         _save()
     _update_objective()
-    if first_time and id == "tape":
-        world.haunted = true
-        world.build_zone(current_zone)
-        _set_mood(true)
-        ambience.play_radio_anomaly()
     var data: Dictionary = EVIDENCE[id]
     var message: String = data["text"]
     if not first_time:
         message += "\n\n（已收录至调查笔记）"
-    elif _ready_to_deduce():
+    elif not finished and _ready_to_deduce():
         message += "\n\n关键时间线已齐全。按 J 打开笔记，可以开始第一次推理。"
     _message(str(data["name"]), message)
 
@@ -849,10 +726,17 @@ func _ready_to_deduce() -> bool:
     return true
 
 func _journal() -> void:
-    var stack := _begin_modal("调查笔记 · 时间线")
+    var stack := _begin_modal("调查笔记 · 时间线", false, true)
+    page = "journal"
+    var timeline := Timeline.new()
+    timeline.found = collected
+    timeline.scale_text = options.values.text
+    timeline.verified = finished
+    folio.add_side(timeline)
     _add_text(stack, "关键证据 " + str(_required_found()) + " / 4  ·  已记录 " + str(collected.size()) + " 条线索", 30)
+    continuation.journal_actions(stack)
     if _ready_to_deduce():
-        _add_button(stack, "整理时间线 · 开始推理", Callable(self, "_deduction"))
+        _add_button(stack, "回顾时间推理" if finished else "整理时间线 · 开始推理", Callable(self, "_deduction"))
     else:
         _add_text(stack, "还需调查：" + CaseBoard.missing(collected), 58)
     _add_button(stack, "证据关联板", Callable(self, "_inquiry_board"))
@@ -865,7 +749,13 @@ func _journal() -> void:
         _add_text(stack, "可选调查 · 账本的署名仍有疑点，向吴婶询问 7 月 20 日。", 58)
     if _can_corroborate():
         _add_button(stack, "回看小学互证" if collected.has("identity_check") else "对照小学交接簿与人证", Callable(self, "_corroboration"))
-    _add_text(stack, CaseBoard.timeline(collected), 180)
+    var compact := _add_text(stack, CaseBoard.timeline(collected), 180)
+    compact.visible = not timeline.visible
+    timeline.visibility_changed.connect(func():
+        if is_instance_valid(compact) and is_instance_valid(timeline):
+            compact.visible = not timeline.visible
+    )
+    _add_button(stack, "怀声镇地图  ·  M", _town_map)
     _add_button(stack, "返回调查", Callable(self, "_close_modal"))
 
 func _journal_evidence() -> void:
@@ -980,6 +870,10 @@ func _answer(selection: String) -> void:
     if selection != "B":
         _deduction("推理尚未成立 · 21:47 的录音早于 22:16 的公开播报。请分清记录声音和传播声音，再试一次。")
         return
+    if finished:
+        _message("上卷  /  时间复核", "21:47，内线已经录到声音。22:16，广播把它传到了镇上。\n\n" + str(ReturnFile.goal(collected, true).get("detail", "更正已发出。调查卷宗中保留了你的决定。")))
+        _add_button(modal_stack, "回到调查笔记", _journal)
+        return
     finished = true
     ambience.play_last_call()
     _save()
@@ -992,14 +886,16 @@ func _answer(selection: String) -> void:
         witness_note += "\n\n你核对了暑期播音训练的交接簿：20:30 下课、20:43 离校。那张三天后的赊账单，仍不是小禾回来的目击证明。"
     if collected.has("ledger_crosscheck"):
         witness_note += "\n\n你在账本署名旁画了一道铅笔线。门外的人会说她的名字，却始终没有人看见她的脸。"
-    _message("尾声 · 广播之后",
-        "你终于确定：广播并不是那段声音的起点。\n\n21:47，与小禾一样的声音已经出现在内线录音中。\n22:16，那段声音经广播传遍了怀声镇。\n\n" + _epilogue_setting() + "\n\n『调查结束了。可以回家了。』\n\n你没有回答。小禾去了哪里，门外又是谁，仍然没有答案。" + witness_note)
+    _message("上卷  /  广播之后",
+        "你终于确定：广播并不是那段声音的起点。\n\n21:47，与小禾一样的声音已经出现在内线录音中。\n22:16，那段声音经广播传遍了怀声镇。\n\n" + _epilogue_setting() + "\n\n『调查结束了。可以回家了。』\n\n你没有回答。小禾去了哪里，门外又是谁，仍然没有答案。" + witness_note + "\n\n下卷  ·  寻找撤寻记录。按 M 查看下一处走访地点。")
+    options.speak("调查结束了。可以回家了。")
     _add_button(modal_stack, "整理调查卷宗", Callable(self, "_dossier"))
 
 func _epilogue_setting() -> String:
     match current_zone:
         "radio": return "控制台的指示灯暗了一瞬。身后停播多年的喇叭里，传来与你一模一样的声音："
         "shop": return "柜台上的旧收音机忽然响了。没有人碰过旋钮，里面却传来与你一模一样的声音："
+        "ferry": return "候船室的铁喇叭突然响了。水声里有人用你的声音说："
         "school": return "黑板前的旧喇叭忽然响了。空荡的教室里，传来与你一模一样的声音："
         "shrine": return "祠堂门外的喇叭忽然响了。隔着那道木门，你听见与你一模一样的声音："
         _: return "镇上的喇叭忽然响了。空荡的街道上，回荡着与你一模一样的声音："
@@ -1008,6 +904,7 @@ func _show_notice(text: String) -> void:
     if photo_notice == null:
         return
     photo_notice.text = text
+    hud.queue_redraw()
     photo_notice.visible = true
     photo_notice_end = Time.get_ticks_msec() + 10000
 
@@ -1020,7 +917,7 @@ func _persist(data: Dictionary) -> bool:
     return success
 
 func _save() -> bool:
-    var success: bool = _persist({"found": collected.keys(), "finished": finished})
+    var success: bool = _persist({"found": collected.keys(), "finished": finished, "zone": current_zone})
     if not success:
         _show_notice("调查进度暂未保存：" + save_error + "。请保持游戏开启，排除存档目录问题后在菜单重试。")
     return success
@@ -1034,16 +931,18 @@ func _load_save() -> void:
     if not persistence_enabled:
         return
     var store = SaveStore.new(EVIDENCE.keys(), REQUIRED)
-    var record: Dictionary = store.load_record(save_path)
+    var source: String = SaveStore.read_path() if save_path == SaveStore.CURRENT else save_path
+    var record: Dictionary = store.load_record(source)
     save_recovered = store.recovered
     if record.is_empty():
-        if FileAccess.file_exists(save_path):
+        if FileAccess.file_exists(source):
             save_error = "未找到有效调查记录；原文件仍保留，当前从镇口开始。"
         return
     collected.clear()
     for id in record["data"]["found"]:
         collected[id] = true
     finished = record["data"]["finished"]
+    resume_zone = str(record["data"].get("zone", "street"))
 
 func _present_evidence(person: String, id: String) -> void:
     # No remote interviews: the player must be speaking to this witness here.
@@ -1151,13 +1050,23 @@ func _inquiry_answer(choice: int) -> void:
 func _inquiry_leads() -> void:
     var stack := _begin_modal("调查线索 · 下一步去哪里")
     _add_button(stack, "返回时间线", Callable(self, "_journal"))
+    var task := ReturnFile.goal(collected, finished)
+    if not task.is_empty():
+        _add_text(stack, "当前疑点  /  " + str(task.name) + "\n" + str(task.detail))
     _add_text(stack, Inquiry.leads(collected), 190)
+    _add_button(stack, "怀声镇地图  ·  M", _town_map)
     _add_button(stack, "返回调查", Callable(self, "_close_modal"))
 
 func _dossier() -> void:
     var stack := _begin_modal("调查卷宗 · 广播里的人")
     _add_button(stack, "返回时间线", Callable(self, "_journal"))
+    var end_id := ReturnFile.ending(collected)
+    if not end_id.is_empty():
+        _add_button(stack, "回看结案记录", continuation.epilogue)
     _add_text(stack, Inquiry.dossier(collected, finished), 240)
+    for id in ["ferry_manifest", "ferry_receipt", "withdrawal_note", "return_track", "return_verified", "last_letter"]:
+        if collected.has(id):
+            _add_text(stack, "【" + str(EVIDENCE[id]["name"]) + "】\n" + str(EVIDENCE[id]["text"]))
     _add_button(stack, "继续核对证据", Callable(self, "_inquiry_board"))
     _add_button(stack, "查看尚可追查的线索", Callable(self, "_inquiry_leads"))
     _add_button(stack, "返回调查", Callable(self, "_close_modal"))

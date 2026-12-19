@@ -1,12 +1,13 @@
 extends RefCounted
 ## Physical investigation props replace the legacy floating labels and glowing cubes.
 ## Original modular transitional geometry; shared finishes, no external assets.
+const Altar = preload("res://scripts/sets/altar.gd")
 const Geometry = preload("res://scripts/town_set.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 const WOOD := Color(0.30, 0.21, 0.16)
 const PAPER := Color(0.72, 0.64, 0.46)
 
-static func build(scene: Node3D, haunted: bool) -> void:
+static func build(scene: Node3D, haunted: bool, still := false, sealed := false) -> void:
     var root := Node3D.new()
     root.name = "ShrineSet"
     scene.add_child(root)
@@ -29,6 +30,7 @@ static func build(scene: Node3D, haunted: bool) -> void:
     _door(root)
     _altar(root)
     _reading_desk(root)
+    Altar.new().furnish(root,haunted,still,sealed)
     # High lattice window; the cool spill and warm candle light stay local.
     _box(root, Vector3(-5.78, 2.55, -0.3), Vector3(0.06, 1.4, 2.2), Color(0.12, 0.23, 0.25), "glass")
     for z in [-1.3, -0.8, -0.3, 0.2, 0.7]:
@@ -67,7 +69,7 @@ static func _altar(root: Node3D) -> void:
     for x in [-0.08, 0, 0.08]:
         Geometry._cylinder(root, Vector3(x, 1.67, -3.84), 0.008, 0.4, Color(0.54, 0.36, 0.21), "wood")
     _box(root, Vector3(0, 3.0, -5.7), Vector3(3.0, 0.55, 0.12), WOOD, "wood")
-    _text(root, "慎 终 追 远", Vector3(0, 3.0, -5.62), 36, PAPER)
+    _text(root, "慎 终 追 远", Vector3(0, 3.0, -5.62), 60, PAPER)
 
 static func _reading_desk(root: Node3D) -> void:
     var paper: Vector3 = Landmarks.SHRINE_RITUAL
@@ -87,8 +89,9 @@ static func _text(root: Node3D, content: String, at: Vector3, font_size: int, ti
     label.text = content
     label.position = at
     label.rotation = rotation
-    label.font_size = font_size
-    label.pixel_size = 0.004
+    label.font = preload("res://assets/fonts/HuaishengSerif.ttf")
+    label.font_size = font_size * 2
+    label.pixel_size = 0.002
     label.modulate = tint
     label.outline_size = 0
     root.add_child(label)

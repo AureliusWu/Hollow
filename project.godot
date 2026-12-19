@@ -1,11 +1,17 @@
-; Game2 / 旧梦乡 — Godot 4.7.2, no external assets required for the graybox
+; 旧梦乡 / 广播里的人 — Godot 4.7.2 Standard
 config_version=5
 
 [application]
 config/name="旧梦乡：广播里的人"
-config/version="0.20.1"
-run/main_scene="res://scenes/main.tscn"
-config/description="A first-person Chinese folklore mystery prototype."
+config/version="1.0.0"
+config/icon="res://assets/icon.svg"
+run/main_scene="res://scenes/title.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.03, 0.08, 0.08, 1)
+config/description="旧梦乡 · 广播里的人 | 第一人称民俗悬疑调查"
+
+[audio]
+general/text_to_speech.windows=true
 
 [display]
 window/size/viewport_width=1280

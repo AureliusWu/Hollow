@@ -2,10 +2,14 @@ extends Node
 ## AI simulated first-time player: real movement physics and public input/GUI paths.
 ## Never teleports the player, grants clues, or calls investigation/deduction handlers.
 var output_dir := "res://build/player-journey"
+var full_case := false
+var paper_outcome := false
+var extension = preload("res://tests/case_route.gd").new(self)
 var game: Node3D
 var actor: CharacterBody3D
 var eye: Camera3D
 var stages: Array[Dictionary] = []
+var transitions: Array[Dictionary] = []
 var travelled: float = 0.0
 var walking_ticks: int = 0
 var failed: bool = false
@@ -33,12 +37,14 @@ func _run() -> void:
         _fail("A real rendering display is required for the input journey")
         return
     if game == null:
+        if full_case:
+            output_dir = "res://build/full-journey"
         fast = true # Keep the snapshot-only CI runner affordable on software GL.
         game = load("res://scenes/main.tscn").instantiate()
         game.set("persistence_enabled", false)
         get_tree().root.add_child(game)
     else:
-        output_dir = "user://qa/route-" + str(ProjectSettings.get_setting("application/config/version"))
+        output_dir = game.save_path.get_base_dir() if full_case else "user://qa/route-" + str(ProjectSettings.get_setting("application/config/version"))
         if not OS.has_feature("editor"):
             print("EXPORTED_JOURNEY: ", ProjectSettings.get_setting("application/config/version"))
     actor = game.get_node("Player")
@@ -51,6 +57,8 @@ func _run() -> void:
         RenderingServer.set_render_loop_enabled(false)
     await _snap("01_arrival")
     await _click("继续", true)
+    if full_case:
+        await _snap("01b_street")
     await _walk(Vector3(0, 0, 14))
     await _walk(Vector3(-3.9, 0, 14))
     await _inspect(Vector3(-4.55, 1.5, 12.13), "poster")
@@ -59,6 +67,8 @@ func _run() -> void:
     await _key(KEY_H)
     await _snap("02a_optional_guidance")
     await _key(KEY_H)
+    if full_case:
+        await extension.school()
     await _walk(Vector3(-2.7, 0, 4))
     await _inspect(Vector3(-4.85, 1.2, 4), "enter_shop")
     await _snap("03_shop_arrival")
@@ -83,6 +93,8 @@ func _run() -> void:
     await _snap("04a_ledger_crosscheck")
     await _click("返回调查", true)
     await _walk(Vector3(-4.5, 0, 2.9))
+    if full_case:
+        await extension.shop_questions()
     await _walk(Vector3(0, 0, 3.5))
     await _inspect(Vector3(0, 1.25, 5.6), "exit")
     await _walk(Vector3(0, 0, 2))
@@ -119,6 +131,8 @@ func _run() -> void:
     await _walk(Vector3(3.5, 0, -0.3))
     await _walk(Vector3(2.3, 0, -0.3))
     await _walk(Vector3(0, 0, 1.5))
+    if full_case:
+        await extension.radio_questions()
     await _walk(Vector3(-2.8, 0, 3.7))
     await _inspect(Vector3(-2.8, 1.25, 5.6), "exit")
     await _snap("08_street_echo")
@@ -146,6 +160,23 @@ func _run() -> void:
     await _snap("12_epilogue")
     if failed:
         return
+    if full_case:
+        await _click("继续", true)
+        await extension.finish(paper_outcome)
+        if failed:
+            return
+        var goal := "end_paper" if paper_outcome else "end_air"
+        if not game.finished or not game.collected.has(goal) or not game.collected.has("last_letter") or game.collected.size() != game.EVIDENCE.size() - 1:
+            _fail("Not all obtainable evidence was earned: " + str(game.collected.keys()))
+            return
+        if not fast:
+            var store = game.SaveStore.new(game.EVIDENCE.keys(), game.REQUIRED)
+            var record: Dictionary = store.load_record(game.save_path)
+            if record.is_empty() or record.data.found != game.collected.keys() or not record.data.finished:
+                _fail("Completed EXE QA save did not round-trip")
+                return
+        await _report()
+        return
     if not game.finished or game.collected.size() != 13:
         _fail("Route did not archive all thirteen clues and complete the timeline")
         return
@@ -163,6 +194,9 @@ func _run() -> void:
     if game.finished or not game.collected.is_empty() or game.current_zone != "street":
         _fail("Confirmed restart did not return to a clean case at town entrance")
         return
+    await _report()
+
+func _report() -> void:
     var report := FileAccess.open(output_dir + "/journey.json", FileAccess.WRITE)
     if report == null:
         _fail("Could not write route report")
@@ -171,10 +205,13 @@ func _run() -> void:
         "exported": not OS.has_feature("editor"), "display": DisplayServer.get_name(),
         "ignored_desktop_motion": external_motion,
         "device": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(),
-        "resolution": str(get_tree().root.size), "walking_frames": _metrics(), "method": "continuous WASD/mouse/key/GUI input; no teleports or evidence injection",
+        "resolution": str(get_tree().root.size), "walking_frames": _metrics(), "transitions": transitions, "method": "continuous WASD/mouse/key/GUI input; no teleports or evidence injection",
         "metres_walked": travelled, "walking_ticks": walking_ticks, "stages": stages}, "  "))
     report.close()
-    print("PLAYER_JOURNEY_OK: " + str(stages.size()) + " stages; " + str(snappedf(travelled, 0.1)) + " metres; all thirteen clues; wrong/correct deduction; menu and restart")
+    if full_case:
+        print("FULL_JOURNEY_OK: %d stages; %.1f m; %d records; %s" % [stages.size(), travelled, game.collected.size(), "paper" if paper_outcome else "air"])
+    else:
+        print("PLAYER_JOURNEY_OK: " + str(stages.size()) + " stages; " + str(snappedf(travelled, 0.1)) + " metres; all thirteen clues; wrong/correct deduction; menu and restart")
     game.queue_free()
     await get_tree().process_frame
     get_tree().quit(0)
@@ -244,7 +281,13 @@ func _inspect(at: Vector3, expected: String) -> void:
         await _snap("missing_focus")
         _fail("Expected visible target " + expected + ", got " + str(game.focus_id))
         return
+    var source: String = game.current_zone
+    var start := Time.get_ticks_usec()
     await _key(KEY_E)
+    if not fast and game.current_zone != source:
+        # Includes the actual press/release, autosave, zone build and a draw.
+        await RenderingServer.frame_post_draw
+        transitions.append({"from":source,"to":game.current_zone,"elapsed_ms":(Time.get_ticks_usec() - start)/1000.0})
 
 func _click(label: String, exact: bool = false) -> void:
     if failed:
@@ -262,14 +305,16 @@ func _click(label: String, exact: bool = false) -> void:
         _fail("Cannot find visible choice: " + label)
         return
     # Scroll with actual wheel events until the button fits the visible viewport.
+    for frame in 4:
+        await get_tree().process_frame
     var visible_area: Rect2 = game.modal_stack.get_parent().get_global_rect().grow(1.0)
     for i in range(70):
         if visible_area.encloses(button.get_global_rect()):
             break
         var wheel := InputEventMouseButton.new()
-        wheel.position = game.modal.get_global_rect().get_center()
+        wheel.position = visible_area.get_center()
         wheel.global_position = wheel.position
-        wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+        wheel.button_index = MOUSE_BUTTON_WHEEL_UP if button.global_position.y < visible_area.position.y else MOUSE_BUTTON_WHEEL_DOWN
         wheel.pressed = true
         Input.parse_input_event(wheel)
         await get_tree().process_frame
@@ -278,7 +323,7 @@ func _click(label: String, exact: bool = false) -> void:
         return
     # Use the same Tab/Enter path available to a player. This also verifies that
     # rebuilding a modal preserves meaningful keyboard navigation.
-    for i in range(12):
+    for i in range(42):
         if get_tree().root.gui_get_focus_owner() == button:
             break
         await _key(KEY_TAB)

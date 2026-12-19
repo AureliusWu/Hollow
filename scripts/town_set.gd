@@ -1,6 +1,8 @@
 extends RefCounted
 ## First proper exterior visual slice for Huai Sheng (fictional 2003 county town).
 ## Resource-free original geometry and code-painted surface materials. Transitional art.
+const P = preload("res://scripts/sets/prop.gd")
+const WET_ROAD = preload("res://assets/shaders/rainstreet.gdshader")
 const Finish = preload("res://scripts/radio_finishes.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 const GUTTER := Color(0.17, 0.23, 0.24)
@@ -41,8 +43,11 @@ static func _street(root: Node3D, haunted: bool) -> void:
     # Narrow 2003 county road, ditch, grey flagstone pavements and varied repair work.
     _box(root, Vector3(0, -0.25, -7), Vector3(90, 0.49, 105),
         Color(0.28, 0.32, 0.29), "concrete", true)
-    _box(root, Vector3(0, 0.014, -6), Vector3(7.75, 0.044, 80.0),
-        Color(0.28, 0.31, 0.31), "asphalt")
+    var road := P.box(root, Vector3(0, 0.014, -6), Vector3(7.75, 0.044, 80.0), P.BLACK, "")
+    var rain := ShaderMaterial.new()
+    rain.shader = WET_ROAD
+    rain.set_shader_parameter("wet", 0.98 if haunted else 0.68)
+    road.material_override = rain
     for side in [-1, 1]:
         var s: float = float(side)
         # Raised stone pavement with narrow concrete drainage run below it.
@@ -57,19 +62,6 @@ static func _street(root: Node3D, haunted: bool) -> void:
                 Vector3(0.86, 0.015, 1.60), slab, "concrete")
             _box(root, Vector3(s * 3.93, 0.175, z),
                 Vector3(0.14, 0.07, 0.055), GUTTER, "concrete")
-        # Uneven worn rain gutters and dark puddles avoid road-stripe look.
-        for j in range(10):
-            var z: float = -32.0 + float(j) * 6.4
-            _box(root, Vector3(s * 3.54, 0.047, z),
-                Vector3(0.38 + float(j % 3) * 0.13, 0.008, 1.15),
-                Color(0.13, 0.23, 0.24), "glass")
-    # Irregular patches have horizontal wear and no modern lane-centre markings.
-    for i in range(17):
-        var z: float = -37.0 + float(i) * 4.15
-        var x: float = sin(float(i) * 1.7) * 1.42
-        _box(root, Vector3(x, 0.041, z), Vector3(1.14 + float(i % 3) * 0.39, 0.008, 0.90),
-            Color(0.26, 0.29, 0.28) if i % 2 == 0 else Color(0.33, 0.34, 0.32),
-            "concrete")
     # Worn stormwater cover and small roadside concrete utilities.
     _box(root, Vector3(2.2, 0.056, 0), Vector3(0.8, 0.015, 0.52),
         Color(0.29, 0.34, 0.34), "steel")
@@ -237,8 +229,6 @@ static func _notice(root: Node3D) -> void:
         Color(0.78, 0.70, 0.52), "paper")
     _box(root, Vector3(x, 2.20, z), Vector3(1.63, 0.11, 0.45),
         Color(0.30, 0.32, 0.28), "steel")
-    _text(root, "寻 人 启 事\n2003.7.17\n林小禾 · 11岁",
-        Vector3(x, 1.52, z + 0.13), 27, Color(0.30, 0.31, 0.29), true)
     for dx in [-0.49, 0.49]:
         _disk(root, Vector3(x + dx, 1.98, z + 0.15),
             0.028, 0.018, Color(0.62, 0.17, 0.15), "brass")
@@ -348,11 +338,10 @@ static func _street_lighting(root: Node3D, haunted: bool) -> void:
             0.06, STEEL, "steel")
         _box(root, Vector3(x, 4.40, z), Vector3(0.38, 0.12, 0.45),
             Color(0.36, 0.39, 0.36), "steel")
-        _box(root, Vector3(x, 4.29, z), Vector3(0.28, 0.10, 0.32),
-            Color(0.83, 0.68, 0.41), "glass")
+        P.luminous(P.box(root, Vector3(x, 4.29, z), Vector3(0.28, 0.10, 0.32), P.IVORY, ""), Color("ffcb72"), 1.8)
         _light(root, Vector3(x, 4.12, z),
             Color(1.0, 0.67, 0.37) if not haunted else Color(0.83, 0.50, 0.37),
-            2.2, 10.3, i < 2)
+            3.4, 10.3, i < 2)
     _light(root, Vector3(-4.85, 2.80, 4.0),
         Color(0.47, 0.69, 0.63), 1.15, 5.5, false)
     _light(root, Vector3(4.85, 3.22, -8.0),
@@ -362,24 +351,7 @@ static func _street_lighting(root: Node3D, haunted: bool) -> void:
 
 static func _box(root: Node3D, pos: Vector3, size: Vector3,
     tint: Color, surface: String, solid: bool = false) -> void:
-    var node := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = size
-    node.mesh = mesh
-    node.position = pos
-    node.material_override = Finish.get_finish(surface, tint)
-    root.add_child(node)
-    if solid:
-        var body := StaticBody3D.new()
-        body.collision_layer = 1
-        body.collision_mask = 0
-        body.position = pos
-        var shape := CollisionShape3D.new()
-        var collision := BoxShape3D.new()
-        collision.size = size
-        shape.shape = collision
-        body.add_child(shape)
-        root.add_child(body)
+    P.box(root, pos, size, tint, surface, solid)
 
 static func _cylinder(root: Node3D, pos: Vector3, radius: float,
     height: float, tint: Color, surface: String) -> void:
@@ -428,10 +400,11 @@ static func _text(root: Node3D, content: String, pos: Vector3,
     var label := Label3D.new()
     label.text = content
     label.position = pos
-    label.font_size = font_size
-    label.pixel_size = 0.006
+    label.font = preload("res://assets/fonts/HuaishengSerif.ttf")
+    label.font_size = font_size * 2
+    label.pixel_size = 0.003
     label.modulate = tint
-    label.outline_size = 2
+    label.outline_size = 0
     # Paper text must remain in the notice plane, including oblique approaches.
     label.billboard = BaseMaterial3D.BILLBOARD_DISABLED if mounted else BaseMaterial3D.BILLBOARD_ENABLED
     label.rotation.y = yaw

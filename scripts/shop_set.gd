@@ -1,13 +1,14 @@
 extends RefCounted
 ## Original 2003 corner shop. Modular transitional geometry, no borrowed brands/assets.
-const Finish = preload("res://scripts/radio_finishes.gd")
+const P = preload("res://scripts/sets/prop.gd")
+const Fan = preload("res://scripts/sets/ceiling_fan.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 const Geometry = preload("res://scripts/town_set.gd")
 const GREEN := Color(0.28, 0.40, 0.35)
 const WOOD := Color(0.44, 0.32, 0.23)
 const PAPER := Color(0.79, 0.72, 0.55)
 
-static func build(scene: Node3D, haunted: bool) -> void:
+static func build(scene: Node3D, haunted: bool, still := false) -> void:
     var root := Node3D.new()
     root.name = "ShopSet"
     scene.add_child(root)
@@ -16,6 +17,8 @@ static func build(scene: Node3D, haunted: bool) -> void:
     _stock(root)
     _wall_story(root)
     _lighting(root, haunted)
+    Fan.new().mount(root, Vector3(0.34,2.77,-1.71),0.57,2.15 if haunted else 3.2,still)
+    _small_goods(root)
 
 static func _room(root: Node3D) -> void:
     _box(root, Vector3(0, -0.23, 0), Vector3(12, 0.46, 12),
@@ -117,9 +120,7 @@ static func _stock(root: Node3D) -> void:
                 if row == 0:
                     _bottle(root, Vector3(x, y + 0.19, -4.98), i + section)
                 else:
-                    var tint: Color = Color(0.57, 0.32, 0.22) if (i + row + section) % 2 == 0 else Color(0.62, 0.57, 0.36)
-                    _box(root, Vector3(x, y + 0.24, -4.98), Vector3(0.25, 0.40, 0.20), tint, "paper")
-                    _box(root, Vector3(x, y + 0.23, -4.87), Vector3(0.18, 0.11, 0.012), PAPER, "paper")
+                    _dry_goods(root,Vector3(x,y+0.034,-4.98),section*10+row*5+i)
             _text(root, "汽水 五角" if row == 0 else ("饼干 / 糖果" if row == 1 else "日用百货"),
                 Vector3(cx, y - 0.07, -4.69), 15, PAPER)
     # Short side rack, fridge, crates: no central aisle obstruction.
@@ -131,7 +132,7 @@ static func _stock(root: Node3D) -> void:
         _box(root, Vector3(4.80, y, -1.26), Vector3(1.0, 0.04, 0.025), PAPER, "steel")
         for i in range(3):
             _bottle(root, Vector3(4.48 + i * 0.30, y + 0.16, -1.20), i)
-    _text(root, "冰 汽 水", Vector3(4.80, 2.34, -1.18), 23, PAPER)
+    _cooler(root)
     for i in range(3):
         _box(root, Vector3(4.7, 0.29 + i * 0.56, 1.50), Vector3(1.02, 0.53, 0.83), WOOD, "wood", true)
         for j in range(4):
@@ -143,10 +144,88 @@ static func _stock(root: Node3D) -> void:
             Color(0.58, 0.47, 0.31), "paper", true)
 
 static func _bottle(root: Node3D, at: Vector3, variant: int) -> void:
-    var shade: Color = Color(0.24, 0.43, 0.30) if variant % 2 == 0 else Color(0.55, 0.37, 0.20)
-    Geometry._cylinder(root, at, 0.085, 0.27, shade, "glass")
-    Geometry._cylinder(root, at + Vector3(0, 0.18, 0), 0.038, 0.12, shade, "glass")
-    Geometry._cylinder(root, at + Vector3(0, 0.25, 0), 0.044, 0.035, PAPER, "steel")
+    var shade := Color("215c40") if variant % 2 == 0 else Color("aa4e21")
+    var bottle := P.group(root,"",at)
+    P.cylinder(bottle,Vector3.ZERO,0.079,0.237,shade,"glass",0.077,14)
+    P.cylinder(bottle,Vector3(0,0.154,0),0.077,0.074,shade,"glass",0.029,14)
+    P.cylinder(bottle,Vector3(0,0.223,0),0.029,0.068,shade,"glass")
+    P.cylinder(bottle,Vector3(0,0.257,0),0.037,0.026,P.BRASS if variant%2 else P.RED,"steel")
+    P.cylinder(bottle,Vector3(0,-0.014,0),0.081,0.115,Color("e2cf9a"),"paper", -1, 14)
+    P.cylinder(bottle,Vector3(0,-0.014,0),0.082,0.066,P.RED if variant%2 else P.TEAL,"paper", -1, 14)
+    P.cylinder(bottle,Vector3(0,-0.128,0),0.081,0.023,shade,"glass",-1,14)
+    if at.x > 4.0:
+        P.text(bottle,Vector3(0,-0.014,0.083),"橘" if variant%2 else "柠",0.048,P.IVORY)
+
+static func _dry_goods(root: Node3D, at: Vector3, index: int) -> void:
+    var tints := [Color("b05732"),Color("297173"),Color("969044"),Color("a23625"),Color("cc8e3f")]
+    var tag: Color = tints[(index + index/5) % 5]
+    var stock := P.group(root,"",at,sin(index*2.6)*0.14)
+    if index % 4 == 0:
+        # Stacked tins on the shelf beside printed cartons.
+        for i in 2:
+            P.cylinder(stock,Vector3(0,0.105+0.214*i,0),0.132,0.205,tag,"paper")
+            P.cylinder(stock,Vector3(0,0.106+0.214*i,0),0.133,0.085,P.IVORY,"paper")
+            P.cylinder(stock,Vector3(0,0.203+0.214*i,0),0.137,0.016,P.BRASS,"steel")
+            P.text(stock,Vector3(0,0.107+0.214*i,0.135),"麦 乳",0.047,P.BLACK)
+        return
+    var h := 0.32 + (index%3)*0.061
+    P.box(stock,Vector3(0,h*0.5,0),Vector3(0.26,h,0.207),tag,"paper")
+    P.box(stock,Vector3(0,h*0.53,0.109),Vector3(0.206,0.134,0.009),P.IVORY,"paper")
+    for y in [h-0.04,0.04]:
+        P.box(stock,Vector3(0,y,0.107),Vector3(0.254,0.015,0.011),P.IVORY,"paper")
+    var label: String = ["桃酥","冰糖","饼干","奶糖","瓜子"][index%5]
+    P.text(stock,Vector3(0,h*0.53,0.116),label,0.064,P.BLACK)
+
+static func _cooler(root: Node3D) -> void:
+    var ice := P.group(root,"ColdDrinks",Vector3(4.80,0,-1.055))
+    # Recessed front with door trim, seals, a strip lamp and ventilation grille.
+    for x in [-0.57,0.57]:
+        P.box(ice,Vector3(x,1.15,-0.104),Vector3(0.103,1.86,0.31),P.IVORY,"bakelite")
+        P.box(ice,Vector3(x*0.91,1.15,0.026),Vector3(0.026,1.86,0.048),P.BLACK,"bakelite")
+    for y in [0.55,1.05,1.55]:
+        P.box(ice,Vector3(0,y-0.003,-0.109),Vector3(1.08,0.05,0.266),P.IVORY,"bakelite")
+    P.box(ice,Vector3(0,0.215,-0.094),Vector3(1.2,0.41,0.31),P.IVORY,"bakelite")
+    for j in 5:
+        P.box(ice,Vector3(0,0.10+0.05*j,0.068),Vector3(1.02,0.024,0.009),P.BLACK,"bakelite")
+    P.box(ice,Vector3(0,2.14,-0.12),Vector3(1.22,0.38,0.39),P.TEAL,"steel")
+    P.luminous(P.box(ice,Vector3(0,2.14,0.081),Vector3(1.14,0.30,0.02),P.IVORY,""),Color("a6ebd1"),0.93)
+    P.text(ice,Vector3(0,2.14,0.10),"冰  汽  水",0.182,P.BLACK)
+    P.line(ice,Vector3(-0.56,0.92,0.11),Vector3(-0.56,1.48,0.11),0.023,P.STEEL)
+    for y in [0.92,1.48]:
+        P.line(ice,Vector3(-0.56,y,0),Vector3(-0.56,y,0.11),0.023,P.STEEL)
+    P.light(ice,Vector3(0,1.32,0.38),Color("98e9d2"),0.70,2.25).light_specular=0.15
+    var sign := P.group(root,"PriceList",Vector3(4.59,2.17,-5.71))
+    P.box(sign, Vector3.ZERO,Vector3(1.38,1.73,0.09),P.WOOD)
+    P.box(sign, Vector3(0,0,0.05),Vector3(1.27,1.63,0.02),P.IVORY,"paper")
+    P.text(sign,Vector3(0,0.48,0.071),"夏 令 价",0.214,Color("922f20"))
+    P.text(sign,Vector3(0,-0.17,0.073),"冰棍    二角\n汽水    五角\n押瓶    三角",0.147,P.BLACK)
+
+static func _small_goods(root: Node3D) -> void:
+    # Enamel mug, dial of the scale and station markings on a pocket radio.
+    P.ring(root,Vector3(-0.525,1.32,-2.445),0.075,0.018,P.IVORY,"bakelite").rotation.x=PI/2
+    P.cylinder(root,Vector3(-0.67,1.465,-2.44),0.121,0.011,P.RED,"bakelite")
+    P.cylinder(root,Vector3(-0.67,1.472,-2.44),0.099,0.01,Color("553721"),"glass")
+    P.text(root,Vector3(-0.67,1.31,-2.311),"奖",0.107,P.RED)
+    P.cylinder(root,Vector3(-2.95,1.285,-2.17),0.131,0.062,P.IVORY,"paper").rotation.x=PI/2
+    P.ring(root,Vector3(-2.95,1.285,-2.133),0.13,0.012,P.BRASS).rotation.x=PI/2
+    P.line(root,Vector3(-2.95,1.285,-2.13),Vector3(-2.987,1.372,-2.13),0.009,P.RED,"bakelite")
+    for i in 9:
+        var a := i*PI/6 - PI/6
+        P.box(root,Vector3(-2.95+cos(a)*0.1,1.285+sin(a)*0.1,-2.135),Vector3(0.008,0.019,0.007),P.BLACK).rotation.z=a-PI/2
+    P.box(root,Vector3(-1.326,1.456,-2.609),Vector3(0.128,0.054,0.019),P.IVORY,"paper")
+    for y in [1.24,1.352]:
+        P.cylinder(root,Vector3(-1.321,y,-2.603),0.041,0.039,P.IVORY,"bakelite").rotation.x=PI/2
+    P.line(root,Vector3(-1.801,1.558,-2.77),Vector3(-2.036,2.092,-2.77),0.009,P.STEEL,"steel",0.005)
+    P.globe(root,Vector3(-2.036,2.092,-2.77),Vector3.ONE*0.022,P.RED)
+    for i in 2:
+        var jar := P.group(root,"",Vector3(-3.41+i*0.29,1.151,-1.86))
+        P.cylinder(jar,Vector3(0,0.147,0),0.126,0.294,Color("b56125") if i==0 else Color("368075"),"glass")
+        P.cylinder(jar,Vector3(0,0.319,0),0.125,0.05,P.RED,"bakelite")
+        P.cylinder(jar,Vector3(0,0.356,0),0.038,0.033,P.RED,"bakelite")
+        P.box(jar,Vector3(0,0.15,0.118),Vector3(0.175,0.112,0.028),P.IVORY,"paper")
+        P.text(jar,Vector3(0,0.15,0.139),"橘糖" if i==0 else "薄荷",0.056,P.BLACK)
+    P.box(root,Vector3(-1.82,0.72,-1.63),Vector3(1.21,0.335,0.039),P.IVORY,"paper")
+    P.text(root,Vector3(-1.82,0.72,-1.598),"凭 本 结 账",0.157,P.RED)
 
 static func _wall_story(root: Node3D) -> void:
     var at: Vector3 = Landmarks.SHOP_CALENDAR
@@ -159,18 +238,17 @@ static func _wall_story(root: Node3D) -> void:
     _box(root, Vector3(-0.4, 0.74, -1.63), Vector3(0.38, 0.48, 0.025), PAPER, "paper")
     _text(root, "请 勿\n赊 账", Vector3(-0.4, 0.74, -1.60), 16, WOOD)
     # A circular clock faces the aisle, hands frozen at 21:47, no floating time label.
-    Geometry._disk(root, Vector3(1.4, 2.80, -5.60), 0.26, 0.08, WOOD, "wood")
-    Geometry._disk(root, Vector3(1.4, 2.80, -5.54), 0.22, 0.025, PAPER, "paper")
-    Geometry._beam(root, Vector3(1.4, 2.80, -5.51), Vector3(1.22, 2.84, -5.51), 0.012, WOOD, "steel")
-    Geometry._beam(root, Vector3(1.4, 2.80, -5.51), Vector3(1.30, 2.844, -5.51), 0.016, WOOD, "steel")
+    P.wall_clock(root,Vector3(1.4,2.82,-5.58),47,9,0.323)
 
 static func _lighting(root: Node3D, haunted: bool) -> void:
     # Fluorescent fill, warm counter practical, and the cool street stay distinct.
     for x in [-1.8, 2.4]:
+        P.luminous(P.box(root,Vector3(x,3.195,-1.3),Vector3(0.17,0.03,1.6),P.IVORY,""),Color("fff5d5"),1.32)
         _box(root, Vector3(x, 3.24, -1.3), Vector3(0.22, 0.07, 1.65), PAPER, "steel")
         _light(root, Vector3(x, 2.98, -1.3), Color(0.82, 0.91, 0.77),
             1.15 if not haunted else 0.92, 7.2)
-    _light(root, Vector3(-2.4, 2.6, -0.5), Color(1.0, 0.78, 0.48), 1.25, 5.5)
+    P.light(root, Vector3(-2.4, 2.6, -0.5), Color(1.0, 0.78, 0.48), 1.62, 5.5,true)
+    P.light(root, Vector3(1.3,2.66,-3.81), Color("ffb971"),1.56,4.8)
     _light(root, Vector3(-5.0, 2.2, 1.0), Color(0.45, 0.66, 0.72), 0.90, 5.3)
 
 static func _box(root: Node3D, at: Vector3, size: Vector3, tint: Color,
@@ -184,8 +262,9 @@ static func _text(root: Node3D, text: String, at: Vector3, size: int, tint: Colo
     label.position = at
     label.rotation.y = yaw
     label.rotation.x = pitch
-    label.font_size = size
-    label.pixel_size = 0.005
+    label.font = P.Ink.TITLE
+    label.font_size = size * 2
+    label.pixel_size = 0.0025
     label.modulate = tint
     label.outline_size = 1
     root.add_child(label)

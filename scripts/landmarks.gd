@@ -1,5 +1,10 @@
 extends RefCounted
 ## Shared visible-object anchors. Authoring and interaction must use the same positions.
+const FERRY_DOOR := Vector3(-4.85, 1.20, -6.0)
+const FERRY_RETURN := Vector3(-3.4, 1.01, -6.0)
+const FERRY_MANIFEST := Vector3(-3.15, 1.26, -2.40)
+const FERRY_TRAY := Vector3(2.65, 1.35, -2.18)
+const FERRY_EXIT := Vector3(0.0, 1.25, 5.60)
 const SHRINE_DOOR := Vector3(0.0, 1.45, -31.35)
 const SHRINE_RETURN := Vector3(0.0, 1.01, -28.8)
 const SHOP_DOOR := Vector3(-4.85, 1.2, 4.0)

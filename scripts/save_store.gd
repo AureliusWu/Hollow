@@ -1,6 +1,10 @@
 extends RefCounted
 ## Validated staging with rollback and a last-known-good investigation backup.
 ## The .pending file is never considered committed when loading.
+const ReturnFile = preload("res://scripts/case/return_file.gd")
+const CURRENT := "user://case01-v1.json"
+const LEGACY := "user://case01-save.json"
+const COPIES := ["", ".rollback", ".previous", ".previous.rollback"]
 var evidence_ids: Array
 var required_ids: Array
 var last_error: String = ""
@@ -16,12 +20,19 @@ func _normalize(value: Variant) -> Dictionary:
         return {}
     var found: Array = []
     for id in value["found"]:
-        if id is String and evidence_ids.has(id) and not found.has(id):
-            found.append(id)
+        # In-memory dictionary dot access supplies StringName, JSON supplies
+        # String. Persist canonical strings before checking dependencies.
+        if (id is String or id is StringName) and evidence_ids.has(str(id)) and not found.has(str(id)):
+            found.append(str(id))
     var complete: bool = value.get("finished", false) is bool and value.get("finished", false) == true
     for id in required_ids:
         complete = complete and found.has(id)
-    return {"found": found, "finished": complete}
+    var data := {"found": ReturnFile.validate_ids(found, complete), "finished": complete}
+    # Old files have no location. Only a named, known area can become a spawn.
+    var zone: Variant = value.get("zone", "street")
+    if zone is String and zone != "street" and ReturnFile.ZONES.has(zone):
+        data["zone"] = zone
+    return data
 
 func _read(path: String) -> Dictionary:
     if not FileAccess.file_exists(path):
@@ -39,10 +50,19 @@ func _read(path: String) -> Dictionary:
         return {}
     return {"data": data, "bytes": bytes, "path": path}
 
+# The old executable can still be played. Never overwrite either version with
+# the other. An empty or damaged v1 record also takes precedence over v0.
+static func read_path(current: String = CURRENT, legacy: String = LEGACY) -> String:
+    for suffix in COPIES:
+        if FileAccess.file_exists(current + suffix):
+            return current
+    return legacy if COPIES.any(func(s): return FileAccess.file_exists(legacy + s)) else current
+
 func load_record(path: String) -> Dictionary:
     recovered = false
     recovery_source = ""
-    for candidate in [path, path + ".rollback", path + ".previous", path + ".previous.rollback"]:
+    for suffix in COPIES:
+        var candidate: String = path + suffix
         var record: Dictionary = _read(candidate)
         if not record.is_empty():
             recovered = candidate != path

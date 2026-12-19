@@ -6,3 +6,13 @@
 *.tres text eol=lf
 *.uid text eol=lf
 /export_presets.cfg text eol=lf
+*.ps1 text eol=lf
+*.wxs text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
+*.ttf binary
+*.import text eol=lf
+# Preserve the upstream license blobs byte-for-byte (one original trailing space).
+/assets/fonts/*-OFL.txt -text whitespace=-blank-at-eol
+/tools/*.txt text eol=lf

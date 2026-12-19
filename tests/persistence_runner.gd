@@ -57,6 +57,17 @@ func _run() -> void:
         if not failed:
             print("EXPORTED_PACKAGE_OK: " + actual_version)
     var store = Store.new(Game.EVIDENCE.keys(), Game.REQUIRED)
+    var legacy := BASE + "/legacy.json"
+    _clean(BASE)
+    _check(store.write_record(legacy, BEFORE), "Write isolated legacy fixture")
+    var original := FileAccess.get_file_as_string(legacy)
+    _check(Store.read_path(SAVE, legacy) == legacy, "Read old progression only before first v1 save")
+    _check(store.write_record(SAVE, AFTER) and Store.read_path(SAVE, legacy) == SAVE, "Current saves win")
+    _check(FileAccess.get_file_as_string(legacy) == original, "v0 file remains byte-for-byte unchanged")
+    _write(SAVE, "damaged")
+    _check(Store.read_path(SAVE, legacy) == SAVE, "Broken v1 never silently resumes an obsolete case")
+    _write(SAVE, JSON.stringify({"found": [], "finished": false}))
+    _check(Store.read_path(SAVE, legacy) == SAVE, "Intentional restart stays empty after upgrade")
     _seed(store)
     var prior: String = FileAccess.get_file_as_string(SAVE)
     _check(store.write_record(SAVE, AFTER), "Commit next investigation")
@@ -119,12 +130,14 @@ func _run() -> void:
     _clean(SAVE + ".pending")
     if retry != null:
         retry.pressed.emit()
-    _check(game.save_error == "" and store.load_record(SAVE).get("data") == AFTER, "Menu retry persists unsaved clue")
+    var at_shop := AFTER.duplicate(true)
+    at_shop["zone"] = "shop"
+    _check(game.save_error == "" and store.load_record(SAVE).get("data") == at_shop, "Menu retry persists unsaved clue and area")
     game._restart_case()
     _check(game.collected.is_empty() and not game.finished and game.current_zone == "street", "Successful restart resets only after commit")
     _check(store.load_record(SAVE).get("data") == {"found": [], "finished": false}, "Clean next session is committed")
     var backup: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE + ".previous"))
-    _check(backup == AFTER, "Restart backup includes current unsaved clues")
+    _check(backup == at_shop, "Restart backup includes current unsaved clues and area")
     game.queue_free()
     await get_tree().process_frame
     _write(SAVE, "broken")
@@ -133,6 +146,7 @@ func _run() -> void:
     get_tree().root.add_child(game)
     await get_tree().process_frame
     _check(game.save_recovered and game.collected.has("log") and game.photo_notice.visible, "Actual scene loads backup and shows recovery notice")
+    _check(game.current_zone == "shop" and game.world.current_zone == "shop", "Recovered scene resumes at the saved area entrance")
     var recovery_dialog: bool = false
     for label in game.modal.find_children("*", "Label", true, false):
         if label.text == "调查记录已恢复":

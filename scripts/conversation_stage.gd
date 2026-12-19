@@ -7,6 +7,7 @@ var saved_transform: Transform3D
 var saved_top_level: bool
 var saved_fov: float
 var tween: Tween
+var reduced_motion := false
 
 func begin(actor: Node3D, eyes: Camera3D) -> void:
     if active and witness == actor:
@@ -64,19 +65,25 @@ func reframe() -> void:
         break
     var view: Vector2 = camera.get_viewport().get_visible_rect().size
     var compact: bool = view.x < 1100.0
-    target = witness.global_position + Vector3(0, 1.70 if compact else 1.18, 0)
+    target = witness.global_position + Vector3(0, 1.58 if compact else 1.406, 0)
     var distance: float = at.distance_to(target)
-    camera.fov = 72.0
+    var half_frame := 1.04 if compact else 0.61
+    var target_fov := clampf(rad_to_deg(2.0 * atan(half_frame / maxf(distance, 0.1))), 22, 82)
     var forward: Vector3 = (target - at).normalized()
     var right: Vector3 = forward.cross(Vector3.UP).normalized()
-    var tan_half: float = tan(deg_to_rad(camera.fov * 0.5))
+    var tan_half: float = tan(deg_to_rad(target_fov * 0.5))
     var screen_x: float = 0.5 if compact else (1.0 - minf(420.0, view.x * 0.36) / view.x - 22.0 / view.x) * 0.5
     var screen_y: float = 0.22 if compact else 0.52
     var look: Vector3 = target + right * distance * tan_half * view.x / view.y * (1.0 - screen_x * 2.0)
     look += Vector3.UP * distance * tan_half * (screen_y * 2.0 - 1.0)
     var framed := Transform3D(Basis.looking_at(look - at, Vector3.UP), at)
+    if reduced_motion:
+        camera.fov = target_fov
+        camera.global_transform = framed
+        return
     tween = camera.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
     tween.tween_property(camera, "global_transform", framed, 0.20)
+    tween.parallel().tween_property(camera, "fov", target_fov, 0.20)
 
 func finish() -> void:
     if tween != null and tween.is_valid():

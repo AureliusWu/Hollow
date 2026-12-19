@@ -1,6 +1,6 @@
 extends Node
 ## Original synthesised ambience. No borrowed tracks or externally licensed sound files.
-## Uses procedural PCM so the prototype remains self-contained and Steam-safe.
+## Compact, reproducible PCM effects. The worker generates data only.
 
 const SAMPLE_RATE := 16000
 const LOOP_SECONDS := 4.0
@@ -9,8 +9,17 @@ var event_player: AudioStreamPlayer
 var tracks: Dictionary = {}
 var tape_tracks: Dictionary = {}
 var zone: String = ""
+var foley_player: AudioStreamPlayer
+var foley := {}
+var step_distance := 0.0
+var left := true
+var warmer := Thread.new()
 
 func _ready() -> void:
+    foley_player = AudioStreamPlayer.new()
+    foley_player.name = "FootstepsAndObjects"
+    foley_player.volume_db = -12.0
+    add_child(foley_player)
     ambient_player = AudioStreamPlayer.new()
     ambient_player.name = "AmbientBed"
     ambient_player.volume_db = -15.0
@@ -20,27 +29,75 @@ func _ready() -> void:
     event_player.name = "UncannySting"
     event_player.volume_db = -12.0
     add_child(event_player)
+    set_process(false)
 
 func play_zone(new_zone: String) -> void:
     if new_zone == zone and ambient_player.playing:
         return
     zone = new_zone
+    step_distance = 0.0
+    if tracks.is_empty() and AudioServer.get_driver_name() != "Dummy":
+        if warmer.start(_prepare.bind(zone), Thread.PRIORITY_LOW) == OK:
+            set_process(true)
     if not tracks.has(zone):
         tracks[zone] = _make_clip(zone, LOOP_SECONDS, true)
     ambient_player.stop()
     ambient_player.stream = tracks[zone]
     ambient_player.volume_db = -18.0 if zone == "shrine" else -16.0
-    ambient_player.play()
+    _start(ambient_player)
+
+# The first room starts immediately. Generate the remaining sounds while the
+# player reads the arrival page. The worker never touches scenes or live audio.
+static func _prepare(first: String) -> Dictionary:
+    var bank := {}
+    for area in ["shop", "school", "radio", "ferry", "shrine", "street"]:
+        if area != first:
+            bank[area] = _make_clip(area, LOOP_SECONDS, true)
+    for cue in ["tape_leader", "tape_line", "tape_echo", "tape_stop"]:
+        bank[cue] = _make_clip(cue, 2.4, false)
+    bank.transmission = _make_clip("transmission", 2.25, false)
+    bank.last_call = _make_clip("last_call", 3.0, false)
+    return bank
+
+func _process(_delta: float) -> void:
+    if warmer.is_alive():
+        return
+    set_process(false)
+    var bank: Dictionary = warmer.wait_to_finish()
+    for key in bank:
+        if key.begins_with("tape_"):
+            tape_tracks[key] = bank[key]
+        else:
+            tracks[key] = bank[key]
+
+func _start(channel: AudioStreamPlayer) -> void:
+    # With no output device, retain the PCM and stream state for validation
+    # without allocating asynchronous playback that can outlive a short test.
+    if AudioServer.get_driver_name() != "Dummy":
+        channel.play()
+
+func _exit_tree() -> void:
+    if warmer.is_started():
+        warmer.wait_to_finish()
+    for channel in [ambient_player, event_player, foley_player]:
+        if is_instance_valid(channel):
+            channel.stop()
+            channel.stream = null
 
 func play_radio_anomaly() -> void:
     event_player.stop()
-    event_player.stream = _make_clip("transmission", 2.25, false)
-    event_player.play()
+    event_player.volume_db = -11.0
+    if not tracks.has("transmission"):
+        tracks.transmission = _make_clip("transmission", 2.25, false)
+    event_player.stream = tracks.transmission
+    _start(event_player)
 
 func play_last_call() -> void:
     event_player.stop()
-    event_player.stream = _make_clip("last_call", 3.0, false)
-    event_player.play()
+    if not tracks.has("last_call"):
+        tracks.last_call = _make_clip("last_call", 3.0, false)
+    event_player.stream = tracks.last_call
+    _start(event_player)
 
 func play_tape_stage(kind: String) -> void:
     # One original non-vocal texture per narrative beat, cached across replays.
@@ -51,24 +108,92 @@ func play_tape_stage(kind: String) -> void:
     event_player.stop()
     event_player.stream = tape_tracks[kind]
     event_player.volume_db = -11.0
-    event_player.play()
+    _start(event_player)
 
 func stop_tape() -> void:
     if event_player != null:
         event_player.stop()
 
-func _make_clip(kind: String, seconds: float, loop: bool) -> AudioStreamWAV:
+func walk(distance: float) -> void:
+    step_distance += distance
+    if step_distance < 1.58:
+        return
+    step_distance = 0.0
+    left = not left
+    var ground := "shoe" if zone in ["street", "shop", "school"] else "board"
+    effect(ground + ("_a" if left else "_b"))
+
+func effect(kind: String) -> void:
+    if not foley.has(kind):
+        var duration := 0.24
+        if kind == "drawer":
+            duration = 0.63
+        elif kind == "transmit":
+            duration = 1.5
+        foley[kind] = _make_clip(kind, duration, false)
+    foley_player.stop()
+    foley_player.stream = foley[kind]
+    foley_player.volume_db = -15.0 if kind.begins_with("shoe") or kind.begins_with("board") else -10.0
+    _start(foley_player)
+
+func knocks(shift: int) -> void:
+    # Two recordings of the same impacts. Match the exact scope markers.
+    var key := "knock_" + str(shift)
+    if not foley.has(key):
+        var data := PackedByteArray()
+        data.resize(SAMPLE_RATE * 2 * 3)
+        var rng := RandomNumberGenerator.new()
+        rng.seed = 317
+        for track in 2:
+            for tick in [9, 13, 19]:
+                var first := int((tick + shift * track) * 0.105 * SAMPLE_RATE)
+                var noise := 0.0
+                for n in 2500:
+                    var t := float(n) / SAMPLE_RATE
+                    var index := 2 * (first + n)
+                    noise = lerpf(noise, rng.randf_range(-1.0, 1.0), 0.33)
+                    var thud := (0.60 * noise + 0.22 * sin(t * (720.0 if track else 880.0))) * exp(-34 * t)
+                    data.encode_s16(index, clampi(data.decode_s16(index) + int(23600 * thud), -32767, 32767))
+        var recording := AudioStreamWAV.new()
+        recording.data = data
+        recording.format = AudioStreamWAV.FORMAT_16_BITS
+        recording.mix_rate = SAMPLE_RATE
+        foley[key] = recording
+    event_player.stop()
+    event_player.stream = foley[key]
+    event_player.volume_db = -9
+    _start(event_player)
+
+static func _make_clip(kind: String, seconds: float, loop: bool) -> AudioStreamWAV:
     var length: int = int(SAMPLE_RATE * seconds)
     var data := PackedByteArray()
     data.resize(length * 2)
     var rng := RandomNumberGenerator.new()
-    rng.seed = 20030717
+    rng.seed = 20030717 + absi(hash(kind)) % 2003
     var noise_state: float = 0.0
     for i in range(length):
         var t: float = float(i) / float(SAMPLE_RATE)
         noise_state = noise_state * 0.965 + rng.randf_range(-1.0, 1.0) * 0.035
         var sound: float = 0.0
         match kind:
+            "ferry":
+                # Waves washing against timber and rain tapping the iron awning.
+                sound = (0.29 + 0.14 * sin(3.35 * t) + 0.09 * sin(1.51 * t)) * noise_state
+                sound += 0.032 * rng.randf_range(-1, 1) * pow(maxf(sin(6.0 * t), 0.0), 4)
+            "dial":
+                var delta := absf(t - 0.051)
+                sound = (0.53 * rng.randf_range(-1.0, 1.0) + 0.20 * noise_state) * exp(-152.0 * delta)
+            "drawer":
+                sound = 0.48 * noise_state * sin(PI * t / seconds)
+                sound += 0.52 * rng.randf_range(-1.0, 1.0) * exp(-90.0 * absf(t - 0.43))
+            "shoe_a", "shoe_b", "board_a", "board_b":
+                var heel := 0.041 if kind.ends_with("_a") else 0.052
+                var decay := exp(-33 * absf(t - heel)) + 0.44 * exp(-40 * absf(t - heel - 0.09))
+                sound = decay * (1.17 * noise_state + rng.randf_range(-0.067, 0.067))
+                if kind.begins_with("board"):
+                    sound += decay * 0.10 * sin(t * (782.0 - 435.0 * t))
+            "transmit":
+                sound = 0.20 * noise_state + 0.13 * rng.randf_range(-1.0, 1.0) * (1.0 - t / seconds)
             "street":
                 # A distant electrical mains hum and cicada-like evening shimmer.
                 var cicada: float = sin(TAU * 2380.0 * t) * sin(TAU * 9.2 * t)
