@@ -6,6 +6,7 @@ var captures := 0
 var checks := 0
 var failed := false
 var render := false
+var snapshots := false
 
 func _initialize() -> void:
     _test.call_deferred()
@@ -22,13 +23,19 @@ func _tick(frames := 3) -> void:
 
 func _snap(name: String) -> void:
     if not render: return
+    if snapshots:
+        RenderingServer.set_render_loop_enabled(true)
+        await process_frame
     await RenderingServer.frame_post_draw
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     var frame := root.get_texture().get_image()
     _expect(frame != null and frame.save_png(OUT+"/"+name+".png")==OK,name+" capture")
     captures+=1
 
 func _test() -> void:
     render=DisplayServer.get_name()!="headless"
+    snapshots=render and OS.get_cmdline_user_args().has("--snapshots")
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     if render:
         DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
     game=load("res://scenes/main.tscn").instantiate()
@@ -102,4 +109,5 @@ func _test() -> void:
     await _tick(6)
     if not failed:
         print("CONTINUITY_OK: ",checks," checks; ",captures," views")
+    if snapshots:RenderingServer.set_render_loop_enabled(true)
     quit(1 if failed else 0)

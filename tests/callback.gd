@@ -11,6 +11,7 @@ var checks := 0
 var captures := 0
 var failed := false
 var render := false
+var snapshots := false
 var small := false
 
 func _initialize() -> void:
@@ -27,7 +28,11 @@ func tick(n:=4) -> void:
 
 func shot(code: String) -> void:
     if not render:return
+    if snapshots:
+        RenderingServer.set_render_loop_enabled(true)
+        await process_frame
     await RenderingServer.frame_post_draw
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     var pixels := root.get_texture().get_image()
     var suffix := "-small" if small else ""
     check(pixels!=null and pixels.save_png(OUT+"/"+code+suffix+".png")==OK,"save "+code)
@@ -296,6 +301,8 @@ func exercise_delivery(outcome:String) -> void:
 
 func run() -> void:
     render=DisplayServer.get_name()!="headless"
+    snapshots=render and OS.get_cmdline_user_args().has("--snapshots")
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     if render:DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
     for compact in [false,true]:
         small=compact
@@ -304,4 +311,5 @@ func run() -> void:
         await session()
     if not failed:
         print("CALLBACK_OK: ",checks," checks; ",captures," captures; both handovers and broken attempts")
+    if snapshots:RenderingServer.set_render_loop_enabled(true)
     quit(1 if failed else 0)

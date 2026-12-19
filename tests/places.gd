@@ -8,7 +8,8 @@ var player: CharacterBody3D
 var checks:=0
 var errors:=0
 var views:=0
-var render:=false
+var render := false
+var snapshots := false
 
 func _initialize() -> void:
     run.call_deferred()
@@ -25,7 +26,11 @@ func tick(n:=5) -> void:
 
 func shot(key: String) -> void:
     if render:
+        if snapshots:
+            RenderingServer.set_render_loop_enabled(true)
+            await process_frame
         await RenderingServer.frame_post_draw
+        if snapshots:RenderingServer.set_render_loop_enabled(false)
         var src:=root.get_texture().get_image()
         check(src!=null and src.save_png(OUT+"/"+key+".png")==OK,"frame "+key)
         views+=1
@@ -80,6 +85,8 @@ func ferry() -> void:
 
 func run() -> void:
     render=DisplayServer.get_name()!="headless"
+    snapshots=render and OS.get_cmdline_user_args().has("--snapshots")
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     if render:
         DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
     game=load("res://scenes/main.tscn").instantiate()
@@ -111,4 +118,5 @@ func run() -> void:
     await tick(9)
     if not errors:
         print("PLACES_OK: ",checks," checks; ",views," views")
+    if snapshots:RenderingServer.set_render_loop_enabled(true)
     quit(1 if errors else 0)

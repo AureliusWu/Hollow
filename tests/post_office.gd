@@ -8,6 +8,7 @@ var frames := 0
 var checks := 0
 var errors := 0
 var render := false
+var snapshots := false
 var eye: Camera3D
 var player: CharacterBody3D
 
@@ -27,7 +28,11 @@ func tick(n := 5) -> void:
 func capture(key: String) -> void:
     if not render:
         return
+    if snapshots:
+        RenderingServer.set_render_loop_enabled(true)
+        await process_frame
     await RenderingServer.frame_post_draw
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     var src := root.get_texture().get_image()
     check(src!=null and src.save_png(OUT+"/"+key+".png")==OK,"frame "+key)
     frames+=1
@@ -54,6 +59,7 @@ func map_test() -> void:
         root.size=screen
         game._town_map()
         await tick(9)
+        await capture("map-"+str(screen.x))
         var chart: Control=game.modal_stack.get_child(0)
         if render:
             check(chart.hit_rects.has("post"),"missing office at "+str(screen))
@@ -63,11 +69,12 @@ func map_test() -> void:
                 for other in chart.hit_rects:
                     if other!=id:
                         check(not a.intersects(chart.hit_rects[other]),"map overlap "+id+" "+other+" "+str(screen))
-        await capture("map-"+str(screen.x))
         game._close_modal()
 
 func run() -> void:
     render=DisplayServer.get_name()!="headless"
+    snapshots=render and OS.get_cmdline_user_args().has("--snapshots")
+    if snapshots:RenderingServer.set_render_loop_enabled(false)
     if render:DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
     root.size=Vector2i(1280,720)
     game=load("res://scenes/main.tscn").instantiate()
@@ -111,4 +118,5 @@ func run() -> void:
     await tick(5)
     if errors==0:
         print("POST_OFFICE_OK: ",checks," checks; ",frames," views")
+    if snapshots:RenderingServer.set_render_loop_enabled(true)
     quit(1 if errors else 0)
