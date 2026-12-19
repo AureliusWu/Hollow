@@ -46,7 +46,7 @@
 | 播报与停播通知 | 停播通知、陈站长的证词 | A |
 | 禁忌与电话 | 封声残页、断线电话 | B |
 
-四次出示材料的追问、学校互证、牌位等可以补充细节。五条关联只控制额外回信，两个结局本身都能独立完成。含借衣处在内共有 40 个稳定记录 ID，两个结局只能二选一，所以完整单档最多 39 项。
+四次出示材料的追问、学校互证、牌位等可以补充细节。五条关联只控制额外回信，两个结局本身都能独立完成。主案、两条可选调查和其他旁证一共定义 49 个稳定记录 ID。结案方式和副联接收人各有一次二选一，完整单档最多 47 项。
 
 ### 借衣处
 
@@ -57,7 +57,17 @@
 3. 在灯箱两侧分别点出白布星，核对。再对照两只拎帽子的手。两组取样先后不限。选 B，确认回来的是空雨衣。照片只记录了七月十八日清晨的事。
 4. 收集吴婶的赊账证词，带着雨衣布签和照片向她追问。八条记录可以在任一主线结局前后补完。布签会随进度改变，回放尾声也会多出借衣处的后续。
 
-原件夹保留十六件实物的正反面。目录只显示查过的材料。署名、证词和照片都有各自的证明范围，所有关键文字可以在无音频、窄窗口下重读。
+### 回铃
+
+2003 年试线时，一路信号可以送到值班耳机。试线单上的来电人和时刻都是空白。从当年的接线能推断声音传到了哪里，不能据此认定有人在某个时刻打过这通电话。今天的公话仍然断线。线务间的台架只复现当时的接法。
+
+1. 学校门外公话听筒下的铜牌和邮政所左桌的试线单可以任意先后调查。铜牌拿给吴婶看，试线单拿给陈站长看。可以分头追问。
+2. 读过试线单并向吴婶确认方向后，到线务间右侧按短、短、长打孔。错误时可以退一格、全部撤回或离开。只保存通过核验的纸带。
+3. 取得纸带和陈站长的证词后，在中央试验台听三只孔的回铃。檐下公话接乙，镇小门房接丙，渡口水尺房接甲。读数同时显示长短。验线后翻看接线副联，复核时选 B。
+4. 副联只有一张。给吴婶，柜边会出现纸条和另一只茶杯。给陈站长，控制台会留下副联和笔。交付前需要确认，取消与写盘失败都允许重选。归档中保留摘录，终章回放会加上对应的后续。
+5. 此调查可以在广播更正或纸面更正前后完成，也可以单独完成。它不改变五个疑点与额外回信的条件。支线定义九个 ID，单档取得其中八个。两条支线均可在笔记里选择下一站。
+
+原件夹保留二十件实物的正反面。目录只显示查过的材料。署名、证词和照片都有各自的证明范围，所有关键文字可以在无音频、窄窗口下重读。
 
 ## 修改入口
 
@@ -65,8 +75,10 @@
 | --- | --- |
 | 标题和场景入口 | [title.tscn](../scenes/title.tscn)、[main.tscn](../scenes/main.tscn)、[游戏控制器](../scripts/game.gd) |
 | 线索、问话、推理 | [证据字典](../scripts/case/evidence.gd)、[问话](../scripts/interviews.gd)、[关联板](../scripts/inquiry.gd) |
+| 回铃 | [证据规则](../scripts/lines/circuit.gd)、[接线逻辑](../scripts/lines/patch.gd)、[流程](../scripts/lines/investigation.gd)、[界面](../scripts/ui/lines)、[器械](../scripts/sets/line_hardware.gd) |
 | 暗房与相纸 | [证据依赖](../scripts/darkroom/roll.gd)、[流程](../scripts/darkroom/investigation.gd)、[放大机](../scripts/darkroom/enlarger.gd)、[灯箱](../scripts/darkroom/lightbox.gd) |
 | 原件与排序 | [原件表](../scripts/case/exhibits.gd)、[时间顺序](../scripts/case/reconstruction.gd)、[原件夹界面](../scripts/ui/evidence) |
+| 实景证人 | [制作记录](ART-3.0.md)、[材质](../scripts/people/palette.gd)、[动作](../scripts/witness_motion.gd)、[镜头](../scripts/conversation_stage.gd) |
 | 问话和菜单 | [证人流程](../scripts/case/witness_interview.gd)、[笔记与地图](../scripts/ui/journal/notebook.gd)、[暂停菜单](../scripts/ui/menu/pages.gd) |
 | 下卷条件和操作 | [证据依赖](../scripts/case/return_file.gd)、[操作流程](../scripts/case/return_investigation.gd) |
 | 走访与场景 | [交互锚点](../scripts/landmarks.gd)、[视线和碰撞](../scripts/interaction.gd)、[地点装配](../scripts/world.gd)、[走访标记](../scripts/case/field_routes.gd) |

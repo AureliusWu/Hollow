@@ -843,6 +843,19 @@ func _persist(data: Dictionary) -> bool:
     save_error = "" if success else store.last_error
     return success
 
+# Both exclusive choices use the same write barrier. Even temporary readers
+# (journal, quest marker and world dressing) continue to see the old decision
+# until the validated save has been promoted into place.
+func _commit_decision(id: String) -> bool:
+    if collected.has(id) or not EVIDENCE.has(id):
+        return false
+    var next:=collected.keys()
+    next.append(id)
+    if not _persist({"found":next,"finished":finished,"zone":current_zone}):
+        return false
+    collected[id]=true
+    return true
+
 func _save() -> bool:
     var success: bool = _persist({"found": collected.keys(), "finished": finished, "zone": current_zone})
     if not success:

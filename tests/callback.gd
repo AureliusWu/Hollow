@@ -244,9 +244,8 @@ func session() -> void:
     await click("把副联交给")
     await click("先留在案卷")
     check(C.receipt(game.collected)=="","cancel delivery")
-    await click("把副联交给")
-    await click("确定交给")
     var outcome := "wire_desk" if small else "wire_home"
+    await exercise_delivery(outcome)
     check(C.receipt(game.collected)==outcome and C.progress(game.collected)==8,"hand over")
     check(game.world.has_node("LeftReceipt") and game.collected.size()==8,"physical payoff")
     check(not game.finished and game._required_found()==0 and game.tracked_goal().zone=="street","mainline independent")
@@ -264,6 +263,36 @@ func session() -> void:
     await key(KEY_ESCAPE)
     game.queue_free()
     await tick(6)
+
+func exercise_delivery(outcome:String) -> void:
+    # A stale confirm button cannot bypass a cancelled offer. No ordinary
+    # evidence collection method should be able to choose a destination.
+    var person:String=game.active_witness
+    game.lines.deliver(person,outcome)
+    check(C.receipt(game.collected)=="" and not game.lines._add(outcome),"confirm required")
+    var test_path:="user://wire-qa-%d-%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+    var previous:String=game.save_path
+    game.save_path=test_path
+    game.persistence_enabled=true
+    var store=preload("res://scripts/save_store.gd").new(game.EVIDENCE.keys(),game.REQUIRED)
+    check(game._save(),"fixture")
+    var blocked:=ProjectSettings.globalize_path(test_path+".pending")
+    check(DirAccess.make_dir_absolute(blocked)==OK,"obstruct staging file")
+    await click("把副联交给")
+    await click("确定交给")
+    check(not game.save_error.is_empty() and C.receipt(game.collected)=="","failed handover rolled back")
+    check(not game.world.has_node("LeftReceipt"),"no physical receipt on write failure")
+    check(not store.load_record(test_path).data.found.has(outcome),"old save unchanged")
+    check(DirAccess.remove_absolute(blocked)==OK,"restore write access")
+    await click("重新确认")
+    check(game.page=="wire_offer" and C.receipt(game.collected)=="","retry still needs confirmation")
+    await click("确定交给")
+    check(game.save_error.is_empty() and store.load_record(test_path).data.found.has(outcome),"retry persists")
+    check(not store.load_record(test_path+".previous").data.found.has(outcome),"pre-choice backup")
+    game.persistence_enabled=false
+    game.save_path=previous
+    for suffix in ["",".previous"]:
+        check(DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path+suffix))==OK,"remove isolated file")
 
 func run() -> void:
     render=DisplayServer.get_name()!="headless"

@@ -31,7 +31,7 @@ func close() -> void:
     status=null
 
 func _add(id: String) -> bool:
-    if game.collected.has(id) or not C.can(id,game.collected):
+    if id in C.RECIPIENTS or game.collected.has(id) or not C.can(id,game.collected):
         return false
     game.collected[id]=true
     game._save()
@@ -104,7 +104,7 @@ func _open(panel: bool) -> void:
     if panel:
         tip.visible=not small
     game._add_button(box,"暂时离开试验台" if panel else "暂时离开打孔机",game._close_modal)
-    game.folio.footer.text=("点按或拖线     1–6  选孔     退格  撤回     R  重置     空格  验线     Esc  收起" if panel else "1  短孔     2  长孔     退格  撤回     空格  核对     Esc  收起")
+    game.folio.footer.text=("点按或拖线     1 至 6  选孔     退格  撤回     R  重置     空格  验线     Esc  收起" if panel else "1  短孔     2  长孔     退格  撤回     空格  核对     Esc  收起")
     game.folio.header_code.text="回 铃      /      03" if panel else "回 铃      /      02"
     game.folio.initial_button=null
     sheet.grab_focus()
@@ -274,6 +274,7 @@ func offer(person: String,id: String) -> void:
         return
     var who := "吴婶" if id=="wire_home" else "陈站长"
     var stack: VBoxContainer=game._begin_modal("回铃 · 唯一的副联",true)
+    game.page="wire_offer"
     game.folio.paragraph(stack,"副联只有这一张。交给"+who+"后就不能再交给另一人。调查笔记仍保留摘录。",62.)
     game._add_button(stack,"先留在案卷里",game._interview.bind(person))
     game._add_button(stack,"确定交给"+who,deliver.bind(person,id))
@@ -281,7 +282,16 @@ func offer(person: String,id: String) -> void:
 func deliver(person: String,id: String) -> void:
     if not _here(person) or id!=("wire_home" if person=="npc_shop" else "wire_desk"):
         return
-    if _add(id):
-        game.world.show_receipt()
-        game.ambience.effect("drawer")
-        notes.testimony(person,id)
+    if game.page!="wire_offer" or not game.modal.visible or not C.can(id,game.collected):
+        return
+    if not game._commit_decision(id):
+        var box:VBoxContainer=game._begin_modal("副联还在你手里",true)
+        game.folio.paragraph(box,"无法保存。"+game.save_error+"。接收人还未选定，修复存档目录后可以重试。",68.)
+        game._add_button(box,"重新确认",offer.bind(person,id))
+        game._add_button(box,"先留在案卷里",game._interview.bind(person))
+        return
+    game._update_location_label()
+    game._update_objective()
+    game.world.show_receipt()
+    game.ambience.effect("drawer")
+    notes.testimony(person,id)

@@ -231,9 +231,7 @@ func commit() -> void:
     var id := proposed_ending
     if game.page != "confirm_ending" or game.current_zone != "radio" or id not in Case.ENDINGS or not _allowed(id):
         return
-    game.collected[id] = true
-    if not game._save():
-        game.collected.erase(id)
+    if not game._commit_decision(id):
         game._message("落款未保存", "结案方式尚未写入。请保留当前调查，修复存档目录后再回录音机前决定。")
         return
     proposed_ending = ""
