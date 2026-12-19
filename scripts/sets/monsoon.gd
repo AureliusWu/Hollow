@@ -40,6 +40,9 @@ static func _speakers(root: Node3D) -> void:
         P.ring(horn,Vector3(0,0,0.812),0.374,0.023,RUST,"steel").rotation.x = PI/2
         P.line(horn,Vector3(0,0,0.812),Vector3(0,0,0.925),0.105,SLATE,"steel",0.047,24)
         P.ring(horn,Vector3(0,0,0.42),0.163,0.021,RUST).rotation.x = PI/2
+    var pin := Vector3(-9.44,6.4,-5.)
+    P.line(base,pin+Vector3.UP*.28,pin-Vector3.UP*3.7,.081,P.WOOD,"wood")
+    P.line(base,pin-Vector3.UP*2.67,pin+Vector3(-1.49,-2.67,0),.053,P.STEEL)
     for k in 2:
         for i in 12:
             var a := float(i)/12

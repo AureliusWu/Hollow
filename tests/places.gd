@@ -56,6 +56,52 @@ func look(where: Vector3, at: Vector3, lens: float, key: String) -> void:
     await tick(7)
     await shot(key)
 
+func windows() -> int:
+    var lit:=0
+    var total:=0
+    for pane in game.world.get_node("TownSet").find_children("*","MeshInstance3D",true,false):
+        var material=pane.material_override
+        if not material is ShaderMaterial or material.shader != preload("res://assets/shaders/sash.gdshader"):
+            continue
+        total+=1
+        if material.get_shader_parameter("lit"):
+            lit+=1
+    check(total==16, "four façades and four corner panes")
+    return lit
+
+func street() -> void:
+    game._go_to("street")
+    var normal:=windows()
+    check(normal>0 and normal<12,"mixed room lighting at dusk")
+    var pot:MeshInstance3D=game.world.find_child("Foliage",true,false)
+    check(pot!=null and pot.mesh.get_surface_count()==1,"curved leaf cluster")
+    var steel:MultiMeshInstance3D=game.world.get_node("TownSet/Roadster/Steelwork")
+    check(steel.multimesh.instance_count>280,"bicycle wheel, fender and basket fittings")
+    var clump:=pot.mesh
+    check(game.world.find_child("Ivy",true,false)!=null,"ivy at windowsill")
+    var at:=Vector3(-5.1,3.22,7.46)
+    var stand:=Vector3(-.21,.908,10.4)
+    await look(stand,at,56.,"shop-window")
+    await look(Vector3(-2.48,.903,10.65),Vector3(-4.406,.971,8.26),38.,"roadster")
+    game.collected.tape=true
+    game._go_to("street")
+    check(game.collected.has("town_echo") and game.modal.visible,"street anomaly before lights check")
+    game._close_modal()
+    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+    check(windows()==0, "windows dark after playback")
+    check(game.world.find_child("Foliage",true,false).mesh==clump, "shared leaf mesh")
+    await look(stand,at,56.,"dark-window")
+    game.collected.end_air=true
+    game._go_to("street")
+    check(windows()>normal,"broadcast reaches every house")
+    check(not game.modal.visible,"no repeated street anomaly after conclusion")
+    await look(stand,at,56.,"lit-window")
+    game.collected.erase("end_air")
+    game.collected.end_paper=true
+    game._go_to("street")
+    check(windows()==normal,"paper outcome restores ordinary window lights")
+    game.collected.erase("end_paper")
+
 func ferry() -> void:
     game.options.values.motion=0
     game.collected["tape"]=true
@@ -112,6 +158,8 @@ func run() -> void:
     await tick()
     await shot("shrine")
     await look(Vector3(2.88,.9,-1.6),Vector3(.77,1.985,-4.137),55.,"altar")
+    eye.fov=lens
+    await street()
     eye.fov=lens
     await ferry()
     game.queue_free()

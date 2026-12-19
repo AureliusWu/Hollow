@@ -3,6 +3,8 @@ extends RefCounted
 const P = preload("res://scripts/sets/prop.gd")
 const Print = preload("res://scripts/sets/print.gd")
 const SODA = preload("res://assets/surfaces/soda.png")
+const Yard = preload("res://scripts/sets/courtyard.gd")
+const Veranda = preload("res://scripts/sets/veranda.gd")
 const Plants = preload("res://scripts/sets/greenery.gd")
 const DARK := Color("172526")
 const WHEAT := Color("d8bd7f")
@@ -15,7 +17,7 @@ static func build(root: Node3D, night: bool, outcome: String) -> void:
     _poster(root, outcome)
     _phone(root, night)
     _eaves(root, night)
-    _arcade(root, night, outcome)
+    _arcade(root, night)
     _alley(root)
     _cycle(root)
     _village(root)
@@ -78,7 +80,9 @@ static func _corners(parent: Node3D, night: bool) -> void:
         var wall := P.group(parent,"",Vector3(s*8.56,0,10.02 if s<0 else -2.03))
         P.box(wall,Vector3(0,0.53,0.038),Vector3(6.45,1.06,0.071),JADE,"plaster")
         for j in [-1.44,1.44]:
-            _window(wall,Vector3(j,4.48,0.074),j>0 and night)
+            _window(wall,Vector3(j,4.48,0.074),j*s < 0 and not night,night)
+        Yard.trail(wall,Vector3(s*1.43,3.77,.33),0.,1.)
+        Yard.trail(wall,Vector3(s*2.86,5.94,.18),0.,.94)
         P.line(wall,Vector3(s*2.91,0,0.22),Vector3(s*2.91,6.14,0.22),0.086,P.STEEL)
         var ad := P.group(wall,"",Vector3(-s*1.10,2.36,0.06))
         ad.rotation.z = -0.015
@@ -91,6 +95,8 @@ static func _corners(parent: Node3D, night: bool) -> void:
             P.text(ad,Vector3(0,0.28,0.05),"镇 有 线 广 播",0.41)
             P.text(ad,Vector3(0,-0.34,0.05),"为 您 播 报   ·   每 日 天 气",0.175,WHEAT)
         _compressor(wall,Vector3(1.88*s,2.73,0.26))
+    for p in [Vector3(-4.78,4.03,8.),Vector3(-4.78,4.03,4.02),Vector3(4.78,4.03,12.23),Vector3(4.78,4.03,15.4),Vector3(4.79,4.03,-12.58)]:
+        Yard.trail(parent,p,-signf(p.x)*PI/2,1.)
     var rack := P.group(parent,"Laundry",Vector3(5.27,4.04,13.6),-PI/2)
     P.line(rack,Vector3(-3,0,1),Vector3(3,0,1),0.021,P.BLACK)
     for i in 4:
@@ -102,12 +108,10 @@ static func _corners(parent: Node3D, night: bool) -> void:
     for x in [-3,3]:
         P.line(rack,Vector3(x,-0.4,0),Vector3(x,0,1.05),0.034,P.STEEL)
 
-static func _window(parent: Node3D, at: Vector3, lit: bool) -> void:
+static func _window(parent: Node3D, at: Vector3, lit: bool, night: bool) -> void:
     var root := P.group(parent,"",at)
     P.box(root,Vector3.ZERO,Vector3(1.64,1.43,0.08),P.WOOD)
-    var pane := P.box(root,Vector3(0,0,0.06),Vector3(1.48,1.28,0.08),Color("365054"),"glass")
-    if lit:
-        P.luminous(pane,Color("ffc979"),0.78)
+    Veranda.glass(root,Vector3(0,0,.096),Vector2(1.48,1.28),0.,lit,night,parent.position.z+at.x)
     P.box(root,Vector3(0,-0.77,0.12),Vector3(1.99,0.13,0.40),P.STEEL,"concrete")
     for x in [-0.50,0.0,0.50]:
         P.box(root,Vector3(x,0,0.128),Vector3(0.053,1.41,0.052),DARK)
@@ -126,7 +130,7 @@ static func _compressor(parent: Node3D, at: Vector3) -> void:
 
 const RUST := Color("683623")
 
-static func _arcade(parent: Node3D, night: bool, outcome: String) -> void:
+static func _arcade(parent: Node3D, night: bool) -> void:
     for entry in [[-1,4.0,"吉祥小卖部",Color("b94f31")],[1,14.0,"怀声镇小学",Color("286361")],[1,-8.0,"旧广播站",Color("286361")],[-1,-6.0,"河埠渡口",Color("38687c")]]:
         var side := float(entry[0])
         var corner := P.group(parent,"",Vector3(5.04*side,3.63,entry[1]+2.56),-PI/2*side)
@@ -142,16 +146,10 @@ static func _arcade(parent: Node3D, night: bool, outcome: String) -> void:
             P.text(blade,Vector3(0,0,0.095*s),lines,0.20,P.IVORY,0 if s>0 else PI)
         P.luminous(P.box(blade,Vector3(0,0.66,0),Vector3(width+0.068,0.037,0.21),WHEAT,""),Color("ffce82"),1.66)
         P.light(corner,Vector3(0,-0.85,1.0),Color("ffb960") if side < 0 else Color("a8d7cf"),0.83,4.2)
-    # Window changes remain visible when walking back from the studio.
-    for row in [[-1,4.0,12.0],[1,15.4,9.6],[1,-8.4,12.7],[1,-24.7,13.7]]:
-        var side := float(row[0])
-        for i in 3:
-            if outcome != "end_air" and (i + int(row[1])) % 3 != 0:
-                continue
-            var center := Vector3(5.02*side,4.72,row[1]+(i-1)*0.33*row[2])
-            var window := P.box(parent,center,Vector3(0.014,1.12,0.95),P.IVORY,"")
-            P.luminous(window,Color("ffa85e") if night else Color("ffca8a"),1.1 if not outcome.is_empty() else 0.54)
     # Fixed swing lamp at the gap between the street and the school.
+    for side in [-1.,1.]:
+        P.line(parent,Vector3(4.53*side,5.82,9.1),Vector3(5.4*side,5.82,9.1),.036,P.STEEL,"steel")
+        P.line(parent,Vector3(4.77*side,5.82,9.1),Vector3(5.43*side,5.21,9.1),.031,P.STEEL,"steel")
     for i in 8:
         var x := -4.6 + 1.31*i
         var d := sin((x + 4.6)/9.2 * PI)
@@ -218,17 +216,14 @@ static func _cycle(root: Node3D) -> void:
         var hub := Vector3(side*0.60,0.356,0)
         P.ring(bike,hub,0.35,0.033,DARK,"bakelite").rotation.x=PI/2
         P.ring(bike,hub,0.315,0.012,Color("acb8af")).rotation.x=PI/2
-        for n in 16:
-            P.line(bike,hub,hub+Vector3(cos(n*PI/8),sin(n*PI/8),0)*0.318,0.004,P.STEEL,"steel",-1,5)
         P.line(bike,hub,Vector3(side*0.374,0.864,0),0.031,JADE)
-        P.line(bike,hub,Vector3(-0.06,0.32,0),0.024,JADE)
         P.line(bike,Vector3(-0.06,0.32,0),Vector3(side*0.374,0.865,0),0.025,JADE)
     P.line(bike,Vector3(-0.374,0.78,0),Vector3(0.37,0.83,0),0.032,JADE)
     P.line(bike,Vector3(0.374,0.86,0),Vector3(0.36,1.097,0),0.022,P.STEEL)
     P.line(bike,Vector3(0.36,1.1,-0.23),Vector3(0.36,1.1,0.23),0.024,DARK)
     P.globe(bike,Vector3(-0.38,0.905,0),Vector3(0.29,0.079,0.23),Color("5f351e"))
     P.ring(bike,Vector3(-0.06,0.32,0.06),0.11,0.014,P.STEEL).rotation.x=PI/2
-    P.box(bike,Vector3(0.60,0.88,0),Vector3(0.29,0.25,0.33),Color("80633c"),"fabric")
+    preload("res://scripts/sets/roadster.gd").fit(bike)
 
 static func _village(root: Node3D) -> void:
     for i in range(-6,7):

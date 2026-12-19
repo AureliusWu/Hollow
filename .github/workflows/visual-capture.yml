@@ -190,7 +190,7 @@ jobs:
           test "$(find build/archive-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 7
           test "$(find build/optics-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 2
           test "$(find build/case-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 18
-          test "$(find build/places -maxdepth 1 -name '*.png' | wc -l)" -eq 11
+          test "$(find build/places -maxdepth 1 -name '*.png' | wc -l)" -eq 15
           test "$(find build/continuity -maxdepth 1 -name '*.png' | wc -l)" -eq 12
           test "$(find build/post -maxdepth 1 -name '*.png' | wc -l)" -eq 13
           test "$(find build/lines -maxdepth 1 -name '*.png' | wc -l)" -eq 26

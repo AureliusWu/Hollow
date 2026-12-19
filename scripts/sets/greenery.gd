@@ -71,19 +71,4 @@ static func _crown(fork: Vector3, factor: float, rng: RandomNumberGenerator) -> 
     return {"mesh": _mesh(brush), "branches": branches}
 
 static func planter(parent: Node3D, at: Vector3, size: float, seed_value: int) -> void:
-    var pot := P.group(parent,"",at)
-    var terra := Color("8f5238")
-    P.cylinder(pot,Vector3.UP*size*0.30,size*0.28,size*0.60,terra,"concrete",size*0.40)
-    P.cylinder(pot,Vector3.UP*size*0.57,size*0.43,size*0.13,terra,"concrete")
-    P.cylinder(pot,Vector3.UP*size*0.64,size*0.36,size*0.018,Color("3a2e26"),"concrete")
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var rng := RandomNumberGenerator.new()
-    rng.seed = seed_value
-    for i in 42:
-        var a := i * 2.41
-        var stem := Vector3(cos(a),0,sin(a)) * rng.randf_range(0.19,0.67)
-        var tip := stem + Vector3(0,rng.randf_range(0.3,1.3)-stem.length()*0.50,0)
-        var side := Vector3(-sin(a),0.25,cos(a))*rng.randf_range(0.04,0.13)
-        _leaf(st,Vector3.UP*size*0.60,tip*size,side*size,Color("183a29").lerp(Color("79944a"),rng.randf()))
-    P.obj(pot,Vector3.ZERO,_mesh(st),Color.WHITE,"")
+    preload("res://scripts/sets/courtyard.gd").planter(parent, at, size, seed_value)

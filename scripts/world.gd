@@ -83,7 +83,7 @@ func _spot(id: String, name: String, pos: Vector3, body: CollisionObject3D = nul
 
 func _build_street() -> void:
     # Main street now has an independently art-directed world-space set.
-    TownSet.build(self, haunted and resolution.is_empty())
+    TownSet.build(self, haunted and resolution.is_empty(), resolution == "end_air")
     var paving: ShaderMaterial = get_node("TownSet/Slate").material_override
     paving.set_shader_parameter("animate", not reduced and resolution.is_empty())
     if quality > 0 and DisplayServer.get_name() != "headless":

@@ -2,6 +2,7 @@ extends RefCounted
 ## First proper exterior visual slice for Huai Sheng (fictional 2003 county town).
 ## Layer 2 carries the paving plane, excluded from its own reflection.
 const P = preload("res://scripts/sets/prop.gd")
+const Veranda = preload("res://scripts/sets/veranda.gd")
 const SLATE = preload("res://assets/surfaces/slate.png")
 const WET_ROAD = preload("res://assets/shaders/rainstreet.gdshader")
 const Finish = preload("res://scripts/radio_finishes.gd")
@@ -12,12 +13,12 @@ const BROWN := Color(0.40, 0.30, 0.23)
 const CREAM := Color(0.63, 0.61, 0.51)
 const STEEL := Color(0.29, 0.34, 0.34)
 
-static func build(scene: Node3D, haunted: bool) -> void:
+static func build(scene: Node3D, haunted: bool, all_lit := false) -> void:
     var root := Node3D.new()
     root.name = "TownSet"
     scene.add_child(root)
     _street(root, haunted)
-    _houses(root)
+    _houses(root, haunted, all_lit)
     _storefronts(root)
     _notice(root)
     _phone(root)
@@ -74,21 +75,21 @@ static func _street(root: Node3D, haunted: bool) -> void:
         _box(root, Vector3(2.2, 0.067, -0.19 + float(i) * 0.09),
             Vector3(0.67, 0.006, 0.018), GUTTER, "steel")
 
-static func _houses(root: Node3D) -> void:
-    _house(root, -1, 4.0, 12.0, 6.2, Color(0.56, 0.52, 0.43),
+static func _houses(root: Node3D, night: bool, all_lit: bool) -> void:
+    _house(root, night, all_lit, -1, 4.0, 12.0, 6.2, Color(0.56, 0.52, 0.43),
         Color(0.29, 0.32, 0.29), "shop")
-    _house(root, 1, 15.4, 9.6, 6.6, Color(0.50, 0.56, 0.51),
+    _house(root, night, all_lit, 1, 15.4, 9.6, 6.6, Color(0.50, 0.56, 0.51),
         Color(0.27, 0.30, 0.30), "school")
-    _house(root, 1, -8.4, 12.7, 7.2, Color(0.46, 0.52, 0.49),
+    _house(root, night, all_lit, 1, -8.4, 12.7, 7.2, Color(0.46, 0.52, 0.49),
         Color(0.26, 0.31, 0.30), "radio")
-    _house(root, -1, -15.8, 11.4, 5.4, Color(0.53, 0.50, 0.43),
+    _house(root, night, all_lit, -1, -15.8, 11.4, 5.4, Color(0.53, 0.50, 0.43),
         Color(0.31, 0.30, 0.28), "home")
-    _house(root, 1, -24.7, 13.7, 5.9, Color(0.47, 0.47, 0.41),
+    _house(root, night, all_lit, 1, -24.7, 13.7, 5.9, Color(0.47, 0.47, 0.41),
         Color(0.25, 0.29, 0.28), "home")
-    _house(root, -1, 20.8, 9.1, 5.0, Color(0.48, 0.51, 0.44),
+    _house(root, night, all_lit, -1, 20.8, 9.1, 5.0, Color(0.48, 0.51, 0.44),
         Color(0.28, 0.31, 0.30), "home")
 
-static func _house(root: Node3D, side: int, center_z: float, length: float,
+static func _house(root: Node3D, night: bool, all_lit: bool, side: int, center_z: float, length: float,
     height: float, plaster: Color, roof: Color, role: String) -> void:
     var s: float = float(side)
     var front_x: float = s * 5.34
@@ -115,7 +116,7 @@ static func _house(root: Node3D, side: int, center_z: float, length: float,
             var z: float = center_z + (-0.33 + float(i) * 0.33) * length
             if floor_index == 0 and (i == 1 or (role == "shop" and i == 2)):
                 continue
-            _window(root, front_x - s * 0.21, y, z, role, side)
+            _window(root, front_x - s * 0.21, y, z, role, side, night, all_lit or i != (0 if role == "shop" else 1))
     # Painted hairline cracks, vents and water damage, in depth instead of flat noise.
     for i in range(11):
         var z: float = center_z - length * 0.45 + float(i) * length / 10.0
@@ -135,12 +136,16 @@ static func _house(root: Node3D, side: int, center_z: float, length: float,
             Vector3(0.07, 0.27, 0.52), Color(0.76, 0.68, 0.50), "paper")
 
 static func _window(root: Node3D, x: float, y: float, z: float,
-    role: String, side: int) -> void:
+    role: String, side: int, night: bool, occupied: bool) -> void:
     var s: float = float(side)
     _box(root, Vector3(x, y, z), Vector3(0.17, 1.42, 1.18),
         Color(0.28, 0.35, 0.33), "wood")
-    _box(root, Vector3(x - s * 0.085, y, z), Vector3(0.065, 1.18, 0.99),
-        Color(0.12, 0.22, 0.23), "glass")
+    if y > 3.8:
+        Veranda.glass(root, Vector3(x - s * 0.110, y, z), Vector2(0.99, 1.18),
+            -s * PI * .5, occupied and not night, night, absf(z) + 1.2)
+    else:
+        _box(root, Vector3(x - s * 0.085, y, z), Vector3(0.065, 1.18, 0.99),
+            Color(0.12, 0.22, 0.23), "glass")
     _box(root, Vector3(x - s * 0.15, y, z), Vector3(0.065, 1.25, 0.05),
         Color(0.63, 0.56, 0.42), "wood")
     _box(root, Vector3(x - s * 0.15, y + 0.07, z), Vector3(0.065, 0.055, 1.06),
@@ -148,6 +153,8 @@ static func _window(root: Node3D, x: float, y: float, z: float,
     _box(root, Vector3(x - s * 0.20, y - 0.74, z),
         Vector3(0.34, 0.115, 1.47), Color(0.45, 0.42, 0.34), "concrete")
     # Curtain strips and old burgundy shutters: unevenly open, no neon.
+    if role != "radio" and y > 3.8:
+        return
     if role != "radio":
         _box(root, Vector3(x - s * 0.13, y, z - 0.34),
             Vector3(0.035, 1.10, 0.26),
@@ -260,20 +267,21 @@ static func _phone(root: Node3D) -> void:
         Color(0.31, 0.33, 0.29), "steel")
 
 static func _utility(root: Node3D) -> void:
-    for z in [19.7, 1.0, -17.0, -30.0]:
+    var poles := [19.7, 1.0, -17.0, -30.0]
+    for z in poles:
         var at := Vector3(4.90, 0, z)
         _cylinder(root, at + Vector3(0, 3.7, 0), 0.11, 7.4,
             Color(0.27, 0.28, 0.25), "wood")
-        _box(root, at + Vector3(0, 6.75, 0), Vector3(0.17, 0.20, 2.65),
+        _box(root, at + Vector3(0, 6.75, 0), Vector3(2.65, 0.20, 0.17),
             Color(0.45, 0.40, 0.32), "wood")
-        for dz in [-1.04, -0.30, 0.42, 1.04]:
-            _cylinder(root, at + Vector3(0, 6.90, dz), 0.075, 0.29,
+        for dx in [-1.04, -0.30, 0.42, 1.04]:
+            _cylinder(root, at + Vector3(dx, 6.90, 0), 0.075, 0.29,
                 Color(0.70, 0.65, 0.51), "bakelite")
     # Sagging overhead lines run along the road. No more floating horizontal box strips.
-    for z in [19.7, 1.0, -17.0]:
-        for lane in [-1.02, -0.25, 0.45]:
-            var p0 := Vector3(4.90, 6.93, z + lane)
-            var p1 := Vector3(4.90, 6.93, z - 18.5 + lane)
+    for span in poles.size()-1:
+        for lane in [-1.04, -0.30, 0.42]:
+            var p0 := Vector3(4.90 + lane, 6.98, poles[span])
+            var p1 := Vector3(4.90 + lane, 6.98, poles[span+1])
             for segment in range(8):
                 var t0: float = float(segment) / 8.0
                 var t1: float = float(segment + 1) / 8.0
@@ -281,6 +289,9 @@ static func _utility(root: Node3D) -> void:
                 var b: Vector3 = p0.lerp(p1, t1) + Vector3(0, -0.65 * sin(PI * t1), 0)
                 _beam(root, a, b, 0.020, GUTTER, "steel")
     # A small telephone cable crossing creates a strong readable overhead silhouette.
+    for side in [-1.,1.]:
+        _beam(root,Vector3(4.95*side,2.9,-4.2),Vector3(4.95*side,6.52,-4.2),.077,STEEL,"steel")
+        _beam(root,Vector3(4.95*side,3.7,-4.2),Vector3(5.74*side,3.7,-4.2),.065,STEEL,"steel")
     for i in range(9):
         var t0: float = float(i) / 9.0
         var t1: float = float(i + 1) / 9.0
