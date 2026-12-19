@@ -46,12 +46,18 @@ func _run() -> void:
     game.archive.catalog()
     await _wait()
     _check(game.modal_stack.get_child_count()==2,"catalog exposed another object")
+    var seen := {}
     for id in Sources.ITEMS:
+        var picture: int = Sources.ITEMS[id][0]
+        _check(not seen.has(picture), "shared source image "+id)
+        seen[picture] = true
         game.collected[id]=true
         game.archive.read(id)
         await _wait()
         game.archive.print_view.flip()
-        _check(game.archive.annotation.text.contains(Sources.ITEMS[id][4]),"no back text "+id)
+        _check(game.archive.annotation.text.contains(Sources.ITEMS[id][5]),"missing direction "+id)
+        _check(game.archive.annotation.accessibility_description == Sources.ITEMS[id][4],"missing back text "+id)
+        _check(not game.archive.annotation.text.contains(Sources.ITEMS[id][4]),"duplicate back text "+id)
     game.archive.catalog()
     await _snap("03_catalog")
     game.reconstruction.begin()
@@ -82,6 +88,14 @@ func _run() -> void:
         await _key(code)
     _check(game.reconstruction.placed==Sources.ORDER,"compact numeric shortcuts")
     await _snap("06_compact")
+    var actions: HBoxContainer = game.reconstruction.verify.get_parent()
+    for action in actions.get_children():
+        _check(game.folio.scroll.get_global_rect().grow(1).encloses(action.get_global_rect()),"compact choice hidden "+action.text)
+    await _tap(actions.get_child(2).get_global_rect().get_center())
+    _check(game.reconstruction.placed.is_empty(),"compact reorder not clickable")
+    for code in [KEY_3,KEY_4,KEY_1,KEY_2]:
+        await _key(code)
+    _check(game.reconstruction.placed==Sources.ORDER,"compact retry")
     await _key(KEY_ENTER)
     _check(game.page!="sequence" and not game.finished,"chronology alone should not confirm a conclusion")
     await _key(KEY_ESCAPE)
@@ -90,6 +104,10 @@ func _run() -> void:
     await _snap("07_compact_source")
     game.archive.print_view.flip()
     _check(game.archive.annotation.visible and not game.archive.print_view.visible,"compact annotation hidden")
+    _check(game.archive.page_button.icon != null and game.archive.annotation.text.contains(Sources.ITEMS[game.archive.current][4]),"compact detail lost")
+    root.size = Vector2i(1280,720)
+    await _wait()
+    _check(game.archive.print_view.visible and game.archive.page_button.icon == null and not game.archive.annotation.text.contains(Sources.ITEMS[game.archive.current][4]),"resize did not restore print")
     game.reconstruction.begin()
     await _key(KEY_3)
     await _key(KEY_ESCAPE)

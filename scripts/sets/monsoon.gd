@@ -1,5 +1,6 @@
 extends RefCounted
 ## Landmark silhouette, weather and the small raincoat shared with the darkroom prints.
+const Landmarks = preload("res://scripts/landmarks.gd")
 const P = preload("res://scripts/sets/prop.gd")
 const Tailor = preload("res://scripts/sets/portrait.gd")
 const Streets = preload("res://scripts/sets/old_street.gd")
@@ -25,12 +26,12 @@ static func dress(root: Node3D, night: bool, settled: bool, still: bool, returne
         _drizzle(root,night)
 
 static func _speakers(root: Node3D) -> void:
-    var base := P.group(root,"Relay",Vector3(4.81,0,1.0))
+    var base := P.group(root,"Relay",Landmarks.RELAY_POLE)
     P.line(base,Vector3(0,5.31,0),Vector3(-1.0,5.92,0),0.047,P.STEEL)
     P.line(base,Vector3(0,5.9,0),Vector3(-1.73,5.9,0),0.068,P.WOOD,"wood")
     P.line(base,Vector3(-1.42,5.63,0),Vector3(-1.42,6.56,0),0.079,P.WOOD,"wood")
     for s in [-1,1]:
-        var horn := P.group(base,"",Vector3(-1.42,6.23,0),s*1.2)
+        var horn := P.group(base,"",Landmarks.RELAY_HORN,s*1.2)
         horn.rotation.x = 0.22
         var metal := Color("887c5b")
         P.line(horn,Vector3(0,0,0.03),Vector3(0,0,0.41),0.125,SLATE,"steel",0.14,24)

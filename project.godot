@@ -18,6 +18,9 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
+[internationalization]
+locale/include_text_server_data=true
+
 [physics]
 3d/default_gravity=16.0
 

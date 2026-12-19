@@ -4,7 +4,6 @@ const SaveStore = preload("res://scripts/save_store.gd")
 const WorldBuilder = preload("res://scripts/world.gd")
 const Soundscape = preload("res://scripts/sound/soundscape.gd")
 const Ambience = preload("res://scripts/ambience.gd")
-const Interviews = preload("res://scripts/interviews.gd")
 const Interaction = preload("res://scripts/interaction.gd")
 const Screenshots = preload("res://scripts/screenshots.gd")
 const TapeSequence = preload("res://scripts/tape_sequence.gd")
@@ -20,13 +19,12 @@ const CaseSequence = preload("res://scripts/case/return_investigation.gd")
 const Scope = preload("res://scripts/ui/oscilloscope.gd")
 const ReturnFile = preload("res://scripts/case/return_file.gd")
 const Options = preload("res://scripts/options/player_options.gd")
-const OptionsView = preload("res://scripts/options/options_view.gd")
 const FieldHud = preload("res://scripts/ui/field_hud.gd")
+const Journal = preload("res://scripts/ui/journal/notebook.gd")
+const WitnessInterview = preload("res://scripts/case/witness_interview.gd")
+const MenuPages = preload("res://scripts/ui/menu/pages.gd")
 const Folio = preload("res://scripts/ui/folio.gd")
-const Timeline = preload("res://scripts/ui/timeline.gd")
 const FieldRoutes = preload("res://scripts/case/field_routes.gd")
-const TownMap = preload("res://scripts/ui/town_map.gd")
-const Ink = preload("res://scripts/ui/ink.gd")
 const EVIDENCE = preload("res://scripts/case/evidence.gd").ENTRIES
 const REQUIRED := ["poster", "ledger", "log", "tape"]
 
@@ -48,6 +46,9 @@ var active_witness: String = ""
 
 var layer: CanvasLayer
 var hud: FieldHud
+var notebook: Journal
+var interview: WitnessInterview
+var menu_pages: MenuPages
 var folio := Folio.new()
 var options := Options.new()
 var resume_zone := "street"
@@ -113,6 +114,9 @@ func _ready() -> void:
         options.apply_to_window(get_window(), true)
     continuation = CaseSequence.new(self)
     darkroom = Darkroom.new(self)
+    notebook = Journal.new(self)
+    interview = WitnessInterview.new(self)
+    menu_pages = MenuPages.new(self)
     archive = Archive.new(self)
     reconstruction = Reconstruction.new(self)
     _load_save()
@@ -144,7 +148,7 @@ func _ready() -> void:
             next = str(EVIDENCE[end_id]["name"]) + "\n\n" + next
         _message("续查  /  " + str(ReturnFile.ZONES[current_zone]), "已找回 %d 条记录。\n\n" % collected.size() + next + "\n\n按 J 看笔记，按 M 看地图。")
     else:
-        _message("序  /  寄来的磁带", "2026 年夏。信箱里躺着一盘旧磁带，标签上是二十三年前的日期。\n\n广播员正念着一则寻人启事。磁带快转到头时，你听见自己的声音。\n\n“回来看看。”\n\n长途车停在怀声镇。街边的汽水还是五毛钱一瓶。", "arrival")
+        _message("序  /  寄来的磁带", "二〇二六年夏。信箱里有盘旧磁带，标签上的日期是二十三年前。\n\n广播员正念着一则寻人启事。磁带快转到头时，你听见自己的声音。\n\n“回来看看。”\n\n车到怀声镇。汽水还是五毛一瓶。", "arrival")
 
 func _create_ui() -> void:
     layer = CanvasLayer.new()
@@ -166,6 +170,8 @@ func _resize_ui() -> void:
     conversation_stage.reframe()
 
 func _begin_modal(heading: String, witness_panel: bool = false, wide := false, plate := "") -> VBoxContainer:
+    player.reset_lens()
+    hud.visible = true
     if not witness_panel:
         conversation_stage.finish()
         _set_witness_speaking("")
@@ -218,20 +224,7 @@ func _close_modal() -> void:
     Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 func _menu() -> void:
-    var stack := _begin_modal("调查菜单")
-    _add_button(stack, "继续调查", Callable(self, "_close_modal"))
-    if save_error != "":
-        _add_text(stack, "调查进度暂未保存 · " + save_error, 64)
-        _add_button(stack, "重试保存当前调查", Callable(self, "_retry_save"))
-    _add_button(stack, "调查笔记", Callable(self, "_journal"))
-    _add_button(stack, "怀声镇地图", _town_map)
-    _add_button(stack, "操作与方位提示", Callable(self, "_controls"))
-    _add_button(stack, "画面、操作与声音", _options)
-    _add_button(stack, "制作与许可", _credits)
-    _add_button(stack, "重新开始调查", Callable(self, "_confirm_restart"))
-    if normal_session:
-        _add_button(stack, "返回标题画面", _return_to_title)
-    _add_button(stack, "退出游戏", _exit_game)
+    menu_pages.menu()
 
 func _return_to_title() -> void:
     if not normal_session or (save_error != "" and not _save()):
@@ -242,10 +235,7 @@ func _return_to_title() -> void:
         _message("标题暂时无法打开", "本次调查仍然保留，可继续游玩。")
 
 func _credits() -> void:
-    var stack := _begin_modal("旧梦乡  /  广播里的人")
-    _add_text(stack, "第一案    广播里的人\nAureliusWu    ·    Hollow\n\n虚构的怀声镇，二〇〇三年夏。剧中人物、地点及“封声”习俗均为虚构。\n\nGodot 4.7.2   /   三维场景、人物与合成音效\n美术使用 OpenAI 图像生成工具制作。配乐取材于 1804 年版《茉莉花》和《中国流行曲》第二首，重新编配演奏。\n文字采用 Noto Sans SC 与 Noto Serif SC 的字重子集。开启广播读白时调用本机中文语音。\n\n随包附有程序、字体与引擎许可。")
-    _add_button(stack, "继续走访", _close_modal)
-    _add_button(stack, "调查菜单", _menu)
+    menu_pages.credits()
 
 func _exit_game() -> void:
     if save_error != "" and not _save():
@@ -257,10 +247,7 @@ func _exit_game() -> void:
     get_tree().quit()
 
 func _options(focus: String = "window") -> void:
-    var stack := _begin_modal("设置   /   左右键切换")
-    page = "settings"
-    var selected := OptionsView.build(stack, options, _change_option, _menu, focus)
-    _focus_choice.call_deferred(selected)
+    menu_pages.options(focus)
 
 func _change_option(key: String, direction: int) -> void:
     options.stop_voice()
@@ -282,28 +269,10 @@ func _change_option(key: String, direction: int) -> void:
     _options(key)
 
 func _town_map() -> void:
-    var stack := _begin_modal("旧街地图", false, true)
-    page = "map"
-    var chart := TownMap.new()
-    chart.setup(self)
-    chart.destination.connect(_track_location)
-    stack.add_child(chart)
-    var task := tracked_goal()
-    _add_text(stack, str(task.get("detail", "结案后仍可继续走访和关联证据。")))
-    _add_button(stack, "收起地图  ·  M", _close_modal)
-    if not map_pin.is_empty():
-        _add_button(stack, "清除标记 · 恢复主线指路", _track_location.bind(""))
-    _add_button(stack, "选择走访地点", _choose_route)
-    _add_button(stack, "查阅笔记  ·  J", _journal)
+    notebook.town_map()
 
 func _choose_route() -> void:
-    var stack := _begin_modal("走访标记")
-    _add_text(stack, "选一个地点，沿箭头步行前往。新记录归档后自动恢复主线指路。")
-    for key in FieldRoutes.LABELS:
-        var pin := FieldRoutes.choose(key, collected, finished)
-        var note: String = "" if pin.name == FieldRoutes.LABELS[key] else "    /    " + str(pin.name)
-        _add_button(stack, str(FieldRoutes.LABELS[key]) + note, _track_location.bind(key))
-    _add_button(stack, "返回地图", _town_map)
+    notebook.choose_route()
 
 func _track_location(key: String) -> void:
     map_pin = FieldRoutes.choose(key, collected, finished)
@@ -322,20 +291,14 @@ func tracked_goal() -> Dictionary:
     return ReturnFile.goal(collected, finished)
 
 func _controls() -> void:
-    var stack := _begin_modal("操作与方位提示")
-    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记 · M 地图\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n地图上可以点地名或用键盘选走访目标。标记只负责指路，收录记录后自动切回主线。", 240)
-    _add_button(stack, "关闭方位提示" if guidance_enabled else "开启方位提示", Callable(self, "_toggle_guidance"))
-    _add_button(stack, "返回菜单", Callable(self, "_menu"))
+    menu_pages.controls()
 
 func _toggle_guidance() -> void:
     guidance_enabled = not guidance_enabled
     _controls()
 
 func _confirm_restart() -> void:
-    var stack := _begin_modal("重新开始调查？")
-    _add_text(stack, "从镇口重新开始将清空本次调查和结案选择。旧进度仅保留到下一次自动保存。", 130)
-    _add_button(stack, "保留当前调查 · 返回菜单", Callable(self, "_menu"))
-    _add_button(stack, "确认重新开始", Callable(self, "_restart_case"))
+    menu_pages.confirm_restart()
 
 func _restart_case() -> void:
     # First checkpoint all current clues, including any that previously failed to save.
@@ -360,6 +323,8 @@ func _restart_case() -> void:
     _message("重新抵达 · 怀声镇", "你又站在镇口。左侧木告示栏上，寻人启事的印章仍然异常鲜红。\n\nWASD 移动，E 调查。需要方向时可以按 H，按 J 整理笔记。")
 
 func _go_to(zone: String, initial: bool = false) -> void:
+    player.reset_lens()
+    hud.visible = true
     continuation.reset()
     options.stop_voice()
     page = ""
@@ -503,6 +468,8 @@ func _input(event: InputEvent) -> void:
             get_viewport().set_input_as_handled()
             return
         match event.keycode:
+            KEY_F1 when not modal.visible:
+                hud.visible = not hud.visible
             KEY_F12: _capture_photo()
             KEY_ESCAPE:
                 if modal.visible:
@@ -526,18 +493,29 @@ func _input(event: InputEvent) -> void:
             KEY_H when not modal.visible:
                 guidance_enabled = not guidance_enabled
             KEY_E, KEY_F when not modal.visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-                # Recompute for this event; moving the camera and pressing E can
-                # otherwise consume a stale hotspot cached during the last frame.
-                var hit := Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
-                if not hit.is_empty():
-                    _interact(str(hit["id"]))
+                _inspect_at_center()
             _:
                 if not modal.visible or not folio.page_key(event.keycode):
                     return
         get_viewport().set_input_as_handled()
-    elif event is InputEventMouseButton and event.pressed and not modal.visible:
-        if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+    elif event is InputEventMouseButton and not modal.visible:
+        if event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
             Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+        elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+            return
+        elif event.button_index == MOUSE_BUTTON_RIGHT:
+            player.look_closer(event.pressed)
+        elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+            _inspect_at_center()
+        else:
+            return
+        get_viewport().set_input_as_handled()
+
+func _inspect_at_center() -> void:
+    # Recheck after every mouse motion to prevent stale crosshair actions.
+    var hit := Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
+    if not hit.is_empty():
+        _interact(str(hit["id"]))
 
 func _capture_photo() -> void:
     if photo_busy:
@@ -665,63 +643,13 @@ func _inspect_phone() -> void:
     archive.read("phone_whisper")
 
 func _set_witness_speaking(person: String) -> void:
-    if world != null and active_witness != "":
-        var old: Node = world.get_node_or_null("Witness_" + active_witness)
-        if old != null:
-            old.set("speaking", false)
-    active_witness = person
-    if world != null and person != "":
-        var actor: Node = world.get_node_or_null("Witness_" + person)
-        if actor != null:
-            actor.set("speaking", true)
+    interview.set_witness_speaking(person)
 
 func _interview(person: String) -> void:
-    if not Interviews.PEOPLE.has(person):
-        return
-    _set_witness_speaking(person)
-    var actor: Node3D = world.get_node_or_null("Witness_" + person)
-    if actor != null:
-        conversation_stage.reduced_motion = options.values.motion == 1
-        conversation_stage.begin(actor, eye)
-    var witness: Dictionary = Interviews.PEOPLE[person]
-    var stack := _begin_modal(str(witness.get("short_name", witness["name"])), true)
-    _add_text(stack, str(witness["intro"]), 80.0)
-    continuation.interview_action(stack, person)
-    for topic in witness["topics"]:
-        var id: String = str(topic["id"])
-        var question: String = str(topic["label"])
-        if person == "npc_shop" and id == "ledger" and not collected.has("ledger"):
-            question = "问：失踪以后，还有人来赊账吗？"
-        elif person == "npc_radio" and id == "tape" and not collected.has("tape"):
-            question = "问：那晚最早的声音从哪里来？"
-        _add_button(stack, question, Callable(self, "_interview_topic").bind(person, id))
-    for item in Inquiry.FOLLOWUPS.get(person, []):
-        if Inquiry.has_all(collected, item["requires"]):
-            var label: String = str(item["label"])
-            if collected.has(item["result"]):
-                label += " · 已记录"
-            _add_button(stack, label, Callable(self, "_present_evidence").bind(person, str(item["id"])))
-    darkroom.interview(stack,person)
-    _add_button(stack, "结束问话", Callable(self, "_close_modal"))
+    interview.interview(person)
 
 func _interview_topic(person: String, topic_id: String) -> void:
-    if not Interviews.PEOPLE.has(person):
-        return
-    _set_witness_speaking(person)
-    var witness: Dictionary = Interviews.PEOPLE[person]
-    for topic in witness["topics"]:
-        if str(topic["id"]) != topic_id:
-            continue
-        var clue: String = str(topic.get("evidence", ""))
-        if clue != "" and EVIDENCE.has(clue) and not collected.has(clue):
-            collected[clue] = true
-            _save()
-        var suffix: String = "\n\n（证词已收入调查笔记）" if clue != "" else ""
-        var stack := _begin_modal(str(witness.get("short_name", witness["name"])), true)
-        _add_text(stack, str(topic["text"]) + suffix, 120.0)
-        _add_button(stack, "继续问话", Callable(self, "_interview").bind(person))
-        _add_button(stack, "结束问话", Callable(self, "_close_modal"))
-        return
+    interview.interview_topic(person, topic_id)
 
 func _investigate(id: String) -> void:
     if id == "poster" and not ReturnFile.ending(collected).is_empty():
@@ -757,71 +685,10 @@ func _ready_to_deduce() -> bool:
     return true
 
 func _journal() -> void:
-    var stack := _begin_modal("调查笔记 · 时间线", false, true)
-    page = "journal"
-    var timeline := Timeline.new()
-    timeline.found = collected
-    timeline.scale_text = options.values.text
-    timeline.verified = finished
-    folio.add_side(timeline)
-    _add_text(stack, "关键证据 " + str(_required_found()) + " / 4  ·  已记录 " + str(collected.size()) + " 条线索", 30)
-    continuation.journal_actions(stack)
-    if _ready_to_deduce():
-        _add_button(stack, "回顾时间推理" if finished else "整理时间线 · 开始推理", _deduction if finished else reconstruction.begin)
-    else:
-        _add_text(stack, "还需调查：" + CaseBoard.missing(collected), 58)
-    _add_button(stack, "证据关联板", Callable(self, "_inquiry_board"))
-    darkroom.journal(stack)
-    _add_button(stack, "调查线索 · 下一步去哪里", Callable(self, "_inquiry_leads"))
-    _add_button(stack, "回看调查卷宗", Callable(self, "_dossier"))
-    _add_button(stack, "原件夹 · 翻看实物", archive.catalog)
-    if finished:
-        _add_button(stack, "重排四份记录", reconstruction.begin)
-    _add_button(stack, "查看证据摘录", Callable(self, "_journal_evidence"))
-    if CaseBoard.can_crosscheck(collected):
-        _add_button(stack, "回看账本互证" if collected.has("ledger_crosscheck") else "核对账本与证词", Callable(self, "_crosscheck"))
-    elif collected.has("ledger"):
-        _add_text(stack, "可选调查 · 账本的署名仍有疑点，向吴婶询问 7 月 20 日。", 58)
-    if _can_corroborate():
-        _add_button(stack, "回看小学互证" if collected.has("identity_check") else "对照小学交接簿与人证", Callable(self, "_corroboration"))
-    var compact := _add_text(stack, CaseBoard.timeline(collected), 180)
-    compact.visible = not timeline.visible
-    timeline.visibility_changed.connect(func():
-        if is_instance_valid(compact) and is_instance_valid(timeline):
-            compact.visible = not timeline.visible
-    )
-    _add_button(stack, "怀声镇地图  ·  M", _town_map)
-    _add_button(stack, "返回调查", Callable(self, "_close_modal"))
+    notebook.journal()
 
 func _journal_evidence() -> void:
-    var stack := _begin_modal("调查笔记 · 证据摘录")
-    _add_button(stack, "返回时间线", Callable(self, "_journal"))
-    var evidence_list := VBoxContainer.new()
-    evidence_list.add_theme_constant_override("separation", 10)
-    evidence_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    stack.add_child(evidence_list)
-    # Keep the text in place when moving the reading marker between entries.
-    var paper := StyleBoxFlat.new()
-    paper.set_content_margin_all(8.0)
-    paper.bg_color = Color(0.85, 0.87, 0.83, 0.04)
-    var marker := paper.duplicate() as StyleBoxFlat
-    marker.bg_color = Color(0.98, 0.83, 0.58, 0.13)
-    marker.border_color = Color(0.98, 0.83, 0.58)
-    marker.border_width_left = 3
-    var discovered_count: int = 0
-    for id in EVIDENCE.keys():
-        if not collected.has(id):
-            continue
-        discovered_count += 1
-        var item: Dictionary = EVIDENCE[id]
-        var entry := _add_text(evidence_list, "【" + item["name"] + "】\n" + item["text"], 82)
-        entry.focus_mode = Control.FOCUS_ALL
-        entry.add_theme_stylebox_override("normal", paper)
-        entry.focus_entered.connect(entry.add_theme_stylebox_override.bind("normal", marker))
-        entry.focus_exited.connect(entry.add_theme_stylebox_override.bind("normal", paper))
-    if discovered_count == 0:
-        _add_text(evidence_list, "还没有收集任何线索。先调查街道上的寻人启事。", 100)
-    _add_button(stack, "返回调查", Callable(self, "_close_modal"))
+    notebook.journal_evidence()
 
 func _crosscheck(feedback: String = "") -> void:
     if not CaseBoard.can_crosscheck(collected):
@@ -981,31 +848,10 @@ func _load_save() -> void:
     resume_zone = str(record["data"].get("zone", "street"))
 
 func _present_evidence(person: String, id: String) -> void:
-    # No remote interviews: the player must be speaking to this witness here.
-    if active_witness != person or world.get_node_or_null("Witness_" + person) == null:
-        return
-    var item: Dictionary = Inquiry.followup(person, id, collected)
-    if item.is_empty():
-        return
-    var result: String = str(item["result"])
-    if not collected.has(result):
-        collected[result] = true
-        _save()
-    var stack := _begin_modal(str(item["label"]), true)
-    _add_text(stack, str(item["text"]) + "\n\n（补充证词已收入调查笔记）", 180)
-    _add_button(stack, "继续问话", Callable(self, "_interview").bind(person))
-    _add_button(stack, "结束问话", Callable(self, "_close_modal"))
+    interview.present_evidence(person, id)
 
 func _inquiry_board() -> void:
-    inquiry_thread = ""
-    inquiry_pair.clear()
-    var stack := _begin_modal("证据关联板")
-    _add_text(stack, "选一个疑点，再选两份已经发现的材料。\n材料相似时，仍需判断它们究竟证明了什么。", 64)
-    for id in Inquiry.THREADS:
-        var thread: Dictionary = Inquiry.THREADS[id]
-        var state: String = "已归档" if collected.has(thread["result"]) else "可核对" if Inquiry.has_all(collected, thread["requires"]) else "待调查"
-        _add_button(stack, str(thread["title"]) + " · " + state, Callable(self, "_inquiry_select").bind(str(id)))
-    _add_button(stack, "返回时间线", Callable(self, "_journal"))
+    notebook.inquiry_board()
 
 func _inquiry_select(id: String) -> void:
     if not Inquiry.THREADS.has(id):
@@ -1015,26 +861,7 @@ func _inquiry_select(id: String) -> void:
     _inquiry_picker()
 
 func _inquiry_picker(feedback: String = "", focus_material: String = "") -> void:
-    if not Inquiry.THREADS.has(inquiry_thread):
-        return
-    var stack := _begin_modal("关联 · " + str(Inquiry.THREADS[inquiry_thread]["title"]))
-    _add_text(stack, feedback if feedback != "" else "选择两份材料 · 再点一次可取消。不同顺序不影响核对。", 50)
-    for id in inquiry_pair:
-        _add_text(stack, "已选：" + str(EVIDENCE[id]["name"]), 28)
-    var count: int = 0
-    for id in EVIDENCE:
-        if not collected.has(id) or not Inquiry.is_material(id):
-            continue
-        count += 1
-        var button := _add_button(stack, ("✓ " if inquiry_pair.has(id) else "＋ ") + str(EVIDENCE[id]["name"]), Callable(self, "_inquiry_toggle").bind(str(id)))
-        button.tooltip_text = str(EVIDENCE[id]["text"])
-        if id == focus_material:
-            _focus_choice.call_deferred(button)
-    if count == 0:
-        _add_text(stack, "还没有可以关联的材料。先回镇口调查木告示栏。", 70)
-    if inquiry_pair.size() == 2:
-        _add_button(stack, "核对这两份材料", Callable(self, "_inquiry_compare"))
-    _add_button(stack, "返回关联板", Callable(self, "_inquiry_board"))
+    notebook.inquiry_picker(feedback, focus_material)
 
 func _inquiry_toggle(id: String) -> void:
     if not EVIDENCE.has(id) or not collected.has(id) or not Inquiry.is_material(id):
@@ -1049,20 +876,7 @@ func _inquiry_toggle(id: String) -> void:
     _inquiry_picker("", id)
 
 func _inquiry_compare(feedback: String = "") -> void:
-    if not Inquiry.valid_pair(inquiry_thread, inquiry_pair, collected):
-        _inquiry_picker("这两份材料还不能回答所选疑点。可返回线索页，寻找对应记录或向证人问话。")
-        return
-    var thread: Dictionary = Inquiry.THREADS[inquiry_thread]
-    var stack := _begin_modal("核对 · " + str(thread["title"]))
-    if feedback != "":
-        _add_text(stack, feedback, 65)
-    for id in inquiry_pair:
-        _add_text(stack, "【" + str(EVIDENCE[id]["name"]) + "】\n" + str(EVIDENCE[id]["text"]), 95)
-    _add_text(stack, str(thread["question"]), 55)
-    for i in range(thread["choices"].size()):
-        _add_button(stack, str(thread["choices"][i]), Callable(self, "_inquiry_answer").bind(i))
-    _add_button(stack, "重新选择材料", Callable(self, "_inquiry_picker"))
-    _add_button(stack, "返回关联板", Callable(self, "_inquiry_board"))
+    notebook.inquiry_compare(feedback)
 
 func _inquiry_answer(choice: int) -> void:
     if not Inquiry.valid_pair(inquiry_thread, inquiry_pair, collected):
@@ -1084,25 +898,7 @@ func _inquiry_answer(choice: int) -> void:
     _add_button(stack, "返回调查", Callable(self, "_close_modal"))
 
 func _inquiry_leads() -> void:
-    var stack := _begin_modal("调查线索 · 下一步去哪里")
-    _add_button(stack, "返回时间线", Callable(self, "_journal"))
-    var task := ReturnFile.goal(collected, finished)
-    if not task.is_empty():
-        _add_text(stack, "当前疑点  /  " + str(task.name) + "\n" + str(task.detail))
-    _add_text(stack, Inquiry.leads(collected), 190)
-    _add_button(stack, "怀声镇地图  ·  M", _town_map)
-    _add_button(stack, "返回调查", Callable(self, "_close_modal"))
+    notebook.inquiry_leads()
 
 func _dossier() -> void:
-    var stack := _begin_modal("调查卷宗 · 广播里的人")
-    _add_button(stack, "返回时间线", Callable(self, "_journal"))
-    var end_id := ReturnFile.ending(collected)
-    if not end_id.is_empty():
-        _add_button(stack, "回看结案记录", continuation.epilogue)
-    _add_text(stack, Inquiry.dossier(collected, finished), 240)
-    for id in ["ferry_manifest", "ferry_receipt", "withdrawal_note", "return_track", "return_verified", "last_letter"]:
-        if collected.has(id):
-            _add_text(stack, "【" + str(EVIDENCE[id]["name"]) + "】\n" + str(EVIDENCE[id]["text"]))
-    _add_button(stack, "继续核对证据", Callable(self, "_inquiry_board"))
-    _add_button(stack, "查看尚可追查的线索", Callable(self, "_inquiry_leads"))
-    _add_button(stack, "返回调查", Callable(self, "_close_modal"))
+    notebook.dossier()

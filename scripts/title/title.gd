@@ -1,5 +1,6 @@
 extends Node3D
 ## Entry point. Main investigation remains a standalone scene for case tests.
+const Listening = preload("res://scripts/title/listening.gd")
 const Painting = preload("res://scripts/ui/illustration.gd")
 const Rain = preload("res://scripts/title/rain.gd")
 const Soundscape = preload("res://scripts/sound/soundscape.gd")
@@ -12,6 +13,7 @@ const OptionsView = preload("res://scripts/options/options_view.gd")
 const Store = preload("res://scripts/save_store.gd")
 const Game = preload("res://scripts/game.gd")
 const FILM = preload("res://assets/shaders/film.gdshader")
+var listening: Listening
 var desk: Desk
 var scene_art := Painting.new()
 var showers := Rain.new()
@@ -105,14 +107,15 @@ func _build_menu() -> void:
     _bar(5,316,306,1,Color("ba9a6999"))
     _menu_button("继续调查" if continuing else "开始调查", _start)
     _menu_button("游戏设置", _options)
+    _menu_button("配乐试听", _listening)
     _menu_button("制作与许可", _credits)
     _menu_button("退出游戏", func(): get_tree().quit())
     var status := "怀声镇    ·    七月十七日    /    雨"
     if continuing:
         var area: String = data.get("zone", "street")
         status = str(Game.ReturnFile.ZONES[area]) + "     /     %d 条记录" % data.found.size()
-    resume_text = _word(status, Vector2(5,590), 16, Ink.MUTED, false)
-    _word("简体中文    /    v" + str(ProjectSettings.get_setting("application/config/version")), Vector2(5,622), 13, Color("9aaea7"), false)
+    resume_text = _word(status, Vector2(5,597), 16, Ink.MUTED, false)
+    _word("简体中文    /    v" + str(ProjectSettings.get_setting("application/config/version")), Vector2(5,627), 13, Color("9aaea7"), false)
     buttons[0].grab_focus()
 
 func _word(words: String, at: Vector2, points: int, tint: Color, headline: bool) -> Label:
@@ -130,8 +133,8 @@ func _bar(x: float, y: float, w: float, h: float, tint: Color) -> void:
 func _menu_button(words: String, action: Callable) -> void:
     var button := Button.new()
     button.text = words
-    button.position = Vector2(3,337 + buttons.size() * 55)
-    button.size = Vector2(307,48)
+    button.position = Vector2(3,327 + buttons.size() * 50)
+    button.size = Vector2(307,45)
     button.alignment = HORIZONTAL_ALIGNMENT_LEFT
     button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
     Ink.type(button, 24, Ink.TEXT, true)
@@ -212,6 +215,14 @@ func _set_option(key: String, direction: int) -> void:
     if not saved:
         Ink.label(page.get_child(0).get_child(0),"设置未能写入用户目录。",16,Ink.DANGER)
 
+func _listening() -> void:
+    stage = "listening"
+    var body := _open("怀声镇   /   配乐试听")
+    sound.studio()
+    listening = Listening.new()
+    body.add_child(listening)
+    listening.build(options,_close)
+
 func _credits() -> void:
     stage = "credits"
     var body := _open("旧梦乡    /    广播里的人")
@@ -227,6 +238,11 @@ func _credits() -> void:
 
 func _close() -> void:
     var previous := stage
+    if is_instance_valid(listening):
+        listening.get_parent().remove_child(listening)
+        listening.queue_free()
+        listening = null
+        sound.cover()
     stage = "menu"
     ink_layer.material.set_shader_parameter("heavy", false)
     page.visible = false
@@ -238,7 +254,7 @@ func _close() -> void:
     showers.visible = not showers.still
     sound.listen(false, false)
     menu.visible = true
-    buttons[1 if previous == "settings" else 2].grab_focus()
+    buttons[{"settings": 1, "listening": 2, "credits": 3}.get(previous, 0)].grab_focus()
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:

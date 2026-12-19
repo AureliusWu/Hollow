@@ -24,7 +24,7 @@ func read(id: String, content := "", returning := false) -> void:
     game.folio.header_code.text = "原件夹    /    %02d" % (Sources.ITEMS.keys().find(id)+1)
     print_view = Snapshot.new()
     print_view.setup(id,game.options)
-    print_view.turned.connect(_refresh)
+    print_view.turned.connect(_turn)
     game.folio.add_side(print_view)
     var stamp: Label = game._add_text(stack,str(item[1])+"      ·      "+str(item[2]))
     Ink.type(stamp,game.options.body_size()-2,Ink.GOLD)
@@ -36,15 +36,26 @@ func read(id: String, content := "", returning := false) -> void:
     else:
         game._add_button(stack,"继续",game._close_modal)
     page_button = game._add_button(stack,"翻看背面",print_view.flip)
+    print_view.visibility_changed.connect(_refresh)
+    _refresh()
+
+func _turn() -> void:
+    game.ambience.effect("drawer")
     _refresh()
 
 func _refresh() -> void:
+    if not is_instance_valid(page_button) or not is_instance_valid(print_view) or not print_view.is_inside_tree():
+        return
     var item: Array = Sources.ITEMS[current]
+    page_button.icon = null if print_view.visible else Snapshot.shot(current)
+    page_button.add_theme_constant_override("icon_max_width",44)
+    page_button.add_theme_constant_override("h_separation",14)
     page_button.text = "回到正面" if print_view.back else "翻看背面"
     annotation.visible = print_view.back
     if print_view.back:
-        game.ambience.effect("drawer")
-        annotation.text = "背面    /    "+str(item[4])+"\n\n"+str(item[5])
+        var detail := "" if print_view.visible else "背面    /    "+str(item[4])+"\n\n"
+        annotation.text = detail+"待查    /    "+str(item[5])
+        annotation.accessibility_description = str(item[4])
     else:
         annotation.text = ""
 

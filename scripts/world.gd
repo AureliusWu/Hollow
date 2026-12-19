@@ -1,4 +1,5 @@
 extends Node3D
+const Interiors = preload("res://scripts/sets/interiors.gd")
 const Monsoon = preload("res://scripts/sets/monsoon.gd")
 const Studio = preload("res://scripts/sets/photo_studio.gd")
 const Puddle = preload("res://scripts/sets/puddle.gd")
@@ -54,6 +55,8 @@ func build_zone(zone: String) -> void:
             _spot("ferry_tray", "检索接诊回执", Landmarks.FERRY_TRAY)
         _:
             push_error("Unknown zone: " + zone)
+    if zone in ["shop", "school", "radio", "ferry"]:
+        Interiors.dress(self,zone,haunted and resolution.is_empty(),reduced,quality)
 
 func _spot(id: String, name: String, pos: Vector3, body: CollisionObject3D = null) -> void:
     var entry := {"id": id, "name": name, "position": pos}

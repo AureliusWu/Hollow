@@ -268,21 +268,32 @@ func _walk(at: Vector3) -> void:
     event.pressed = true
     Input.parse_input_event(event)
     var reached: bool = false
+    var released_early := false
+    var collision_name := ""
     for i in range(1100):
         var previous: Vector3 = actor.global_position
         await get_tree().physics_frame
         walking_ticks += 1
+        if i>2 and not Input.is_key_pressed(KEY_W) and not released_early:
+            released_early = true
+            print("PLAYER_INTERRUPTED: W released before target at ",actor.global_position, " focused=",get_window().has_focus())
         travelled += Vector2(actor.global_position.x - previous.x, actor.global_position.z - previous.z).length()
         if Vector2(actor.global_position.x - at.x, actor.global_position.z - at.z).length() < 0.28:
             reached = true
             break
+    if not reached:
+        for i in actor.get_slide_collision_count():
+            var collision: KinematicCollision3D = actor.get_slide_collision(i)
+            var obstacle := collision.get_collider() as Node
+            if obstacle and absf(collision.get_normal().y)<0.7:
+                collision_name = str(obstacle.get_path())
     event = event.duplicate()
     event.pressed = false
     Input.parse_input_event(event)
     await get_tree().process_frame
     if not reached:
         await _snap("blocked_walk")
-        _fail("Could not walk to " + str(at) + "; stopped at " + str(actor.global_position) + "; yaw=" + str(actor.rotation.y) + "; external_motion=" + str(external_motion))
+        _fail("Could not walk to " + str(at) + "; stopped at " + str(actor.global_position) + "; yaw=" + str(actor.rotation.y) + "; external_motion=" + str(external_motion) + "; released=" + str(released_early) + "; wall=" + collision_name)
 
 func _inspect(at: Vector3, expected: String) -> void:
     if failed:
@@ -330,7 +341,8 @@ func _click(label: String, exact: bool = false) -> void:
         Input.parse_input_event(wheel)
         await get_tree().process_frame
     if not visible_area.encloses(button.get_global_rect()):
-        _fail("Cannot scroll choice into view: " + label)
+        await _snap("blocked_scroll")
+        _fail("Cannot scroll choice into view: " + label + "; viewport=" + str(visible_area) + "; target=" + str(button.get_global_rect()) + "; offset=" + str(game.folio.scroll.scroll_vertical))
         return
     # Use the same Tab/Enter path available to a player. This also verifies that
     # rebuilding a modal preserves meaningful keyboard navigation.

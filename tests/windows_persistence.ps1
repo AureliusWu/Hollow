@@ -5,7 +5,7 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 function Invoke-GodotCheck([string]$Executable, [string[]]$Arguments, [string]$Name, [string]$Marker) {
     $stdout = Join-Path $qa "$Name.out.log"
     $stderr = Join-Path $qa "$Name.err.log"
-    $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     if (-not $process.WaitForExit(120000)) {
         $process.Kill()
         throw "$Name timed out"

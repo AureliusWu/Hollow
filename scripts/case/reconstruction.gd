@@ -23,10 +23,11 @@ func begin() -> void:
     desk.setup(game.options.values.text)
     desk.place_requested.connect(_place)
     feedback = game._add_text(stack,"按发生时间从早到晚点选照片。注意月份和日期。")
-    verify = game._add_button(stack,"核对顺序",_verify)
     var actions := HBoxContainer.new()
     actions.add_theme_constant_override("separation",9)
     stack.add_child(actions)
+    verify = game._add_button(actions,"核对顺序",_verify)
+    verify.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for pair in [["撤回上一张",_undo],["重新排列",_reset],["回到笔记",game._journal]]:
         var child: Button = game._add_button(actions,pair[0],pair[1])
         child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -63,10 +64,10 @@ func _update() -> void:
     desk.refresh(placed)
     feedback.add_theme_color_override("font_color",Ink.PAPER)
     if placed.size() == 4:
-        feedback.text = "四份记录已放好。再核对一次，内线与公开广播分别发生在何时？"
+        feedback.text = "四份记录已放好。内线与公开广播，哪个更早？"
         verify.grab_focus()
     else:
-        feedback.text = "已放入 %d / 4    ·    点照片按先后次序放入，再点一次取回。" % placed.size()
+        feedback.text = "已放入 %d / 4    ·    点照片放入，再点取回。" % placed.size()
 
 func _verify() -> void:
     if game.page != "sequence" or not game._ready_to_deduce():

@@ -57,7 +57,7 @@ func arrange() -> void:
     objective.add_theme_font_size_override("font_size", 14 if small else roundi(17 * scale))
     controls.add_theme_font_size_override("font_size", 13 if small else roundi(15 * scale))
     prompt.add_theme_font_size_override("font_size", 17 if small else roundi(20 * scale))
-    controls.text = "WASD 移动   E 调查   J 笔记   M 地图   H 指路   Esc 菜单" if small else "WASD  移动       E / F  调查       J  笔记       M  地图       H  指路       Esc  菜单"
+    controls.text = "WASD 移动   E 调查   右键近看   J 笔记   M 地图   H 指路   Esc 菜单" if small else "WASD  移动      左键 / E  调查      右键  近看      J  笔记      M  地图      H  指路      F1  界面      Esc  菜单"
     _place(step, edge, 10 if small else 21, size.x * 0.47, 22)
     _place(location, edge, 30 if small else 42, size.x * 0.52, 42 * scale)
     _place(objective, size.x * 0.49, 18 if small else 35, size.x * 0.51 - edge, 60 * scale)

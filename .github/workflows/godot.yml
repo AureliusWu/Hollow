@@ -101,13 +101,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in release title; do
+          for test in release title capture_studio darkroom exhibits fieldcraft sound; do
             log="/tmp/godot-$test.log"
             timeout 150s Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script "res://tests/$test.gd" 2>&1 | tee "$log"
             if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "$log"; then exit 1; fi
           done
           grep -q 'RELEASE_OK:' /tmp/godot-release.log
           grep -q 'TITLE_VIEW_OK:' /tmp/godot-title.log
+          grep -q 'STUDIO_VIEW_OK:' /tmp/godot-capture_studio.log
+          grep -q 'DARKROOM_OK:' /tmp/godot-darkroom.log
+          grep -q 'ARCHIVE_OK:' /tmp/godot-exhibits.log
+          grep -q 'FIELDCRAFT_OK:' /tmp/godot-fieldcraft.log
+          grep -q 'AUDIO_OK:' /tmp/godot-sound.log
 
       - name: Preserve failed test diagnostics
         if: failure()

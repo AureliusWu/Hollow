@@ -9,6 +9,7 @@ func _initialize() -> void:
     call_deferred("_test")
 
 func _test() -> void:
+    root.size = Vector2i(1280,720)
     var scene := load("res://scenes/title.tscn") as PackedScene
     title = scene.instantiate()
     title.preview = true
@@ -28,6 +29,30 @@ func _test() -> void:
     _check(root.gui_get_focus_owner() == title.buttons[1], "focus after closing settings")
     await _key(KEY_TAB)
     await _key(KEY_ENTER)
+    _check(title.stage == "listening" and title.listening.rows.size() == 7, "seven score tracks")
+    var deck = title.listening.player
+    _check(deck.current == 0 and title.sound.tune == "", "title layer must stop")
+    await _key(KEY_SPACE)
+    _check(deck.stream_paused, "pause deck")
+    await _key(KEY_SPACE)
+    _check(not deck.stream_paused, "resume deck")
+    await _capture("06_listen")
+    _check(title.listening.rows[-1].get_global_rect().end.y <= root.size.y, "playlist overflow")
+    for i in 7:
+        title.listening.rows[i].pressed.emit()
+        _check(deck.current == i and deck.stream.get_length()>1, "selected track %d" % i)
+    deck._on_finished()
+    _check(deck.at_end, "stop at last track")
+    deck.toggle()
+    _check(not deck.at_end and deck.current == 0, "repeat album")
+    root.size = Vector2i(640,360)
+    await _capture("07_listen_compact")
+    _check(title.listening.toggle.get_global_rect().end.y <= root.size.y, "transport off screen")
+    await _key(KEY_ESCAPE)
+    _check(title.stage == "menu" and title.sound.tune == "letter" and title.listening == null and root.gui_get_focus_owner() == title.buttons[2], "return from soundtrack")
+    root.size = Vector2i(1280,720)
+    await _key(KEY_TAB)
+    await _key(KEY_ENTER)
     await _capture("03_credits")
     _check(title.stage == "credits", "credits opening")
     await _key(KEY_ENTER)
@@ -38,7 +63,7 @@ func _test() -> void:
     root.size = Vector2i(1920,820)
     await _capture("05_wide")
     if not failed:
-        print("TITLE_VIEW_OK: cover, 3D desk, focus, options, credits, 640/1920 layouts; %d captures" % photos)
+        print("TITLE_VIEW_OK: cover, 3D desk, focus, options, score player, credits, 640/1920 layouts; %d captures" % photos)
     title.queue_free()
     await process_frame
     quit(1 if failed else 0)

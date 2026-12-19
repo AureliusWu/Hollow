@@ -63,6 +63,8 @@ func body_size() -> int:
     return 18 + int(values.text) * 3
 
 func apply_to_player(player: CharacterBody3D, camera: Camera3D) -> void:
+    player.reset_lens()
+    player.set("reduced_motion", values.motion == 1)
     player.set("look_sensitivity", 0.0021 * [0.5, 0.75, 1.0, 1.25, 1.6][values.sensitivity])
     camera.fov = [62.0, 72.0, 82.0, 92.0][values.fov]
 

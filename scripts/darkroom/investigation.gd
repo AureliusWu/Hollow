@@ -39,7 +39,10 @@ func _pin() -> void:
 
 func _read(id: String, follow := true) -> void:
     var clue: Dictionary = Roll.RECORDS[id]
-    game._message(clue.name,clue.text)
+    if id == "lab_envelope":
+        game.archive.read(id)
+    else:
+        game._message(clue.name,clue.text)
     if follow and not Roll.next(game.collected).is_empty():
         game._add_button(game.modal_stack,"沿着照片的线索走访",_pin)
     if Roll.eligible("patch_link",game.collected):

@@ -24,11 +24,20 @@ func setup(text_scale: int) -> void:
         cards.append(card)
     resized.connect(_layout)
     get_viewport().size_changed.connect(_fit)
+    get_window().focus_exited.connect(_cancel_drag)
     _fit()
 
+func _cancel_drag() -> void:
+    pressed_card = -1
+    if is_instance_valid(ghost):
+        ghost.queue_free()
+        ghost = null
+    _hover(-1)
+
 func _fit() -> void:
+    _cancel_drag()
     var small := get_viewport_rect().size.y < 515
-    custom_minimum_size.y = 185.0 if small else clampf(get_viewport_rect().size.y-380.0,244,341)
+    custom_minimum_size.y = 177.0 if small else clampf(get_viewport_rect().size.y-380.0,244,341)
     _layout()
 
 func _layout() -> void:
@@ -103,10 +112,7 @@ func _input(event: InputEvent) -> void:
                 return
     elif pressed_card >= 0:
         var last := pressed_card
-        pressed_card = -1
-        if is_instance_valid(ghost):
-            ghost.queue_free()
-            ghost = null
+        _cancel_drag()
         get_viewport().set_input_as_handled()
         var where := _at(p)
         if where >= 0:

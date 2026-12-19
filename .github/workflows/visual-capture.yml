@@ -32,7 +32,7 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: Install X11 / software GL dependencies
@@ -122,13 +122,13 @@ jobs:
           GALLIUM_DRIVER: llvmpipe
         run: |
           set -euo pipefail
-          timeout 240s xvfb-run -a -s '-screen 0 1280x720x24' \
+          timeout 480s xvfb-run -a -s '-screen 0 1280x720x24' \
             Godot_v4.7.2-stable_linux.x86_64 --path . --fixed-fps 60 \
             --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 \
             --script res://tests/player_journey.gd 2>&1 | tee /tmp/player-journey.log
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:|PLAYER_JOURNEY_FAILED:' /tmp/player-journey.log; then exit 1; fi
-          grep -q 'PLAYER_JOURNEY_OK: 16' /tmp/player-journey.log
-          test "$(find build/player-journey -maxdepth 1 -name '*.png' | wc -l)" -eq 16
+          grep -q 'PLAYER_JOURNEY_OK: 17' /tmp/player-journey.log
+          test "$(find build/player-journey -maxdepth 1 -name '*.png' | wc -l)" -eq 17
           test -s build/player-journey/journey.json
       - uses: actions/upload-artifact@v6
         if: always()
@@ -165,9 +165,9 @@ jobs:
           GALLIUM_DRIVER: llvmpipe
         run: |
           set -euo pipefail
-          for test in title release full_journey; do
+          for test in title release capture_studio darkroom exhibits fieldcraft full_journey; do
             log="/tmp/hollow-$test.log"
-            timeout 600s xvfb-run -a -s '-screen 0 2048x1152x24' \
+            timeout 900s xvfb-run -a -s '-screen 0 2048x1152x24' \
               Godot_v4.7.2-stable_linux.x86_64 --path . --fixed-fps 60 \
               --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 \
               --script "res://tests/$test.gd" -- --snapshots 2>&1 | tee "$log"
@@ -175,10 +175,18 @@ jobs:
           done
           grep -q 'TITLE_VIEW_OK:' /tmp/hollow-title.log
           grep -q 'RELEASE_OK:' /tmp/hollow-release.log
-          grep -q 'FULL_JOURNEY_OK: 37' /tmp/hollow-full_journey.log
-          test "$(find build/title-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 5
+          grep -q 'FULL_JOURNEY_OK: 47' /tmp/hollow-full_journey.log
+          test "$(find build/title-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 7
+          grep -q 'STUDIO_VIEW_OK:' /tmp/hollow-capture_studio.log
+          grep -q 'DARKROOM_OK:' /tmp/hollow-darkroom.log
+          grep -q 'ARCHIVE_OK:' /tmp/hollow-exhibits.log
+          grep -q 'FIELDCRAFT_OK: .*mouse=true' /tmp/hollow-fieldcraft.log
+          test "$(find build/studio-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 8
+          test "$(find build/roll-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 12
+          test "$(find build/archive-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 7
+          test "$(find build/optics-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 2
           test "$(find build/case-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 18
-          test "$(find build/full-journey -maxdepth 1 -name '*.png' | wc -l)" -eq 37
+          test "$(find build/full-journey -maxdepth 1 -name '*.png' | wc -l)" -eq 47
           test -s build/full-journey/journey.json
       - uses: actions/upload-artifact@v6
         if: always()
@@ -186,6 +194,10 @@ jobs:
           name: Hollow-Case-01-Complete
           path: |
             build/title-captures/
+            build/studio-captures/
+            build/roll-captures/
+            build/archive-captures/
+            build/optics-captures/
             build/case-captures/
             build/full-journey/
           retention-days: 14

@@ -1,6 +1,7 @@
 extends Node
 ## Two alternating music beds, one layer of rain and a real, positional radio.
 ## The 1804 melodies are rendered offline. Rain and the cassette foley are independent.
+const Landmarks = preload("res://scripts/landmarks.gd")
 const CUES := {
     "letter": preload("res://assets/sound/letter.ogg"),
     "darkroom": preload("res://assets/sound/darkroom.ogg"),
@@ -64,20 +65,31 @@ func _ready() -> void:
     speaker = AudioStreamPlayer3D.new()
     speaker.bus = MUSIC
     speaker.stream = RELAY
-    speaker.unit_size = 3.6
-    speaker.max_distance = 26
+    speaker.unit_size = 5.4
+    speaker.max_distance = 32
     speaker.volume_db = -12
     add_child(speaker)
     set_process(active)
 
 func reset() -> void:
     seen.clear()
+    replay_time = 0
     settled = false
     playing_in = ""
     speaker.stop()
     cue("")
 
+func studio() -> void:
+    playing_in = "listening"
+    cue("")
+    for bed in beds:
+        bed.stop()
+    for layer in weather:
+        layer.volume_db = SILENT
+        layer.stream_paused = true
+
 func cover() -> void:
+    title_gap = 0.0
     playing_in = "title"
     open_air = true
     cue("letter")
@@ -96,7 +108,7 @@ func enter(area: String, eerie: bool, resolved: bool) -> void:
         if not next.is_empty():
             seen[area] = true
     if area == "street" and not resolved and not eerie and not seen.has("pa"):
-        speaker.position = Vector3(4.50, 3.9, 11.0)
+        speaker.position = Landmarks.RELAY_POLE + Landmarks.RELAY_HORN
         replay_time = 0.8
     if not (resolved and tune in ["after_rain", "carbon"]):
         cue(next)
@@ -151,11 +163,14 @@ func _process(dt: float) -> void:
         var rain := weather[i]
         var outside := i == 0
         var level := -12.0 if outside else -19.0
-        if open_air != outside or settled or fading:
+        if open_air != outside or settled or fading or playing_in == "listening":
             level = SILENT
         elif duck < -10:
             level -= 10
         rain.volume_db = move_toward(rain.volume_db, level, dt * (240.0 if fading else 42.0))
+        var quiet := rain.volume_db <= SILENT
+        if quiet != rain.stream_paused:
+            rain.stream_paused = quiet
 
 func _exit_tree() -> void:
     for player in beds + weather:
