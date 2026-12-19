@@ -123,6 +123,9 @@ jobs:
           grep -q 'CALLBACK_OK:' /tmp/godot-callback.log
           grep -q 'CONTINUITY_OK:' /tmp/godot-continuity.log
           grep -q 'PLACES_OK:' /tmp/godot-places.log
+          Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script res://tools/build_palette.gd -- --check 2>&1 | tee /tmp/godot-export-materials.log
+          if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' /tmp/godot-export-materials.log; then exit 1; fi
+          grep -q 'PALETTE_OK:' /tmp/godot-export-materials.log
 
       - name: Preserve failed test diagnostics
         if: failure()

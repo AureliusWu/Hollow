@@ -1,5 +1,6 @@
 extends Node3D
 ## Entry point. Main investigation remains a standalone scene for case tests.
+const Passage = preload("res://scripts/ui/passage.gd")
 const Listening = preload("res://scripts/title/listening.gd")
 const Painting = preload("res://scripts/ui/illustration.gd")
 const Rain = preload("res://scripts/title/rain.gd")
@@ -260,6 +261,9 @@ func _close() -> void:
     buttons[{"settings": 1, "listening": 2, "credits": 3}.get(previous, 0)].grab_focus()
 
 func _input(event: InputEvent) -> void:
+    if busy:
+        get_viewport().set_input_as_handled()
+        return
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_ESCAPE and stage != "menu":
             _close()
@@ -278,13 +282,25 @@ func _start() -> void:
         fade.tween_property(menu, "modulate:a", 0.0, 0.26)
         fade.tween_property(scene_art, "modulate", Color(0.09,0.13,0.16), 0.38)
         await fade.finished
+    var card: CanvasLayer
+    if is_instance_valid(ink_layer) and DisplayServer.get_name() != "headless" and RenderingServer.is_render_loop_enabled():
+        menu.hide()
+        card=Passage.present(self,"第一案   ·   广播里的人",true,not continuing)
+        await RenderingServer.frame_post_draw
     var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
     if error != OK:
+        if is_instance_valid(card):
+            card.queue_free()
         push_error("Cannot start investigation: " + str(error))
         busy = false
         sound.fading = false
+        menu.show()
         menu.modulate = Color.WHITE
         scene_art.modulate = Color.WHITE
+
+func _exit_tree() -> void:
+    if not busy:
+        preload("res://scripts/render_exit.gd").finish()
 
 func _journey_start() -> void:
     for i in 14:

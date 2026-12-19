@@ -23,6 +23,10 @@
 - **河埠。** [木渡船](../scripts/sets/launch.gd) 以横截面放样成形，甲板和舷侧按同一条弧线生成。轮胎依船舷切线放置。缆绳一端留在码头，另一端随船身起伏。[对岸房屋](../scripts/sets/bank.gd) 按材质批量绘制。[水面](../assets/shaders/river.gdshader) 在船体坐标内近似窗灯投影，考虑视角与多重波纹。它没有模拟流体或光线追踪，船只不能登乘。减少动态时停用摇摆和波浪变化。
 - **线务间。** 打孔机、试验台、灯、插孔与接线有场景实体，较复杂的操作在放大的专用界面完成。操作中能看到三维插头变化，取证后能再访。交出副联后，柜边或控制台会留下相应的实物。
 
+## 启动画面
+
+[启动图](../assets/opening/broadcast.png) 直接来自游戏的桌面静物场景。它用三维录放机、盒带、卷宗和铅笔，保留柜台工作灯与窗边冷光。左侧字标沿用游戏标题。图像在程序准备场景期间显示，不增加强制等待。若要复拍，用支持 Vulkan 的编辑器执行 `godot --path . --audio-driver Dummy --resolution 1920x1080 --script res://tools/boot_plate.gd`，检查 `build/boot-frame.png` 后再替换。首次进入和走进不同房间时会显示另一张带磁带标记的短提示。提示只等实际换场，不显示虚构的百分比。
+
 ## 再制作
 
 项目内已包含 `assets/actors/*.glb`、`assets/atelier` 及材质。运行游戏无需外部工具。需要修改模型时，用 [Blender 4.5 LTS](https://download.blender.org/release/Blender4.5/) 打开工作副本。面部的形变可直接编辑。按 F12 拍摄工作室肖像。Blender 材质是便于编辑的近似预览。游戏内效果以 `scripts/people/palette.gd` 和实机画面为准。

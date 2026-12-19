@@ -12,11 +12,42 @@ static func finish(parent: Node3D, night: bool, still: bool, quality: int) -> vo
     var set := P.group(parent,"BroadcastWorkshop",Vector3.ZERO)
     window(set,Vector3(5.68,2.24,.67),-PI/2,night,still)
     lamp(set,Vector3(2.731,1.005,-2.42),.045,quality)
+    _service_door(set)
     _rack(set)
     _desktop(set)
     # Cool bounce from the wet street. Keep room for the key light on his face.
     P.light(set,Vector3(5.43,2.45,.29),Color("7bc6e6"),1.25,4.05).light_specular=.25
     P.light(set,Vector3(2.19,2.16,.98),Color("ffd19c"),.33,2.6).light_specular=.20
+
+static func _service_door(parent:Node3D)->void:
+    # The old knob and collision remain in the room set. From close up, the
+    # overhead exit sign is out of frame. Keep a name plate at eye level too.
+    var door:=P.group(parent,"PaddedDoor",Vector3(-2.8,0.,5.696),PI)
+    var trim:=Color("604930")
+    var felt:=Color("33574b")
+    for level in [.586,1.626]:
+        P.box(door,Vector3(0.,level,.009),Vector3(1.149,.928,.039),trim,"wood")
+        P.box(door,Vector3(0.,level,.038),Vector3(1.074,.845,.034),felt,"fabric")
+        for h in [-1.,1.]:
+            P.box(door,Vector3(0.,level+h*.429,.052),Vector3(1.104,.024,.039),OAK)
+            P.box(door,Vector3(h*.54,level,.052),Vector3(.024,.886,.039),OAK)
+        for i in 3:
+            for j in 2:
+                var pos:=Vector3((i-1)*.343,level+(j-.5)*.507,.055)
+                P.globe(door,pos,Vector3(.028,.028,.012),COPPER,"brass",10)
+    var sign:=P.group(door,"BackToTown",Vector3(0.,1.645,.077))
+    P.box(sign,Vector3.ZERO,Vector3(.831,.29,.044),P.BRASS,"brass")
+    P.box(sign,Vector3(0.,0.,.025),Vector3(.81,.27,.015),Color("204943"),"steel")
+    P.text(sign,Vector3(0.,.033,.041),"返 回 旧 街",.104,P.IVORY)
+    P.text(sign,Vector3(0.,-.081,.042),"请 随 手 关 门",.043,Color("d8c697"),0.,false)
+    for side in [-1.,1.]:
+        P.globe(sign,Vector3(side*.361,.001,.037),Vector3(.023,.023,.014),P.BRASS,"brass",10)
+    P.box(door,Vector3(-.68,1.,.038),Vector3(.119,.252,.052),COPPER,"brass")
+    P.line(door,Vector3(-.68,.939,.067),Vector3(-.68,.939,.082),.014,DARK)
+    P.box(door,Vector3(0.,.087,.049),Vector3(1.51,.124,.033),trim,"steel")
+    for y in [.32,1.13,1.97]:
+        P.cylinder(door,Vector3(.778,y,.067),.026,.138,COPPER,"brass")
+    P.light(door,Vector3(.04,2.,.75),Color("f5c680"),.55,1.93).light_specular=.15
 
 static func window(root: Node3D, pos: Vector3, yaw: float, night: bool, still: bool) -> void:
     var frame := P.group(root,"ServiceWindow",pos,yaw)

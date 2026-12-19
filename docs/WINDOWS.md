@@ -23,7 +23,7 @@ $Editor = 'D:\Godot\Godot_v4.7.2-stable_win64.exe'
 
 ## 用 Visual C++ 编译同版模板
 
-仓库包含两份 Windows 预设。默认预设使用官方模板和 `hollow_stock` 特性，限制引擎工作线程为一个，适用于直接下载模板的构建。第二份预设使用 `hollow_msvc` 和项目外单独编译的模板，在 Windows 运行时使用 4 个工作线程。普通编辑器与其他平台沿用默认设置。两种预设都用同一份项目资源和 GPU 着色器预编译流程。运行时不需要开发工具。
+仓库包含两份 Windows 预设。默认预设使用官方模板和 `hollow_stock` 特性，限制引擎工作线程为一个，适用于直接下载模板的构建。第二份预设使用 `hollow_msvc` 和项目外单独编译的模板，按设备使用引擎的默认线程数，将可处理低优先级任务的线程比例设为 0.625。普通编辑器与其他平台沿用默认设置。两种预设都用同一份项目资源和 GPU 着色器预编译流程。运行时不需要开发工具。
 
 按 [Godot 的 Windows 编译说明](https://docs.godotengine.org/en/stable/engine_details/development/compiling/compiling_for_windows.html) 准备 Visual Studio C++ x64 工具、Windows SDK 和 Python 3.13。选择仓库以外尚不存在的路径。每次修改游戏时可复用已生成的 `windows-msvc.exe`。
 
@@ -40,9 +40,12 @@ $Editor = 'D:\Godot\Godot_v4.7.2-stable_win64.exe'
 ## Vulkan 首启与构建故障
 
 - 资源导入、规则和磁盘检查可以使用 `--headless`。导出本版需要能创建 Vulkan Forward+ 设备，并在预设中启用 [Shader Baker](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html#shader-baker)。在本机仅用无窗口渲染器导出，会缺少核心着色器的预编译内容。Linux 构建任务使用 Xvfb 与 Mesa Vulkan。
+- 游戏在运行时才组装大量三维场景。为了让预编译器也能发现这些材质，[材质收集工具](../tools/build_palette.gd) 逐个走访八个场景并提取影响着色器的开关。它把 16 个着色器与 23 种表面设置存入 [export_materials.tscn](../scenes/export_materials.tscn)，其中含两种立体文字的普通与多通道距离场材质。这个空场景从不会加入游戏世界。它不携带用户的显卡缓存或驱动文件。
+- 修改着色器或模型表面设置后运行 `godot --headless --path . --fixed-fps 60 --script res://tools/build_palette.gd`。追加 `-- --check` 时只比对当前文件。两次运行应给出同一份清单。预编译减少运行时的源码编译，具体显卡需要的图形管线仍由驱动生成。
 - [导出脚本](../tools/export_windows.ps1) 每次构建都使用新目录，检查日志、EXE 版本、PCK 末尾的 Vulkan 缓存索引和复制后的哈希。正常结束才会更新 `build/package`。阶段记录位于 `build/export-logs`，独立产物位于 `build/export-stage`。运行打包脚本前应看到 `WINDOWS_EXPORT_OK`。
 - [Godot #125036](https://github.com/godotengine/godot/issues/125036) 记录了官方 Windows 构建并发编译着色器时发生堆损坏的情况。本机见过相同的 `0xC0000374` 退出码，未据此认定每次退出有同一个原因。仅在导出进程出现该退出码且日志没有其他错误时，用新进程再试，最多共三次。解析错误、脚本错误或无可用 Vulkan 设备会直接中止。重复失败时保留日志，使用上面的 Linux 构建任务交叉导出。
 - 新建用户目录后立即关闭场景曾出现卡住的样本。日志在管线缓存写到约 6 MiB 时中断。[4.7.2 的写入代码](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/rendering_device.cpp#L8617-L8677) 在关闭时会等待未完成的后台写入，而写入也需要设备锁。将增量写入间隔从 3 MiB 提高到 128 MiB 后，本机正常退出才写入缓存。仍有一个强制退出样本超时，无法仅凭缓存日志判断原因。这个设置不改变调查自动存档，只影响 GPU 管线缓存。异常断电可能需要重新编译尚未保存的管线。
+- [退出时的处理](../scripts/render_exit.gd) 仅用于 Windows MSVC 版 Forward+。退出时先同步渲染请求，再在低优先级队列末尾排一个空任务并等待它返回。这样先前排队的工作已被取走，最终的 GPU 同步仍由引擎完成。实际观察到首次关窗的等待缩短。静态检查无法证明所有驱动都会表现相同。
 - 预编译减少了运行时需要处理的工作。它不会替用户预建特定驱动的全部流水线缓存。显卡或驱动不兼容时，解压后可运行 `./Hollow.exe --rendering-method gl_compatibility`。在没有可用原生 OpenGL 驱动的 Windows 机器上可尝试 `./Hollow.exe --rendering-method gl_compatibility --rendering-driver opengl3_angle`。兼容渲染不显示近景背景虚化。
 
 ## MSI 安装包
@@ -74,6 +77,17 @@ Get-FileHash -Path '.\dist\Hollow-*-Windows-x64.*' -Algorithm SHA256
 
 复测时请让同一桌面上只有一条路线运行。Windows 可能在换焦点时释放按键。测试角色检测到 W 被提前释放后，每段最多重新按下两次。次数、位置和焦点写入 `journey.json` 的 `movement_represses`。有碰撞或 W 正常按住时，仍按原规则判断超时。正常游戏不会代替玩家按键。出现 `blocked_walk` 时保留失败画面、视角、碰撞信息和按键记录。
 
+## 重现首启与提前退出
+
+在有显卡的 Windows 主机上完成导出后运行。脚本为每轮创建新的程序名和用户目录，检查实际运行程序能到达镇口、完成首次行走输入、提前退出并返回 0。它只操作构建副本，不触碰玩家目录，不清除显卡驱动缓存。重复测试同一个 EXE 的启动时间不能代表全新程序名的首次启动。
+
+```powershell
+.\tests\windows_startup.ps1 -Runs 3 -Frames 148 -Driver vulkan
+.\tests\windows_startup.ps1 -Runs 1 -Frames 148 -Driver opengl3_angle
+```
+
+脚本将测试副本、结果和日志写到 `build/windows-startup/HollowQA-*`。测试用户目录使用该次生成的名字，位于 `%APPDATA%\Godot\app_userdata\HollowQA-*`。这些目录仅供测试复核，按文件名区分。此项采用固定时间步，不用于测正常游玩帧率。
+
 ## 独立检查
 
 [构建工作流](../.github/workflows/godot.yml) 在 Linux 导入并导出 Windows x64，随后在 Windows 验证文件系统故障、恢复画面、实际 EXE 版本和测试包哈希。手动运行或合入主分支时，还会在临时 Windows runner 安装 MSI、检查快捷方式和文件、无窗口启动标题场景并卸载。
@@ -85,7 +99,7 @@ Get-FileHash -Path '.\dist\Hollow-*-Windows-x64.*' -Algorithm SHA256
 | `smoke.gd`、`title.gd` | 主场景、标题、设置、焦点、宽窄窗口 |
 | `capture_studio.gd`、`darkroom.gd` | 六处视线、底片翻面与曝光、灯箱取样和旧档补查 |
 | `exhibits.gd` | 二十份原件、照片拖放、窄屏、排序门槛 |
-| `fieldcraft.gd` | 近看、鼠标调查、视野复原和隐藏界面 |
+| `fieldcraft.gd`、`passage.gd` | 近看、鼠标调查、视野复原、换场提示、重复按键、切到菜单与隐藏界面 |
 | `lines_logic.gd`、`callback.gd`、`post_office.gd` | 九个支线 ID 的全部子集、孔位次序、试线操作、两种交付、写盘失败、键鼠、窄屏和物件可达性 |
 | `continuity.gd`、`places.gd` | 证人网格和材质、手势、相机恢复、进门构图、窗灯与结案、车篮与花木、船缆两端和减少动态 |
 | `sound.gd` | 曲目、触发、淡入淡出、音量通道。加 `-- --measure-audio` 需真实音频输出驱动 |

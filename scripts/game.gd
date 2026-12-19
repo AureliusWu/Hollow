@@ -1,5 +1,6 @@
 extends Node3D
 ## Case 01: 广播里的人 — investigation, dialogue, deduction. No combat.
+const Passage = preload("res://scripts/ui/passage.gd")
 const SaveStore = preload("res://scripts/save_store.gd")
 const WorldBuilder = preload("res://scripts/world.gd")
 const Soundscape = preload("res://scripts/sound/soundscape.gd")
@@ -68,6 +69,7 @@ var prompt_label: Label
 var crosshair: Label
 var photo_notice: Label
 var photo_busy: bool = false
+var crossing := false
 var photo_notice_end: int = 0
 var witness_panel_mode: bool = false
 var tape_active: bool = false
@@ -475,11 +477,17 @@ func _process(_delta: float) -> void:
         hint="核对接线副联"
     hud.set_focus(hint,collected.has(focus_id) or (focus_id=="punch" and collected.has("wire_strip")) or (focus_id=="patch" and collected.has("wire_limit")))
 
+func _exit_tree() -> void:
+    preload("res://scripts/render_exit.gd").finish()
+
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_FOCUS_OUT and normal_session and is_node_ready() and is_inside_tree() and not modal.visible:
         _menu()
 
 func _input(event: InputEvent) -> void:
+    if crossing:
+        get_viewport().set_input_as_handled()
+        return
     if not is_node_ready() or modal == null:
         return
     if event is InputEventKey and event.pressed and not event.echo:
@@ -533,8 +541,27 @@ func _input(event: InputEvent) -> void:
 func _inspect_at_center() -> void:
     # Recheck after every mouse motion to prevent stale crosshair actions.
     var hit := Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
-    if not hit.is_empty():
-        _interact(str(hit["id"]))
+    if hit.is_empty() or crossing:
+        return
+    var id:=str(hit["id"])
+    var doorway:=id == "exit" or id.begins_with("enter_")
+    var active_view:=get_tree().current_scene==self and hud.visible
+    if doorway and active_view and RenderingServer.is_render_loop_enabled() and DisplayServer.get_name()!="headless":
+        crossing=true
+        hud.hide()
+        player.can_move=false
+        var target:="street" if id=="exit" else id.trim_prefix("enter_")
+        var nameplate:="旧街" if target=="street" else str(ReturnFile.ZONES.get(target,"怀声镇"))
+        var card:=Passage.present(self,nameplate)
+        await RenderingServer.frame_post_draw
+        card.hide()
+        card.queue_free()
+        hud.show()
+        crossing=false
+        if modal.visible:
+            return
+        player.can_move=true
+    _interact(id)
 
 func _capture_photo() -> void:
     if photo_busy:
