@@ -1,4 +1,7 @@
 extends Node3D
+const Monsoon = preload("res://scripts/sets/monsoon.gd")
+const Studio = preload("res://scripts/sets/photo_studio.gd")
+const Puddle = preload("res://scripts/sets/puddle.gd")
 const Characters = preload("res://scripts/characters.gd")
 const TapeDeck = preload("res://scripts/sets/tape_deck.gd")
 const RadioSet = preload("res://scripts/radio_set.gd")
@@ -16,6 +19,8 @@ var current_zone: String = "street"
 var haunted: bool = false
 var resolution := ""
 var reduced := false
+var found := {}
+var quality := 1
 var deck: TapeDeck
 
 func build_zone(zone: String) -> void:
@@ -36,6 +41,12 @@ func build_zone(zone: String) -> void:
             _build_shrine()
         "school":
             _build_school()
+        "studio":
+            Studio.build(self,found,reduced)
+            _spot("exit", "返回旧街", Landmarks.STUDIO_EXIT)
+            _spot("lab_envelope", "拆开取件台上的底片袋", Landmarks.LAB_ENVELOPE)
+            _spot("enlarger", "操作放大机", Landmarks.LAB_ENLARGER)
+            _spot("lightbox", "在灯箱上比对照片", Landmarks.LAB_LIGHTBOX)
         "ferry":
             FerrySet.build(self, haunted and resolution.is_empty(), reduced)
             _spot("exit", "返回旧街", Landmarks.FERRY_EXIT)
@@ -53,8 +64,18 @@ func _spot(id: String, name: String, pos: Vector3, body: CollisionObject3D = nul
 func _build_street() -> void:
     # Main street now has an independently art-directed world-space set.
     TownSet.build(self, haunted and resolution.is_empty())
+    var paving: ShaderMaterial = get_node("TownSet/Slate").material_override
+    paving.set_shader_parameter("animate", not reduced and resolution.is_empty())
+    if quality > 0 and DisplayServer.get_name() != "headless":
+        var puddle := Puddle.new()
+        add_child(puddle)
+        puddle.mount(paving, quality)
     FerrySet.facade(get_node("TownSet"))
     OldStreet.build(get_node("TownSet"), haunted and resolution.is_empty(), resolution)
+    Studio.front(get_node("TownSet"))
+    Monsoon.dress(get_node("TownSet"),haunted and resolution.is_empty(),not resolution.is_empty(),reduced,found.has("coat_account"))
+    _spot("enter_studio", "进入红星照相馆", Landmarks.STUDIO_DOOR)
+    _spot("raincoat", "检查檐下的红雨衣", Landmarks.RAINCOAT)
     # Saves use IDs, not positions. Keep targets on their visible object surfaces.
     _spot("poster", "查看寻人启事" if resolution.is_empty() else "查看更正告示", Landmarks.STREET_POSTER)
     _spot("public_phone", "查看公用电话", Landmarks.PUBLIC_PHONE)
@@ -74,7 +95,7 @@ func _build_shop() -> void:
 
 func _build_radio() -> void:
     # One complete art-directed slice; no legacy greybox boxes underneath it.
-    RadioSet.build(self, haunted and resolution.is_empty())
+    RadioSet.build(self, haunted and resolution.is_empty(),reduced)
     deck = TapeDeck.new()
     deck.build(get_node("RadioSet"), resolution, reduced)
     # Stable hotspot IDs preserve quest logic, dialogue and existing save files.

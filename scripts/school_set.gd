@@ -1,4 +1,5 @@
 extends RefCounted
+const Glazing = preload("res://scripts/sets/glazing.gd")
 ## Six desks flank the original aisle. Keep the register and exercise book
 ## reachable from their old positions, with their own physical reading stands.
 const P = preload("res://scripts/sets/prop.gd")
@@ -39,7 +40,7 @@ static func _room(root: Node3D, haunted: bool, still: bool) -> void:
             P.box(frame, Vector3(0,0.09,0.224), Vector3(11.68,0.18,0.05),EDGE)
         P.box(root,Vector3(0,4.0,side*2.56),Vector3(11.7,0.27,0.25),Color("746552"))
         for z in [-3.0,0.0,3.0]:
-            _window(root, z, side, haunted)
+            _window(root, z, side, haunted, still)
         P.pendant(root,Vector3(side*2.41,3.31,-2.17),0.88,Color("ffc873") if side<0 else Color("e6edc6"),1.72,side<0)
     for i in range(-4,5):
         P.box(root,Vector3(i*1.24,0.002,0),Vector3(0.016,0.004,11.7),Color("b7ac87"),"brass")
@@ -59,10 +60,9 @@ static func _room(root: Node3D, haunted: bool, still: bool) -> void:
     P.light(root,Vector3(1.5,3.5,2.6),Color("eed0a5"),1.16,8)
     P.light(root,Vector3(0,2.50,-4.37),Color("fff2c6"),0.85,6.5)
 
-static func _window(root: Node3D, z: float, side: float, haunted: bool) -> void:
+static func _window(root: Node3D, z: float, side: float, haunted: bool, still: bool) -> void:
     var window := P.group(root,"",Vector3(side*5.74,2.42,z),-side*PI/2)
-    var pane := P.box(window,Vector3.ZERO,Vector3(2.23,1.98,0.075),P.TEAL,"")
-    P.luminous(pane,Color("32566b") if haunted else Color("789ba0"),0.58)
+    Glazing.pane(window,Vector3(0,0,0.038),Vector2(2.23,1.98),0,haunted,still,0.6+side*z*0.028,side>0)
     for x in [-1.13,-0.38,0.38,1.13]:
         P.box(window,Vector3(x,0,0.092),Vector3(0.058,2.06,0.072),EDGE)
     for y in [-1.0,0.44,1.0]:

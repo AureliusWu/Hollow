@@ -1,5 +1,10 @@
 extends Node3D
 ## Entry point. Main investigation remains a standalone scene for case tests.
+const Painting = preload("res://scripts/ui/illustration.gd")
+const Rain = preload("res://scripts/title/rain.gd")
+const Soundscape = preload("res://scripts/sound/soundscape.gd")
+const COVER = preload("res://assets/paintings/monsoon.png")
+const LETTERS = preload("res://assets/paintings/hollow.png")
 const Desk = preload("res://scripts/title/desk.gd")
 const Ink = preload("res://scripts/ui/ink.gd")
 const Options = preload("res://scripts/options/player_options.gd")
@@ -8,6 +13,9 @@ const Store = preload("res://scripts/save_store.gd")
 const Game = preload("res://scripts/game.gd")
 const FILM = preload("res://assets/shaders/film.gdshader")
 var desk: Desk
+var scene_art := Painting.new()
+var showers := Rain.new()
+var sound := Soundscape.new()
 var menu: Control
 var ink_layer: ColorRect
 var stage := "menu"
@@ -18,7 +26,7 @@ var preview := false
 var journey := false
 var continuing := false
 var busy := false
-var title_text: Label
+var title_text: TextureRect
 var resume_text: Label
 
 func _ready() -> void:
@@ -35,18 +43,22 @@ func _ready() -> void:
     options.initialize(not preview)
     options.apply_to_window(window, true)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    desk = Desk.new()
-    desk.still = options.values.motion == 1
-    add_child(desk)
+    Soundscape.mix(options.values)
+    add_child(sound)
+    sound.cover()
     var canvas := CanvasLayer.new()
     add_child(canvas)
+    canvas.add_child(scene_art)
+    scene_art.display(COVER, Vector2(0.77,0.13), Vector2(0.79,0.13))
+    canvas.add_child(showers)
+    showers.still = options.values.motion == 1
     ink_layer = ColorRect.new()
     ink_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ink_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var material := ShaderMaterial.new()
     material.shader = FILM
     material.set_shader_parameter("is_title", true)
-    material.set_shader_parameter("still", desk.still)
+    material.set_shader_parameter("still", showers.still)
     ink_layer.material = material
     canvas.add_child(ink_layer)
     menu = Control.new()
@@ -68,31 +80,39 @@ func _build_menu() -> void:
         var store := Store.new(Game.EVIDENCE.keys(), Game.REQUIRED)
         data = store.load_record(Store.read_path()).get("data", {})
     continuing = not data.get("found", []).is_empty()
-    _bar(3, 90, 38, 3, Ink.GOLD)
-    _word("H O L L O W    /    2 0 0 3", Vector2(54,77), 17, Ink.GOLD, false)
-    title_text = _word("旧梦乡", Vector2(-7,101), 112, Ink.PAPER, true)
-    Ink.shadow_text(title_text)
+    _bar(4, 65, 30, 2, Ink.GOLD)
+    _word("H O L L O W     /     2 0 0 3", Vector2(46,52), 15, Ink.GOLD, false)
+    title_text = TextureRect.new()
+    title_text.texture = LETTERS
+    title_text.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+    title_text.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    title_text.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    title_text.position = Vector2(-20,88)
+    title_text.size = Vector2(378,140)
+    title_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    title_text.accessibility_name = "旧梦乡"
+    menu.add_child(title_text)
     var frame := PanelContainer.new()
-    frame.add_theme_stylebox_override("panel", Ink.box(Color("7e3125"), Color("cf7351"), 2, 2))
-    frame.position = Vector2(351,144)
-    frame.size = Vector2(45,75)
+    frame.add_theme_stylebox_override("panel", Ink.box(Color("983d2c"), Color("e48552"), 1, 1))
+    frame.position = Vector2(360,138)
+    frame.size = Vector2(34,65)
     frame.rotation = -0.055
     menu.add_child(frame)
-    var seal := Ink.label(frame, "卷\n一", 23, Ink.PAPER, true)
+    var seal := Ink.label(frame, "卷\n一", 19, Ink.PAPER, true)
     seal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     seal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    _word("广 播 里 的 人", Vector2(4,247), 34, Ink.PAPER, true)
-    _bar(5,324,328,1,Color("ba9a69a0"))
+    _word("广  播  里  的  人", Vector2(4,246), 30, Ink.PAPER, true)
+    _bar(5,316,306,1,Color("ba9a6999"))
     _menu_button("继续调查" if continuing else "开始调查", _start)
     _menu_button("游戏设置", _options)
     _menu_button("制作与许可", _credits)
     _menu_button("退出游戏", func(): get_tree().quit())
-    var status := "怀声镇     /     二〇〇三年七月十七日"
+    var status := "怀声镇    ·    七月十七日    /    雨"
     if continuing:
         var area: String = data.get("zone", "street")
         status = str(Game.ReturnFile.ZONES[area]) + "     /     %d 条记录" % data.found.size()
     resume_text = _word(status, Vector2(5,590), 16, Ink.MUTED, false)
-    _word("Windows    ·    v" + str(ProjectSettings.get_setting("application/config/version")), Vector2(5,622), 13, Color("9aaea7"), false)
+    _word("简体中文    /    v" + str(ProjectSettings.get_setting("application/config/version")), Vector2(5,622), 13, Color("9aaea7"), false)
     buttons[0].grab_focus()
 
 func _word(words: String, at: Vector2, points: int, tint: Color, headline: bool) -> Label:
@@ -110,16 +130,16 @@ func _bar(x: float, y: float, w: float, h: float, tint: Color) -> void:
 func _menu_button(words: String, action: Callable) -> void:
     var button := Button.new()
     button.text = words
-    button.position = Vector2(3,344 + buttons.size() * 54)
-    button.size = Vector2(330,49)
+    button.position = Vector2(3,337 + buttons.size() * 55)
+    button.size = Vector2(307,48)
     button.alignment = HORIZONTAL_ALIGNMENT_LEFT
     button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
     Ink.type(button, 24, Ink.TEXT, true)
     for state in ["normal", "focus", "hover", "pressed"]:
-        var color := Color.TRANSPARENT if state == "normal" else Color("e3bf7414")
+        var color := Color.TRANSPARENT if state == "normal" else Color("ebcd8421")
         var style := Ink.box(color, Ink.GOLD, 0, 0)
         style.border_width_left = 0 if state == "normal" else 3
-        style.content_margin_left = 24
+        style.content_margin_left = 20
         button.add_theme_stylebox_override(state,style)
     for state in ["focus","hover","pressed"]:
         button.add_theme_color_override("font_" + state + "_color", Ink.GOLD)
@@ -133,12 +153,19 @@ func _layout() -> void:
     var view := get_viewport().get_visible_rect().size
     var scale_factor: float = minf(view.x/1210.0, view.y/710.0)
     menu.scale = Vector2.ONE * scale_factor
-    menu.position = Vector2(maxf(view.x*0.08, (view.x-1700*scale_factor)*0.43), (view.y-685*scale_factor)*0.5)
+    menu.position = Vector2(maxf(view.x*0.077, (view.x-1700*scale_factor)*0.37), (view.y-685*scale_factor)*0.5)
     page.size = Vector2(minf(670, view.x-26), minf(672, view.y-26))
     page.position = (view - page.size) * 0.5
 
 func _open(heading: String) -> VBoxContainer:
     menu.visible = false
+    scene_art.visible = false
+    showers.visible = false
+    sound.listen(false, true)
+    if not is_instance_valid(desk):
+        desk = Desk.new()
+        desk.still = showers.still
+        add_child(desk)
     page.visible = true
     ink_layer.material.set_shader_parameter("heavy", true)
     for child in page.get_children():
@@ -175,7 +202,9 @@ func _set_option(key: String, direction: int) -> void:
     else:
         options.cycle(key, direction)
     options.apply_to_window(get_window(), key in ["window", "reset"])
-    desk.still = options.values.motion == 1
+    Soundscape.mix(options.values)
+    showers.still = options.values.motion == 1
+    desk.still = showers.still
     desk.get_node("Dust").visible = not desk.still
     ink_layer.material.set_shader_parameter("still", desk.still)
     var saved := options.persist()
@@ -186,7 +215,7 @@ func _set_option(key: String, direction: int) -> void:
 func _credits() -> void:
     stage = "credits"
     var body := _open("旧梦乡    /    广播里的人")
-    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n一段 2003 年留下的录音，一条没来得及播出的消息。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\nGodot 4.7.2   /   原创场景、角色、合成环境声\nNoto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
+    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n一段 2003 年留下的录音，一条没来得及播出的消息。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n场景和声音   /   Godot 4.7.2，程序建模与合成环境声\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
     note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     note.focus_mode = Control.FOCUS_ALL
     var back := Button.new()
@@ -201,6 +230,13 @@ func _close() -> void:
     stage = "menu"
     ink_layer.material.set_shader_parameter("heavy", false)
     page.visible = false
+    if is_instance_valid(desk):
+        remove_child(desk)
+        desk.queue_free()
+        desk = null
+    scene_art.visible = true
+    showers.visible = not showers.still
+    sound.listen(false, false)
     menu.visible = true
     buttons[1 if previous == "settings" else 2].grab_focus()
 
@@ -217,10 +253,19 @@ func _start() -> void:
     if busy:
         return
     busy = true
+    if is_instance_valid(ink_layer) and not preview and options.values.motion == 0:
+        sound.fading = true
+        var fade := create_tween().set_parallel(true)
+        fade.tween_property(menu, "modulate:a", 0.0, 0.26)
+        fade.tween_property(scene_art, "modulate", Color(0.09,0.13,0.16), 0.38)
+        await fade.finished
     var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
     if error != OK:
         push_error("Cannot start investigation: " + str(error))
         busy = false
+        sound.fading = false
+        menu.modulate = Color.WHITE
+        scene_art.modulate = Color.WHITE
 
 func _journey_start() -> void:
     for i in 14:

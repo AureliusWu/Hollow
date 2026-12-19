@@ -1,5 +1,5 @@
 extends SceneTree
-## Title: real 3D view, compact layout, keyboard-only options and dismissal.
+## Title: painted cover and live 3D desk, compact layout, keyboard-only options and dismissal.
 const OUT := "res://build/title-captures"
 var title: Node3D
 var failed := false
@@ -38,7 +38,7 @@ func _test() -> void:
     root.size = Vector2i(1920,820)
     await _capture("05_wide")
     if not failed:
-        print("TITLE_VIEW_OK: 3D desk, focus, options, credits, 640/1920 layouts; %d captures" % photos)
+        print("TITLE_VIEW_OK: cover, 3D desk, focus, options, credits, 640/1920 layouts; %d captures" % photos)
     title.queue_free()
     await process_frame
     quit(1 if failed else 0)

@@ -42,7 +42,10 @@ func shop_questions() -> void:
     await _walk(-2.65,1.92)
     await run._inspect(L.SHOP_WITNESS + Vector3(0,1.42,0),"npc_shop")
     await _talk("出示账本",true)
-    await _talk("出示日历",false)
+    await _talk("出示日历",true)
+    await _press("出示两张相纸")
+    await run._snap("04c_lending")
+    await _press("结束问话")
     await run._key(KEY_J)
     await _press("对照小学")
     await _press("B. 只有姓名")
@@ -146,3 +149,83 @@ func finish(paper: bool) -> void:
     await _press("回看调查卷宗")
     await run._snap("30_case_file")
     await run._key(KEY_ESCAPE)
+
+# Exercise the *visible* pictures in the actual viewport. These are points on the
+# rendered photos, not the answer IDs or the investigation's private state.
+func _sample(side: int, point: Vector2) -> void:
+    if run.failed:
+        return
+    var box: Control = run.game.modal.find_child("Lightbox",true,false)
+    if box == null:
+        run._fail("No photographic lightbox")
+        return
+    var rect: Rect2 = box.frames[side]
+    var pos := box.global_position + rect.position + rect.size*point
+    if not run.game.folio.scroll.get_global_rect().has_point(pos):
+        run._fail("Sample point scrolled outside the lightbox")
+        return
+    var move := InputEventMouseMotion.new()
+    move.position = pos
+    move.global_position = pos
+    Input.parse_input_event(move)
+    await run.get_tree().process_frame
+    for down in [true,false]:
+        var pick := InputEventMouseButton.new()
+        pick.position = pos
+        pick.global_position = pos
+        pick.button_index = MOUSE_BUTTON_LEFT
+        pick.pressed = down
+        Input.parse_input_event(pick)
+        await run.get_tree().process_frame
+
+func studio() -> void:
+    await _walk(-2.52,8.54)
+    await run._look(L.RAINCOAT)
+    await run._snap("02e_coat")
+    await run._inspect(L.RAINCOAT,"raincoat")
+    await _press("沿着照片")
+    await _walk(1.49,-0.32)
+    await _walk(5.67,-0.24)
+    await run._inspect(L.STUDIO_DOOR,"enter_studio")
+    await run._snap("02f_studio")
+    await _walk(-1.77,1.98)
+    await run._inspect(L.LAB_ENVELOPE,"lab_envelope")
+    await _press("继续")
+    await _walk(-0.78,0.08)
+    await _walk(-1.43,-0.76)
+    await run._inspect(L.LAB_ENLARGER,"enlarger")
+    await run._snap("02g_negative")
+    await _press("按下快门")
+    await _press("翻转底片")
+    for i in 4:
+        await run._key(KEY_RIGHT)
+    await _press("按下快门")
+    for i in 64:
+        await run.get_tree().process_frame
+    await run._snap("02h_quay")
+    await _press("换下一格")
+    await _press("翻转底片")
+    for i in 2:
+        await _press("＋")
+    await _press("按下快门")
+    await _press("拿到灯箱")
+    await _walk(2.13,-0.53)
+    await run._look(L.LAB_LIGHTBOX)
+    await run._snap("02i_lightbox")
+    await run._inspect(L.LAB_LIGHTBOX,"lightbox")
+    await _sample(0,Vector2(0.42,0.39))
+    await _sample(1,Vector2(0.78,0.36))
+    await _press("核对两处")
+    await _sample(0,Vector2(0.37,0.17))
+    await run._snap("02j_loupe")
+    await _sample(1,Vector2(0.72,0.12))
+    await _press("核对两处")
+    await _press("写下比对")
+    await _press("C. 可以认定")
+    await run._snap("02k_negative_evidence")
+    await _press("B. 只看得到")
+    await _press("沿着照片")
+    await _walk(0,2.89)
+    await run._inspect(L.STUDIO_EXIT,"exit")
+    await _walk(2.38,-0.23)
+    await run._key(KEY_H)

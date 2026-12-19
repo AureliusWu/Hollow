@@ -1,12 +1,14 @@
 extends RefCounted
 ## Optional map pins never unlock evidence or bypass doors. Only keep a pin
 ## until the selected record is actually added, or the player switches routes.
+const Roll = preload("res://scripts/darkroom/roll.gd")
 const Case = preload("res://scripts/case/return_file.gd")
 const L = preload("res://scripts/landmarks.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const LABELS := {
     "poster": "镇口告示栏", "school": "怀声镇小学", "shop": "吉祥小卖部",
-    "ferry": "河埠候船室", "radio": "旧广播站", "shrine": "怀声祠", "phone_whisper": "公用电话"
+    "ferry": "河埠候船室", "radio": "旧广播站", "shrine": "怀声祠", "phone_whisper": "公用电话",
+    "studio": "红星照相馆", "raincoat": "檐下的雨衣"
 }
 const ITEMS := {
     "shop": [["ledger", L.SHOP_LEDGER, "柜台上的赊账簿"], ["calendar", L.SHOP_CALENDAR, "柜台后方的日历"],
@@ -22,6 +24,15 @@ static func _pin(key: String, zone: String, at: Vector3, title: String, watch :=
     return {"key":key, "zone":zone, "at":at, "name":title, "watch":watch, "detail":"手动标记  ·  "+title+"。打开地图可切回主线。"}
 
 static func choose(key: String, found: Dictionary, finished: bool) -> Dictionary:
+    if key == "roll":
+        return Roll.next(found)
+    if key == "raincoat":
+        return _pin(key,"street",L.RAINCOAT,LABELS[key],"" if found.has(key) else key)
+    if key == "studio":
+        var task := Roll.next(found)
+        if task.get("zone") == "studio":
+            return task
+        return _pin(key, key, Vector3.ZERO, LABELS[key])
     if key == "poster":
         return _pin(key,"street",L.STREET_POSTER,LABELS[key],"" if found.has(key) else key)
     if key == "phone_whisper":

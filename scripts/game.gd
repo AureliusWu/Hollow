@@ -2,6 +2,7 @@ extends Node3D
 ## Case 01: 广播里的人 — investigation, dialogue, deduction. No combat.
 const SaveStore = preload("res://scripts/save_store.gd")
 const WorldBuilder = preload("res://scripts/world.gd")
+const Soundscape = preload("res://scripts/sound/soundscape.gd")
 const Ambience = preload("res://scripts/ambience.gd")
 const Interviews = preload("res://scripts/interviews.gd")
 const Interaction = preload("res://scripts/interaction.gd")
@@ -12,6 +13,9 @@ const CaseBoard = preload("res://scripts/case_board.gd")
 const ConversationStage = preload("res://scripts/conversation_stage.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const Atmosphere = preload("res://scripts/sets/atmosphere.gd")
+const Reconstruction = preload("res://scripts/case/reconstruction.gd")
+const Archive = preload("res://scripts/ui/evidence/archive.gd")
+const Darkroom = preload("res://scripts/darkroom/investigation.gd")
 const CaseSequence = preload("res://scripts/case/return_investigation.gd")
 const Scope = preload("res://scripts/ui/oscilloscope.gd")
 const ReturnFile = preload("res://scripts/case/return_file.gd")
@@ -31,6 +35,7 @@ const REQUIRED := ["poster", "ledger", "log", "tape"]
 
 var world
 var ambience
+var sound := Soundscape.new()
 var current_zone: String = "street"
 var collected: Dictionary = {}
 var finished: bool = false
@@ -49,6 +54,9 @@ var resume_zone := "street"
 var page := ""
 var normal_session := false
 var continuation: CaseSequence
+var darkroom: Darkroom
+var archive: Archive
+var reconstruction: Reconstruction
 var lighting := Atmosphere.new()
 var title_label: Label
 var help_label: Label
@@ -104,11 +112,16 @@ func _ready() -> void:
     if normal_session:
         options.apply_to_window(get_window(), true)
     continuation = CaseSequence.new(self)
+    darkroom = Darkroom.new(self)
+    archive = Archive.new(self)
+    reconstruction = Reconstruction.new(self)
     _load_save()
     lighting.setup(self)
     world = WorldBuilder.new()
     world.name = "World"
     add_child(world)
+    Soundscape.mix(options.values)
+    add_child(sound)
     ambience = Ambience.new()
     ambience.name = "Ambience"
     add_child(ambience)
@@ -131,7 +144,7 @@ func _ready() -> void:
             next = str(EVIDENCE[end_id]["name"]) + "\n\n" + next
         _message("续查  /  " + str(ReturnFile.ZONES[current_zone]), "已找回 %d 条记录。\n\n" % collected.size() + next + "\n\n按 J 看笔记，按 M 看地图。")
     else:
-        _message("序  /  寄来的磁带", "2026 年夏。信箱里躺着一盘旧磁带，标签上是二十三年前的日期。\n\n广播员正念着一则寻人启事。磁带快转到头时，你听见自己的声音。\n\n“回来看看。”\n\n长途车停在怀声镇。街边的汽水还是五毛钱一瓶。")
+        _message("序  /  寄来的磁带", "2026 年夏。信箱里躺着一盘旧磁带，标签上是二十三年前的日期。\n\n广播员正念着一则寻人启事。磁带快转到头时，你听见自己的声音。\n\n“回来看看。”\n\n长途车停在怀声镇。街边的汽水还是五毛钱一瓶。", "arrival")
 
 func _create_ui() -> void:
     layer = CanvasLayer.new()
@@ -152,7 +165,7 @@ func _resize_ui() -> void:
     folio.layout()
     conversation_stage.reframe()
 
-func _begin_modal(heading: String, witness_panel: bool = false, wide := false) -> VBoxContainer:
+func _begin_modal(heading: String, witness_panel: bool = false, wide := false, plate := "") -> VBoxContainer:
     if not witness_panel:
         conversation_stage.finish()
         _set_witness_speaking("")
@@ -160,7 +173,7 @@ func _begin_modal(heading: String, witness_panel: bool = false, wide := false) -
         ambience.stop_tape()
     witness_panel_mode = witness_panel
     page = ""
-    modal_stack = folio.show(heading, witness_panel, wide)
+    modal_stack = folio.show(heading, witness_panel, wide, plate)
     hud.set_modal(true)
     focus_id = ""
     player.can_move = false
@@ -177,8 +190,8 @@ func _add_button(parent: Node, name: String, callback: Callable) -> Button:
 func _focus_choice(button: Button) -> void:
     folio.focus(button)
 
-func _message(title: String, content: String) -> void:
-    var stack := _begin_modal(title)
+func _message(title: String, content: String, plate := "") -> void:
+    var stack := _begin_modal(title, false, false, plate)
     _add_text(stack, content, 270)
     _add_button(stack, "继续", Callable(self, "_close_modal"))
 
@@ -230,7 +243,7 @@ func _return_to_title() -> void:
 
 func _credits() -> void:
     var stack := _begin_modal("旧梦乡  /  广播里的人")
-    _add_text(stack, "第一案    广播里的人\nAureliusWu    ·    Hollow\n\n虚构的怀声镇，二〇〇三年夏。剧中人物、地点及“封声”习俗均为虚构。\n\nGodot 4.7.2   /   原创场景、角色与合成音效\n文字采用 Noto Sans SC 与 Noto Serif SC 的字重子集。开启广播读白时调用本机中文语音。\n\n随包附有程序、字体与引擎许可。")
+    _add_text(stack, "第一案    广播里的人\nAureliusWu    ·    Hollow\n\n虚构的怀声镇，二〇〇三年夏。剧中人物、地点及“封声”习俗均为虚构。\n\nGodot 4.7.2   /   三维场景、人物与合成音效\n美术使用 OpenAI 图像生成工具制作。配乐取材于 1804 年版《茉莉花》和《中国流行曲》第二首，重新编配演奏。\n文字采用 Noto Sans SC 与 Noto Serif SC 的字重子集。开启广播读白时调用本机中文语音。\n\n随包附有程序、字体与引擎许可。")
     _add_button(stack, "继续走访", _close_modal)
     _add_button(stack, "调查菜单", _menu)
 
@@ -257,9 +270,11 @@ func _change_option(key: String, direction: int) -> void:
         options.cycle(key, direction)
     options.apply_to_player(player, eye)
     options.apply_to_window(get_window(), key in ["window", "reset"])
+    Soundscape.mix(options.values)
     hud.enhanced = options.values.contrast == 1
     if key in ["quality", "motion", "reset"]:
         world.reduced = options.values.motion == 1
+        world.quality = options.values.quality
         world.build_zone(current_zone)
         _set_mood(collected.has("tape"))
     if not options.persist():
@@ -297,6 +312,8 @@ func _track_location(key: String) -> void:
     _update_navigation()
 
 func tracked_goal() -> Dictionary:
+    if map_pin.get("key","") == "roll":
+        map_pin = FieldRoutes.choose("roll",collected,finished)
     if not map_pin.is_empty():
         if collected.has(map_pin.watch) or (map_pin.watch == "" and map_pin.zone == current_zone and current_zone != "street"):
             map_pin.clear()
@@ -330,6 +347,7 @@ func _restart_case() -> void:
         _message("暂时无法重新开始", "新调查未能保存，当前调查进度已保留。\n\n" + save_error)
         return
     collected.clear()
+    sound.reset()
     map_pin.clear()
     guidance_enabled = false
     finished = false
@@ -362,9 +380,12 @@ func _go_to(zone: String, initial: bool = false) -> void:
     world.haunted = collected.has("tape")
     world.resolution = ReturnFile.ending(collected)
     world.reduced = options.values.motion == 1
+    world.quality = options.values.quality
+    world.found = collected
     world.build_zone(zone)
     _set_mood(world.haunted)
     ambience.play_zone(zone)
+    sound.enter(zone, world.haunted, world.resolution != "")
     match zone:
         "street":
             var spawn := Vector3(0, 1.01, 18)
@@ -375,6 +396,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
                     "shrine": spawn = Landmarks.SHRINE_RETURN
                     "school": spawn = Landmarks.SCHOOL_RETURN
                     "ferry": spawn = Landmarks.FERRY_RETURN
+                    "studio": spawn = Landmarks.STUDIO_RETURN
             player.global_position = spawn
         _:
             player.global_position = Vector3(0, 1.01, 3.1)
@@ -383,7 +405,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
     player.rotation.y = 0
     if zone == "street" and previous == "shrine" and not initial:
         player.rotation.y = PI
-    elif zone == "street" and previous in ["shop", "radio", "school", "ferry"] and not initial:
+    elif zone == "street" and previous in ["shop", "radio", "school", "ferry", "studio"] and not initial:
         player.rotation.y = -PI * 0.5 if previous in ["shop", "ferry"] else PI * 0.5
     eye.rotation = Vector3.ZERO
     _update_location_label()
@@ -446,6 +468,7 @@ func _process(_delta: float) -> void:
     if hud == null:
         return
     _update_navigation()
+    sound.listen(tape_active or page == "sync" or page == "tape", modal.visible and not sound.settled)
     if world.deck != null:
         world.deck.running = tape_active or page == "sync"
     if player.can_move and player.is_on_floor() and not modal.visible:
@@ -460,6 +483,8 @@ func _process(_delta: float) -> void:
         selected = Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
     focus_id = str(selected.get("id", ""))
     var hint := str(selected.get("name", ""))
+    if focus_id == "lab_envelope" and collected.has("lab_envelope"):
+        hint = "重读冲印笔记"
     if focus_id == "tape" and collected.has("withdrawal_note"):
         hint = "核对磁带 B 面" if not collected.has("return_verified") else "查看广播控制台"
     if focus_id == "public_phone" and ReturnFile.allowed("last_letter", collected, finished) and not collected.has("last_letter"):
@@ -474,6 +499,9 @@ func _input(event: InputEvent) -> void:
     if not is_node_ready() or modal == null:
         return
     if event is InputEventKey and event.pressed and not event.echo:
+        if modal.visible and (darkroom.handle(event.keycode) or reconstruction.handle(event.keycode)):
+            get_viewport().set_input_as_handled()
+            return
         match event.keycode:
             KEY_F12: _capture_photo()
             KEY_ESCAPE:
@@ -535,7 +563,9 @@ func _interact(id: String) -> void:
         "enter_shrine": _go_to("shrine")
         "enter_school": _go_to("school")
         "enter_ferry": _go_to("ferry")
+        "enter_studio": _go_to("studio")
         "ferry_tray": continuation.tray()
+        "raincoat","enlarger","lightbox","lab_envelope": darkroom.act(id)
         "exit": _go_to("street")
         "npc_shop", "npc_radio": _interview(id)
         "public_phone": _inspect_phone()
@@ -620,7 +650,7 @@ func _tape_complete() -> void:
         message += "\n\n（已收录至调查笔记 · 允许复听）"
     elif _ready_to_deduce():
         message += "\n\n四条关键线索已齐，按 J 打开笔记进行推理。"
-    _message("磁带归档 · 21:47", message)
+    archive.read("tape",message)
 
 func _inspect_phone() -> void:
     if collected.has("phone_whisper") and continuation.letter():
@@ -632,7 +662,7 @@ func _inspect_phone() -> void:
         collected["phone_whisper"] = true
         _save()
         ambience.play_radio_anomaly()
-    _message("异常记录 · 没有接线的电话", str(EVIDENCE["phone_whisper"]["text"]))
+    archive.read("phone_whisper")
 
 func _set_witness_speaking(person: String) -> void:
     if world != null and active_witness != "":
@@ -671,6 +701,7 @@ func _interview(person: String) -> void:
             if collected.has(item["result"]):
                 label += " · 已记录"
             _add_button(stack, label, Callable(self, "_present_evidence").bind(person, str(item["id"])))
+    darkroom.interview(stack,person)
     _add_button(stack, "结束问话", Callable(self, "_close_modal"))
 
 func _interview_topic(person: String, topic_id: String) -> void:
@@ -717,7 +748,7 @@ func _investigate(id: String) -> void:
         message += "\n\n（已收录至调查笔记）"
     elif not finished and _ready_to_deduce():
         message += "\n\n关键时间线已齐全。按 J 打开笔记，可以开始第一次推理。"
-    _message(str(data["name"]), message)
+    archive.read(id,message)
 
 func _ready_to_deduce() -> bool:
     for id in REQUIRED:
@@ -736,12 +767,16 @@ func _journal() -> void:
     _add_text(stack, "关键证据 " + str(_required_found()) + " / 4  ·  已记录 " + str(collected.size()) + " 条线索", 30)
     continuation.journal_actions(stack)
     if _ready_to_deduce():
-        _add_button(stack, "回顾时间推理" if finished else "整理时间线 · 开始推理", Callable(self, "_deduction"))
+        _add_button(stack, "回顾时间推理" if finished else "整理时间线 · 开始推理", _deduction if finished else reconstruction.begin)
     else:
         _add_text(stack, "还需调查：" + CaseBoard.missing(collected), 58)
     _add_button(stack, "证据关联板", Callable(self, "_inquiry_board"))
+    darkroom.journal(stack)
     _add_button(stack, "调查线索 · 下一步去哪里", Callable(self, "_inquiry_leads"))
     _add_button(stack, "回看调查卷宗", Callable(self, "_dossier"))
+    _add_button(stack, "原件夹 · 翻看实物", archive.catalog)
+    if finished:
+        _add_button(stack, "重排四份记录", reconstruction.begin)
     _add_button(stack, "查看证据摘录", Callable(self, "_journal_evidence"))
     if CaseBoard.can_crosscheck(collected):
         _add_button(stack, "回看账本互证" if collected.has("ledger_crosscheck") else "核对账本与证词", Callable(self, "_crosscheck"))
@@ -894,6 +929,7 @@ func _answer(selection: String) -> void:
 func _epilogue_setting() -> String:
     match current_zone:
         "radio": return "控制台的指示灯暗了一瞬。身后停播多年的喇叭里，传来与你一模一样的声音："
+        "studio": return "暗房的红灯熄了，窗外的喇叭里忽然传来你自己的声音："
         "shop": return "柜台上的旧收音机忽然响了。没有人碰过旋钮，里面却传来与你一模一样的声音："
         "ferry": return "候船室的铁喇叭突然响了。水声里有人用你的声音说："
         "school": return "黑板前的旧喇叭忽然响了。空荡的教室里，传来与你一模一样的声音："
@@ -1042,7 +1078,7 @@ func _inquiry_answer(choice: int) -> void:
     var stack := _begin_modal("关联归档 · " + str(thread["title"]))
     _add_text(stack, str(thread["text"]), 170)
     if inquiry_thread == "broadcast" and _ready_to_deduce() and not finished:
-        _add_button(stack, "整理时间线 · 开始推理", Callable(self, "_deduction"))
+        _add_button(stack, "整理时间线 · 开始推理", reconstruction.begin)
     _add_button(stack, "继续核对其他疑点", Callable(self, "_inquiry_board"))
     _add_button(stack, "回看调查卷宗", Callable(self, "_dossier"))
     _add_button(stack, "返回调查", Callable(self, "_close_modal"))

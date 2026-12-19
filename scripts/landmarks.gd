@@ -1,5 +1,12 @@
 extends RefCounted
 ## Shared visible-object anchors. Authoring and interaction must use the same positions.
+const STUDIO_DOOR := Vector3(7.72,1.3,-0.20)
+const STUDIO_RETURN := Vector3(6.12,1.01,-0.20)
+const STUDIO_EXIT := Vector3(0,1.21,4.55)
+const LAB_ENVELOPE := Vector3(-2.76,1.13,0.36)
+const LAB_ENLARGER := Vector3(-1.56,1.48,-2.60)
+const LAB_LIGHTBOX := Vector3(2.24,1.28,-2.38)
+const RAINCOAT := Vector3(-4.82,1.77,8.0)
 const FERRY_DOOR := Vector3(-4.85, 1.20, -6.0)
 const FERRY_RETURN := Vector3(-3.4, 1.01, -6.0)
 const FERRY_MANIFEST := Vector3(-3.15, 1.26, -2.40)

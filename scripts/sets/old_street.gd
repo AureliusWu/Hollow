@@ -1,6 +1,8 @@
 extends RefCounted
 ## Local storefronts, repairs and clues in an early-2000s riverside town.
 const P = preload("res://scripts/sets/prop.gd")
+const Print = preload("res://scripts/sets/print.gd")
+const SODA = preload("res://assets/surfaces/soda.png")
 const Plants = preload("res://scripts/sets/greenery.gd")
 const DARK := Color("172526")
 const WHEAT := Color("d8bd7f")
@@ -84,15 +86,7 @@ static func _corners(parent: Node3D, night: bool) -> void:
         for y in [-0.88,0.88]:
             P.box(ad,Vector3(0,y,0.05),Vector3(3.26,0.025,0.016),WHEAT)
         if s < 0:
-            P.text(ad,Vector3(0.54,0.33,0.044),"橘子汽水",0.411,Color("f8dfaa"))
-            P.text(ad,Vector3(0.52,-0.26,0.044),"清凉解暑  ·  五角一瓶",0.155,P.IVORY)
-            P.text(ad,Vector3(0.50,-0.58,0.045),"怀 声 冷 饮 厂",0.121,WHEAT)
-            var center := Vector3(-0.98,0,0.079)
-            P.cylinder(ad,center,0.53,0.038,Color("d28e38"),"paper",-1,32).rotation.x = PI/2
-            P.ring(ad,center+Vector3(0,0,0.032),0.46,0.025,WHEAT,"paper").rotation.x=PI/2
-            for i in 8:
-                var a := i*PI/4.0
-                P.line(ad,center+Vector3(0,0,0.035),center+Vector3(0.44*cos(a),0.44*sin(a),0.035),0.012,WHEAT,"paper")
+            Print.hang(ad,SODA,Vector3(0,0,0.066),Vector2(3.37,1.91),0.0,0.16)
         else:
             P.text(ad,Vector3(0,0.28,0.05),"镇 有 线 广 播",0.41)
             P.text(ad,Vector3(0,-0.34,0.05),"为 您 播 报   ·   每 日 天 气",0.175,WHEAT)
@@ -208,11 +202,12 @@ static func _alley(parent: Node3D) -> void:
     for i in 3:
         var shelter := P.group(parent,"",Vector3(8.015,0,-0.2+i*3.18),-PI/2)
         P.box(shelter,Vector3(0,1.92,-1.76),Vector3(3.17,3.84,3.47),Color("757b67"),"plaster",true)
-        P.box(shelter,Vector3(0,1.26,0.065),Vector3(2.65,2.50,0.14),Color("545950"),"steel")
-        for y in 12:
-            P.box(shelter,Vector3(0,0.12+y*0.21,0.162),Vector3(2.66,0.032,0.036),P.STEEL,"steel")
+        if i != 0:
+            P.box(shelter,Vector3(0,1.26,0.065),Vector3(2.65,2.50,0.14),Color("545950"),"steel")
+            for y in 12:
+                P.box(shelter,Vector3(0,0.12+y*0.21,0.162),Vector3(2.66,0.032,0.036),P.STEEL,"steel")
         P.box(shelter,Vector3(0,3.18,0.061),Vector3(3.06,0.72,0.16),RUST if i==0 else JADE)
-        P.text(shelter,Vector3(0,3.18,0.15),["照 相 馆","修 理 铺","邮 政 所"][i],0.32)
+        P.text(shelter,Vector3(0,3.18,0.15),["红星照相馆","修 理 铺","邮 政 所"][i],0.32)
         P.box(shelter,Vector3(0,3.7,0.58),Vector3(3.21,0.15,1.92),GLAZE,"steel").rotation.x=0.12
 
 static func _cycle(root: Node3D) -> void:

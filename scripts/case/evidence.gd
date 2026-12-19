@@ -1,5 +1,6 @@
 extends RefCounted
 ## Stable save IDs. Keep first-hand records distinct from witness testimony.
+const Roll = preload("res://scripts/darkroom/roll.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const ReturnFile = preload("res://scripts/case/return_file.gd")
 const ENTRIES := {
@@ -82,5 +83,13 @@ const ENTRIES := {
     "return_verified": ReturnFile.CASE_RECORDS["return_verified"],
     "end_air": ReturnFile.CASE_RECORDS["end_air"],
     "end_paper": ReturnFile.CASE_RECORDS["end_paper"],
-    "last_letter": ReturnFile.CASE_RECORDS["last_letter"]
+    "last_letter": ReturnFile.CASE_RECORDS["last_letter"],
+    "raincoat": Roll.RECORDS["raincoat"],
+    "lab_envelope": Roll.RECORDS["lab_envelope"],
+    "quay_print": Roll.RECORDS["quay_print"],
+    "threshold_print": Roll.RECORDS["threshold_print"],
+    "patch_link": Roll.RECORDS["patch_link"],
+    "hand_link": Roll.RECORDS["hand_link"],
+    "coat_route": Roll.RECORDS["coat_route"],
+    "coat_account": Roll.RECORDS["coat_account"]
 }

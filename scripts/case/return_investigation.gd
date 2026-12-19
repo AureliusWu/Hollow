@@ -91,7 +91,10 @@ func _read(id: String) -> void:
     if not game.collected.has(id):
         return
     var evidence: Dictionary = Case.CASE_RECORDS[id]
-    game._message(str(evidence.name), str(evidence.text))
+    if game.archive.Sources.ITEMS.has(id):
+        game.archive.read(id)
+    else:
+        game._message(str(evidence.name), str(evidence.text))
 
 func interview_action(stack: Control, person: String) -> void:
     if person == "npc_radio" and _allowed("withdrawal_note"):
@@ -246,8 +249,9 @@ func epilogue() -> void:
     var id := Case.ending(game.collected)
     if id.is_empty():
         return
+    game.sound.ending(id)
     var item: Dictionary = Case.CASE_RECORDS[id]
-    var stack: Control = game._begin_modal(str(item.name))
+    var stack: Control = game._begin_modal(str(item.name), false, false, id)
     game._add_text(stack, item.text)
     var notes := Case.epilogue_notes(game.collected)
     if not notes.is_empty():

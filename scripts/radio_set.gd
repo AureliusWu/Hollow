@@ -1,15 +1,16 @@
 extends RefCounted
+const Glazing = preload("res://scripts/sets/glazing.gd")
 ## A deliberately art-directed 2003 county broadcast room, built from original geometry.
 ## Independent production slice: replace modular procedural meshes with authored GLB/PBR assets later.
 const Finish = preload("res://scripts/radio_finishes.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 
-static func build(scene: Node3D, haunted: bool) -> void:
+static func build(scene: Node3D, haunted: bool, still := false) -> void:
     var root := Node3D.new()
     root.name = "RadioSet"
     scene.add_child(root)
     _architecture(root)
-    _wall_story(root, haunted)
+    _wall_story(root, haunted, still)
     _control_desk(root, haunted)
     _equipment(root)
     _filing_corner(root)
@@ -74,7 +75,7 @@ static func _architecture(root: Node3D) -> void:
         _box(root, Vector3(-5.57, 0.55, -2.9 + float(i) * 0.22),
             Vector3(0.17, 0.75, 0.14), Color(0.42, 0.48, 0.44), "steel")
 
-static func _wall_story(root: Node3D, haunted: bool) -> void:
+static func _wall_story(root: Node3D, haunted: bool, still: bool) -> void:
     # Strong back-wall composition: deep absorbing acoustic fabric, spaced ribs, identity plate.
     _box(root, Vector3(0, 2.52, -5.79), Vector3(8.3, 2.2, 0.13),
         Color(0.18, 0.27, 0.26), "fabric")
@@ -108,8 +109,7 @@ static func _wall_story(root: Node3D, haunted: bool) -> void:
     _box(root, Vector3(3.85, 3.30, -5.47), Vector3(0.13, 0.028, 0.02),
         Color(0.27, 0.28, 0.25), "steel")
     # Window cross-frame and blue night bounce, with blinds casting a plausible pattern.
-    _box(root, Vector3(-5.67, 2.48, 1.32), Vector3(0.12, 1.62, 2.60),
-        Color(0.19, 0.31, 0.34), "glass")
+    Glazing.pane(root,Vector3(-5.61,2.48,1.32),Vector2(2.60,1.62),PI/2,haunted,still,0.67)
     for z in [0.15, 1.32, 2.49]:
         _box(root, Vector3(-5.55, 2.48, z), Vector3(0.10, 1.75, 0.07),
             Color(0.35, 0.37, 0.34), "steel")

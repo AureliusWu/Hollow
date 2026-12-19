@@ -1,7 +1,8 @@
 extends RefCounted
 ## First proper exterior visual slice for Huai Sheng (fictional 2003 county town).
-## Resource-free original geometry and code-painted surface materials. Transitional art.
+## Layer 2 carries the paving plane, excluded from its own reflection.
 const P = preload("res://scripts/sets/prop.gd")
+const SLATE = preload("res://assets/surfaces/slate.png")
 const WET_ROAD = preload("res://assets/shaders/rainstreet.gdshader")
 const Finish = preload("res://scripts/radio_finishes.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
@@ -41,11 +42,15 @@ static func build(scene: Node3D, haunted: bool) -> void:
 
 static func _street(root: Node3D, haunted: bool) -> void:
     # Narrow 2003 county road, ditch, grey flagstone pavements and varied repair work.
-    _box(root, Vector3(0, -0.25, -7), Vector3(90, 0.49, 105),
+    var ground := P.box(root, Vector3(0, -0.25, -7), Vector3(90, 0.49, 105),
         Color(0.28, 0.32, 0.29), "concrete", true)
+    ground.layers = 2
     var road := P.box(root, Vector3(0, 0.014, -6), Vector3(7.75, 0.044, 80.0), P.BLACK, "")
     var rain := ShaderMaterial.new()
+    road.name = "Slate"
+    road.layers = 2
     rain.shader = WET_ROAD
+    rain.set_shader_parameter("stone", SLATE)
     rain.set_shader_parameter("wet", 0.98 if haunted else 0.68)
     road.material_override = rain
     for side in [-1, 1]:
@@ -108,7 +113,7 @@ static func _house(root: Node3D, side: int, center_z: float, length: float,
             continue
         for i in range(3):
             var z: float = center_z + (-0.33 + float(i) * 0.33) * length
-            if i == 1 and floor_index == 0:
+            if floor_index == 0 and (i == 1 or (role == "shop" and i == 2)):
                 continue
             _window(root, front_x - s * 0.21, y, z, role, side)
     # Painted hairline cracks, vents and water damage, in depth instead of flat noise.

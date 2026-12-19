@@ -1,6 +1,6 @@
 extends SceneTree
 ## Real framebuffer captures of the actual Game2 scene under X11/Mesa software rendering.
-## No mockups, no generated artwork and no post-processing.
+## No post-processing is applied to the framebuffers captured here.
 const OUT := "res://build/visual-captures"
 
 func _initialize() -> void:
@@ -18,6 +18,8 @@ func _capture_all() -> void:
     await process_frame
     var camera: Camera3D = game.get_node("Player/Camera3D") as Camera3D
     var player: CharacterBody3D = game.get_node("Player") as CharacterBody3D
+    if player != null:
+        player.set_process_unhandled_input(false)
     if camera == null or player == null:
         _fail("Missing scene camera or player")
         return

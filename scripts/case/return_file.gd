@@ -1,6 +1,7 @@
 extends RefCounted
 ## The return slip is a second chain of proof. "finished" retains its legacy
 ## meaning: the four-clue timeline, not the decision about correcting the record.
+const Roll = preload("res://scripts/darkroom/roll.gd")
 const L = preload("res://scripts/landmarks.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const FIELDS := ["学生证号", "航次", "送达点"]
@@ -23,11 +24,11 @@ const REQUIREMENTS := {
     "last_letter": ["broadcast_crosscheck", "ledger_crosscheck", "voice_boundary", "notice_crosscheck", "ritual_boundary"]
 }
 const ZONES := {"street": "怀声镇", "shop": "吉祥小卖部", "radio": "旧广播站",
-    "school": "怀声镇小学", "shrine": "怀声祠", "ferry": "河埠候船室"}
+    "school": "怀声镇小学", "shrine": "怀声祠", "ferry": "河埠候船室", "studio": "红星照相馆"}
 const DOORS := {"shop": L.SHOP_DOOR, "radio": L.RADIO_DOOR, "school": L.SCHOOL_DOOR,
-    "shrine": L.SHRINE_DOOR, "ferry": L.FERRY_DOOR}
+    "shrine": L.SHRINE_DOOR, "ferry": L.FERRY_DOOR, "studio": L.STUDIO_DOOR}
 const EXITS := {"shop": L.SHOP_EXIT, "radio": L.RADIO_EXIT, "school": L.SCHOOL_EXIT,
-    "shrine": L.SHRINE_EXIT, "ferry": L.FERRY_EXIT}
+    "shrine": L.SHRINE_EXIT, "ferry": L.FERRY_EXIT, "studio": L.STUDIO_EXIT}
 const CASE_RECORDS := {
     "ferry_manifest": {
         "name": "渡口夜航登记",
@@ -95,7 +96,7 @@ static func validate_ids(ids: Array, timeline: bool) -> Array:
             result.erase(id)
         else:
             valid[id] = true
-    return result
+    return Roll.validate(result)
 
 static func _task(zone: String, at: Vector3, title: String, detail: String) -> Dictionary:
     return {"zone": zone, "at": at, "name": title, "detail": detail}
@@ -148,6 +149,8 @@ static func chapter(found: Dictionary, timeline: bool) -> String:
 
 static func epilogue_notes(found: Dictionary) -> String:
     var lines: Array[String] = []
+    if found.has("coat_account"):
+        lines.append("第二天，门口那件雨衣翻过来晾了。白布签缝在外面，每个路过的人都读得到。")
     if found.has("identity_check") or found.has("ledger_crosscheck"):
         lines.append("吴婶把“林小禾”三个字圈了起来，在一旁补写了“来人未见”。")
     if found.has("voice_boundary") and found.has("practice_testimony"):

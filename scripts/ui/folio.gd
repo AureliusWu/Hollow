@@ -1,8 +1,10 @@
 extends RefCounted
 ## Modal shell with a pinned heading, a single reading pane and a footer.
+const StoryFrame = preload("res://scripts/ui/story_frame.gd")
 const Ink = preload("res://scripts/ui/ink.gd")
 var game
 var shade: ColorRect
+var canvas := StoryFrame.new()
 var panel: PanelContainer
 var frame: VBoxContainer
 var header: Label
@@ -26,6 +28,8 @@ func setup(owner: Node, layer: CanvasLayer) -> PanelContainer:
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shade.visible = false
     layer.add_child(shade)
+    layer.add_child(canvas)
+    canvas.clear()
     panel = PanelContainer.new()
     Ink.decorate_panel(panel)
     panel.visible = false
@@ -36,6 +40,7 @@ func layout() -> void:
     if panel == null:
         return
     var view: Vector2 = game.get_viewport().get_visible_rect().size
+    canvas.compose()
     var tiny := view.y < 500 or view.x < 760
     var h := minf(660, view.y - (20 if tiny else 76))
     var w := minf(960 if wide else 758, view.x - (24 if tiny else 80))
@@ -109,11 +114,20 @@ func _fit(page: int) -> void:
     panel.offset_top = -roundf(h * 0.5)
     panel.offset_bottom = roundf(h * 0.5)
 
-func show(heading: String, interview := false, large := false) -> VBoxContainer:
+func show(heading: String, interview := false, large := false, plate := "") -> VBoxContainer:
     page_number += 1
     initial_button = null
     reading = null
-    witness = interview
+    witness = interview or not plate.is_empty()
+    canvas.play(game.active_witness if interview and game.options.values.portraits == 0 else plate)
+    if canvas.visible:
+        var paint := Ink.box(Color("071719b0") if not game.options.values.contrast else Ink.CARBON)
+        paint.border_color = Color("b59362b5")
+        paint.border_width_top = 2
+        paint.border_width_bottom = 1
+        panel.add_theme_stylebox_override("panel", paint)
+    else:
+        Ink.decorate_panel(panel)
     wide = large
     side = null
     for old in panel.get_children():
@@ -175,6 +189,7 @@ func add_side(node: Control) -> void:
 func hide() -> void:
     panel.visible = false
     shade.visible = false
+    canvas.clear()
 
 func paragraph(parent: Node, value: String, minimum: float) -> Label:
     var size: int = game.options.body_size()
@@ -184,6 +199,10 @@ func paragraph(parent: Node, value: String, minimum: float) -> Label:
     label.custom_minimum_size.y = minf(minimum, 28.0)
     label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     label.language = "zh_CN"
+    var edge := Ink.box(Color.TRANSPARENT, Ink.GOLD,0,0)
+    edge.border_width_left = 2
+    edge.expand_margin_left = 6
+    label.add_theme_stylebox_override("focus", edge)
     label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     return label
 

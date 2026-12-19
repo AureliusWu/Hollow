@@ -1,4 +1,5 @@
 extends RefCounted
+const Glazing = preload("res://scripts/sets/glazing.gd")
 ## Original 2003 corner shop. Modular transitional geometry, no borrowed brands/assets.
 const P = preload("res://scripts/sets/prop.gd")
 const Fan = preload("res://scripts/sets/ceiling_fan.gd")
@@ -12,7 +13,7 @@ static func build(scene: Node3D, haunted: bool, still := false) -> void:
     var root := Node3D.new()
     root.name = "ShopSet"
     scene.add_child(root)
-    _room(root)
+    _room(root, haunted, still)
     _counter(root)
     _stock(root)
     _wall_story(root)
@@ -20,7 +21,7 @@ static func build(scene: Node3D, haunted: bool, still := false) -> void:
     Fan.new().mount(root, Vector3(0.34,2.77,-1.71),0.57,2.15 if haunted else 3.2,still)
     _small_goods(root)
 
-static func _room(root: Node3D) -> void:
+static func _room(root: Node3D, haunted: bool, still: bool) -> void:
     _box(root, Vector3(0, -0.23, 0), Vector3(12, 0.46, 12),
         Color(0.40, 0.41, 0.34), "concrete", true)
     # Modest, worn cream/green floor, with the clear central aisle left open.
@@ -53,8 +54,8 @@ static func _room(root: Node3D) -> void:
     _text(root, "返 回 街 道", Vector3(0, 2.65, 5.57), 23, PAPER, PI)
     # Two street windows with metal framing and blue dusk spill.
     for z in [-0.6, 2.0]:
-        _box(root, Vector3(-5.74, 2.10, z), Vector3(0.09, 1.47, 1.90),
-            Color(0.17, 0.31, 0.32), "glass")
+        Glazing.pane(root,Vector3(-5.695,2.10,z),Vector2(1.94,1.55),PI/2,haunted,still,0.59-z*0.024)
+        _box(root,Vector3(-5.58,1.26,z),Vector3(0.48,0.085,2.10),WOOD,"wood")
         for dz in [-0.97, 0.0, 0.97]:
             _box(root, Vector3(-5.64, 2.10, z + dz), Vector3(0.10, 1.58, 0.065), WOOD, "wood")
         for y in [1.31, 2.10, 2.89]:

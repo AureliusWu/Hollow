@@ -3,7 +3,8 @@ extends RefCounted
 const PATH := "user://player-options.cfg"
 const DEFAULTS := {
     "window": 0, "quality": 1, "volume": 3, "sensitivity": 2,
-    "fov": 1, "text": 0, "motion": 0, "voice": 0, "contrast": 0
+    "fov": 1, "text": 0, "motion": 0, "voice": 0, "contrast": 0,
+    "music": 3, "ambient": 3, "portraits": 0
 }
 const VALUES := {
     "window": ["窗口", "无边框全屏"],
@@ -14,12 +15,16 @@ const VALUES := {
     "text": ["标准", "大字", "特大"],
     "motion": ["正常", "减少镜头运动"],
     "voice": ["字幕与音效", "系统中文朗读与字幕"],
-    "contrast": ["标准", "增强"]
+    "contrast": ["标准", "增强"],
+    "music": ["静音", "25%", "50%", "75%", "100%"],
+    "ambient": ["静音", "25%", "50%", "75%", "100%"],
+    "portraits": ["绘制肖像", "实景镜头"]
 }
 const LABELS := {
     "window": "显示模式", "quality": "画面质量", "volume": "总音量",
     "sensitivity": "鼠标灵敏度", "fov": "视野", "text": "阅读字号",
-    "motion": "动态效果", "voice": "广播读白", "contrast": "界面对比度"
+    "motion": "动态效果", "voice": "广播读白", "contrast": "界面对比度",
+    "music": "配乐音量", "ambient": "环境音量", "portraits": "问话画面"
 }
 var values: Dictionary = DEFAULTS.duplicate()
 var voice_id := ""

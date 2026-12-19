@@ -1,7 +1,7 @@
 extends RefCounted
-## Focused, fully original, tileable CPU-painted prototype PBR materials.
-## Albedo, roughness and tangent-space normal maps are generated once and cached.
-## They are art-directed placeholders, not photographs or licensed texture scans.
+## Shared PBR library with painted surface colour and deterministic relief.
+const CAMPHOR = preload("res://assets/surfaces/camphor.png")
+const LIME = preload("res://assets/surfaces/lime.png")
 static var cache: Dictionary = {}
 static var texture_cache: Dictionary = {}
 
@@ -34,6 +34,14 @@ static func get_finish(kind: String, tint: Color) -> StandardMaterial3D:
     # across differently coloured materials instead of repainting/uploading them.
     var maps: Dictionary = _textures(kind)
     mat.albedo_texture = maps["albedo"]
+    if kind in ["plaster", "concrete"]:
+        mat.albedo_texture = LIME
+        mat.albedo_color = tint.lightened(0.07)
+        mat.uv1_scale = Vector3.ONE * (0.25 if kind == "plaster" else 0.38)
+    if kind == "wood":
+        mat.albedo_texture = CAMPHOR
+        mat.albedo_color = tint.lightened(0.048)
+        mat.uv1_scale = Vector3(0.74,0.98,0.91)
     mat.roughness_texture = maps["roughness"]
     mat.normal_enabled = true
     mat.normal_scale = 0.45 if kind == "plaster" else 0.20

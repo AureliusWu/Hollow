@@ -69,6 +69,7 @@ func _run() -> void:
     await _key(KEY_H)
     if full_case:
         await extension.school()
+        await extension.studio()
     await _walk(Vector3(-2.7, 0, 4))
     await _inspect(Vector3(-4.85, 1.2, 4), "enter_shop")
     await _snap("03_shop_arrival")
@@ -154,6 +155,16 @@ func _run() -> void:
     await _key(KEY_J)
     await _snap("10_full_journal")
     await _click("整理时间线 · 开始推理", true)
+    if full_case:
+        for id in [KEY_3,KEY_1,KEY_4,KEY_2]:
+            await _key(id)
+        await _click("核对顺序")
+        await _snap("10a_inverted")
+        await _click("重新排列")
+    for caption in ["寻人启事","内线监听带","值班日志","赊账簿"]:
+        await _click(caption,true)
+    await _snap("10b_sequence")
+    await _click("核对顺序")
     await _click("A. 广播")
     await _snap("11_wrong_deduction")
     await _click("B. 声音")
@@ -298,7 +309,7 @@ func _click(label: String, exact: bool = false) -> void:
     await get_tree().process_frame
     var button: Button
     for child in game.modal.find_children("*", "Button", true, false):
-        if child.text == label or (not exact and child.text.begins_with(label)):
+        if child.is_visible_in_tree() and (child.text == label or (not exact and child.text.begins_with(label))):
             button = child
             break
     if button == null:

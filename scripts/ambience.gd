@@ -22,6 +22,7 @@ func _ready() -> void:
     add_child(foley_player)
     ambient_player = AudioStreamPlayer.new()
     ambient_player.name = "AmbientBed"
+    ambient_player.bus = "Hollow Air"
     ambient_player.volume_db = -15.0
     add_child(ambient_player)
 
@@ -50,7 +51,7 @@ func play_zone(new_zone: String) -> void:
 # player reads the arrival page. The worker never touches scenes or live audio.
 static func _prepare(first: String) -> Dictionary:
     var bank := {}
-    for area in ["shop", "school", "radio", "ferry", "shrine", "street"]:
+    for area in ["shop", "school", "radio", "ferry", "shrine", "street", "studio"]:
         if area != first:
             bank[area] = _make_clip(area, LOOP_SECONDS, true)
     for cue in ["tape_leader", "tape_line", "tape_echo", "tape_stop"]:
@@ -200,6 +201,11 @@ static func _make_clip(kind: String, seconds: float, loop: bool) -> AudioStreamW
                 var pulse: float = pow(maxf(0.0, sin(TAU * 0.37 * t)), 2.0)
                 sound = 0.17 * noise_state + 0.042 * sin(TAU * 60.0 * t)
                 sound += 0.075 * cicada * pulse
+            "studio":
+                # A slow extractor, an old ballast and the drip tray.
+                var pulse := exp(-16.0 * fmod(t, 2.0))
+                sound = 0.19 * noise_state + 0.031 * sin(TAU * 50.0 * t)
+                sound += 0.14 * pulse * noise_state + 0.012 * sin(TAU * 101.0 * t)
             "shop":
                 # Rotary fan, old refrigerator and fluorescent light ballast.
                 var rotary: float = 0.65 + 0.35 * sin(TAU * 4.7 * t)
@@ -222,6 +228,10 @@ static func _make_clip(kind: String, seconds: float, loop: bool) -> AudioStreamW
                 # Mechanical spool wobble and subtle tape hiss.
                 sound = 0.10 * noise_state + 0.040 * sin(TAU * 46.0 * t)
                 sound += 0.025 * sin(TAU * 6.3 * t) * sin(TAU * 120.0 * t)
+            "page":
+                var brush := exp(-pow((t-0.083)*23.0,2.0))
+                var flick := exp(-pow((t-0.045)*106.0,2.0))
+                sound = 0.36 * noise_state * brush + (0.043*brush+0.15*flick)*rng.randf_range(-1,1)
             "tape_line":
                 # The monitor's vacant carrier: quiet ticks, not a human voice.
                 var tick: float = pow(maxf(0.0, sin(TAU * 2.15 * t)), 30.0)
