@@ -10,10 +10,17 @@ var reduced := false
 var elapsed := 0.0
 
 func _ready() -> void:
-    custom_minimum_size = Vector2(0, 80 if cassette else 150)
+    _fit_height()
+    get_viewport().size_changed.connect(_fit_height)
     size_flags_horizontal = Control.SIZE_EXPAND_FILL
     mouse_filter = Control.MOUSE_FILTER_IGNORE
     set_process(cassette and not reduced)
+
+func _fit_height() -> void:
+    # A 360-pixel window can show both channels, the knob and its result.
+    var short := get_viewport().get_visible_rect().size.y < 530
+    custom_minimum_size = Vector2(0, 80 if cassette else (104 if short else 150))
+    queue_redraw()
 
 func from_pcm(player: AudioStreamPlayer) -> void:
     channel = player
@@ -62,7 +69,8 @@ func _draw() -> void:
         return
     for lane in 2:
         var tint := Ink.GOLD if lane == 0 else Ink.CYAN
-        var y := 39.0 + lane * 69
+        var amp := size.y / 150.0
+        var y := (39.0 + lane * 69) * amp
         draw_string(Ink.BODY, Vector2(13, y + 6), "来电" if lane == 0 else "返送", 0, -1, 17, tint)
         draw_line(Vector2(start, y), Vector2(start + length, y), Color("315351"), 1.0)
         var shift := 0 if lane == 0 else offset - Case.TRACK_OFFSET
@@ -74,10 +82,10 @@ func _draw() -> void:
                 var d: float = tick - hit
                 if d >= 0 and d < 2.8:
                     strength += exp(-1.40 * d)
-            var signal_y := y - strength * (20.0 * sin(tick * 18.0) + 10 * sin(tick * 33.0))
+            var signal_y := y - strength * amp * (20.0 * sin(tick * 18.0) + 10 * sin(tick * 33.0))
             points.append(Vector2(start + float(i) / 480.0 * length, signal_y))
         draw_polyline(points, tint, 1.6, true)
         for hit in [9, 13, 19]:
             var x: float = start + (hit + shift) / 24.0 * length
-            draw_line(Vector2(x, y - 26), Vector2(x, y + 26), Color(tint, 0.52), 1.5)
-            draw_circle(Vector2(x, y - 26), 3.5, tint, true, -1, true)
+            draw_line(Vector2(x, y - 26 * amp), Vector2(x, y + 26 * amp), Color(tint, 0.52), 1.5)
+            draw_circle(Vector2(x, y - 26 * amp), 3.5, tint, true, -1, true)

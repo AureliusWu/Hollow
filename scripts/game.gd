@@ -306,7 +306,7 @@ func tracked_goal() -> Dictionary:
 
 func _controls() -> void:
     var stack := _begin_modal("操作与方位提示")
-    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记 · M 地图\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n方位提示按当前调查进度显示方向与距离，可随时关闭。", 240)
+    _add_text(stack, "WASD 移动 · 鼠标观察 · Shift 快走\nE / F 调查准星前的物件 · J 调查笔记 · M 地图\nH 开关方位提示 · F12 截图 · Esc 关闭面板 / 调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n地图上可以点地名或用键盘选走访目标。标记只负责指路，收录记录后自动切回主线。", 240)
     _add_button(stack, "关闭方位提示" if guidance_enabled else "开启方位提示", Callable(self, "_toggle_guidance"))
     _add_button(stack, "返回菜单", Callable(self, "_menu"))
 

@@ -143,6 +143,9 @@ func show(heading: String, interview := false, large := false) -> VBoxContainer:
     close.pressed.connect(game._close_modal)
     bar.add_child(close)
     Ink.line(frame, Color("465450"))
+    if not game.save_error.is_empty() and heading not in ["调查记录暂时无法读取", "落款未保存", "调查菜单"]:
+        var failure := Ink.label(frame, "存档失败。请保留游戏，在调查菜单重试保存。", 15, Ink.DANGER)
+        failure.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     row = HBoxContainer.new()
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     row.add_theme_constant_override("separation", 22)

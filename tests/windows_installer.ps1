@@ -7,7 +7,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:HOLLOW_RUNNER_KIND -ne 'github-hoste
 }
 $msiPath = (Get-Item -LiteralPath $Msi).FullName
 $portable = $msiPath.Substring(0, $msiPath.Length - 4)
-$target = Join-Path $env:LOCALAPPDATA 'AureliusWu\Hollow'
+$target = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AureliusWu\Hollow'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) '旧梦乡：广播里的人.lnk'
 if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $link)) { throw 'Runner was not clean' }
 $report = Join-Path (Get-Location) 'build/windows-qa'
@@ -25,9 +25,25 @@ Invoke-HollowMsi '/i' 'install'
 try {
     if (-not (Test-Path -LiteralPath $link)) { throw 'No Start Menu shortcut' }
     $exe = Join-Path $target 'Hollow.exe'
-    $shell = New-Object -ComObject WScript.Shell
-    $shortcut = $shell.CreateShortcut($link)
-    if ($shortcut.TargetPath -ne $exe) { throw 'Start Menu target mismatch' }
+    # Read the real Unicode-named shortcut through the Windows property system.
+    # WScript.Shell alone can return an empty target for Chinese link names on
+    # non-Chinese hosts. Its fallback reads identical bytes under an ASCII name.
+    $shell = New-Object -ComObject Shell.Application
+    $menu = $shell.NameSpace([Environment]::GetFolderPath('Programs'))
+    $entry = $menu.ParseName([IO.Path]::GetFileName($link))
+    $destination = if ($entry) { [string]$entry.ExtendedProperty('System.Link.TargetParsingPath') }
+    if ([string]::IsNullOrWhiteSpace($destination)) {
+        $asciiLink = Join-Path $env:RUNNER_TEMP 'Hollow-StartMenu.lnk'
+        Copy-Item -LiteralPath $link -Destination $asciiLink
+        $wsh = New-Object -ComObject WScript.Shell
+        $destination = $wsh.CreateShortcut($asciiLink).TargetPath
+    }
+    $destination = [Environment]::ExpandEnvironmentVariables([string]$destination)
+    Write-Output "Start Menu target '$destination', expected '$exe'"
+    if (-not (Test-Path -LiteralPath $destination -PathType Leaf) -or
+        [IO.Path]::GetFullPath($destination) -ne [IO.Path]::GetFullPath($exe)) {
+        throw 'Start Menu shortcut did not resolve to the installed EXE'
+    }
     $before = @(Get-ChildItem -LiteralPath $portable -File)
     $after = @(Get-ChildItem -LiteralPath $target -File)
     if ($before.Count -ne 7 -or (Compare-Object $before.Name $after.Name)) { throw 'MSI manifest mismatch' }
