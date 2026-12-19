@@ -3,11 +3,8 @@ name: Game2 real-render screenshots
 on:
   pull_request:
     paths:
-      - 'tests/capture_visuals.gd'
-      - 'tests/player_journey.gd'
-      - 'tests/capture_free_roam.gd'
-      - 'tests/capture_school.gd'
-      - 'tests/inquiry.gd'
+      - 'assets/**'
+      - 'tests/**'
       - '.github/workflows/visual-capture.yml'
       - '.github/actions/setup-godot/**'
       - 'scripts/**'
@@ -16,11 +13,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tests/capture_visuals.gd'
-      - 'tests/player_journey.gd'
-      - 'tests/capture_free_roam.gd'
-      - 'tests/capture_school.gd'
-      - 'tests/inquiry.gd'
+      - 'assets/**'
+      - 'tests/**'
       - '.github/workflows/visual-capture.yml'
       - '.github/actions/setup-godot/**'
       - 'scripts/**'
@@ -38,7 +32,7 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
       - name: Install X11 / software GL dependencies
@@ -164,6 +158,38 @@ jobs:
           path: build/inquiry-captures/*.png
           retention-days: 14
           if-no-files-found: error
+      - name: First case, title, map and second investigation
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          for test in title release full_journey; do
+            log="/tmp/hollow-$test.log"
+            timeout 600s xvfb-run -a -s '-screen 0 2048x1152x24' \
+              Godot_v4.7.2-stable_linux.x86_64 --path . --fixed-fps 60 \
+              --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 \
+              --script "res://tests/$test.gd" -- --snapshots 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:|_FAILED:' "$log"; then exit 1; fi
+          done
+          grep -q 'TITLE_VIEW_OK:' /tmp/hollow-title.log
+          grep -q 'RELEASE_OK:' /tmp/hollow-release.log
+          grep -q 'FULL_JOURNEY_OK: 37' /tmp/hollow-full_journey.log
+          test "$(find build/title-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 5
+          test "$(find build/case-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 18
+          test "$(find build/full-journey -maxdepth 1 -name '*.png' | wc -l)" -eq 37
+          test -s build/full-journey/journey.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Hollow-Case-01-Complete
+          path: |
+            build/title-captures/
+            build/case-captures/
+            build/full-journey/
+          retention-days: 14
+          if-no-files-found: warn
       - name: Preserve failed renderer diagnostics
         if: failure()
         uses: actions/upload-artifact@v6
@@ -176,5 +202,6 @@ jobs:
             /tmp/school-visual.log
             /tmp/player-journey.log
             /tmp/inquiry-visual.log
+            /tmp/hollow-*.log
           if-no-files-found: warn
           retention-days: 14

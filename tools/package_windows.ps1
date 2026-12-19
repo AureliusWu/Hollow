@@ -18,9 +18,10 @@ Copy-Item -LiteralPath $binary.FullName -Destination (Join-Path $staging 'Hollow
 Copy-Item -LiteralPath (Join-Path $source 'Game2.pck') -Destination (Join-Path $staging 'Hollow.pck')
 Copy-Item -LiteralPath (Join-Path $source 'Godot-Notices.txt') -Destination $staging
 Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $staging 'LICENSE.txt')
+Copy-Item -LiteralPath 'assets/fonts/HuaishengSans-OFL.txt','assets/fonts/HuaishengSerif-OFL.txt' -Destination $staging
 $readme = (Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $PSScriptRoot '使用说明.txt')).Replace('@VERSION@',$version)
 Set-Content -LiteralPath (Join-Path $staging '使用说明.txt') -Value $readme -Encoding utf8BOM
-$expected = @('Hollow.exe','Hollow.pck','Godot-Notices.txt','LICENSE.txt','使用说明.txt')
+$expected = @('Hollow.exe','Hollow.pck','Godot-Notices.txt','LICENSE.txt','使用说明.txt','HuaishengSans-OFL.txt','HuaishengSerif-OFL.txt')
 if (Compare-Object -ReferenceObject $expected -DifferenceObject @(Get-ChildItem -LiteralPath $staging -Force -Name)) { throw 'Unexpected files in staging folder' }
 Compress-Archive -LiteralPath $staging -DestinationPath $zipFile -CompressionLevel Optimal -Force
 Get-FileHash -LiteralPath $zipFile -Algorithm SHA256 | Format-List Path,Hash

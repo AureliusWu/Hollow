@@ -97,6 +97,18 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' /tmp/godot-inquiry.log; then exit 1; fi
           grep -q 'INQUIRY_OK:' /tmp/godot-inquiry.log
 
+      - name: Case resolution, map, interface, accessibility and title regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test in release title; do
+            log="/tmp/godot-$test.log"
+            timeout 150s Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script "res://tests/$test.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "$log"; then exit 1; fi
+          done
+          grep -q 'RELEASE_OK:' /tmp/godot-release.log
+          grep -q 'TITLE_VIEW_OK:' /tmp/godot-title.log
+
       - name: Preserve failed test diagnostics
         if: failure()
         uses: actions/upload-artifact@v6
@@ -130,6 +142,13 @@ jobs:
             exit 1
           fi
           test -s build/Game2.exe
+          test -s build/Game2.pck
+          Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script res://tools/licenses.gd -- --ci-staging
+          test -s build/Godot-Notices.txt
+          cp LICENSE build/LICENSE.txt
+          cp assets/fonts/*-OFL.txt build/
+          version=$(sed -n 's/^config\/version="\([^"]*\)"$/\1/p' project.godot)
+          sed -e "s/@VERSION@/$version/g" -e 's/Hollow\./Game2./g' tools/使用说明.txt > build/使用说明.txt
       - uses: actions/upload-artifact@v6
         with:
           name: Game2-Windows-x64
@@ -161,6 +180,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           curl.exe -fL --retry 3 --connect-timeout 20 --max-time 180 -o "$env:RUNNER_TEMP/godot-windows.zip" https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
           if ($LASTEXITCODE -ne 0) { throw 'Godot download failed' }
+          if ((Get-FileHash -LiteralPath "$env:RUNNER_TEMP/godot-windows.zip").Hash -ne '731980F9608D61333E5BAF54A2EF17210ACC7A538446C0CB9969F002ACA1E953') { throw 'Unexpected Windows editor SHA-256' }
           Expand-Archive "$env:RUNNER_TEMP/godot-windows.zip" "$env:RUNNER_TEMP/godot-windows"
           $editor = "$env:RUNNER_TEMP/godot-windows/Godot_v4.7.2-stable_win64.exe"
           $version = & $editor --headless --version
@@ -168,6 +188,31 @@ jobs:
       - name: Test Windows filesystem and actual exported EXE
         shell: pwsh
         run: ./tests/windows_persistence.ps1
+      - name: Package, install and uninstall on a disposable Windows runner
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          HOLLOW_RUNNER_KIND: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./tools/package_windows.ps1 -Godot "$env:RUNNER_TEMP/godot-windows/Godot_v4.7.2-stable_win64_console.exe"
+          $archive = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          $tools = Join-Path $env:RUNNER_TEMP 'wix3-tools'
+          curl.exe -fL --retry 3 --connect-timeout 20 --max-time 180 -o $archive https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $archive).Hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') { throw 'Unexpected WiX 3.14.1 archive' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $tools
+          ./tools/build_msi.ps1 -WixBin $tools
+          $msi = Get-Item -Path 'dist/Hollow-*-Windows-x64.msi'
+          ./tests/windows_installer.ps1 -Msi $msi.FullName
+      - uses: actions/upload-artifact@v6
+        if: github.event_name != 'pull_request'
+        with:
+          name: Hollow-Windows-x64
+          path: |
+            dist/*.zip
+            dist/*.msi
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v6
         if: always()
         with:

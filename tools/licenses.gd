@@ -2,6 +2,8 @@ extends SceneTree
 ## Generate the exact engine credits locally without a network dependency.
 func _initialize() -> void:
     var target := "res://build/package/Godot-Notices.txt"
+    if OS.get_cmdline_user_args().has("--ci-staging"):
+        target = "res://build/Godot-Notices.txt"
     var notice := FileAccess.open(target, FileAccess.WRITE)
     if notice == null:
         push_error("Cannot create engine notices")
