@@ -15,6 +15,8 @@ var current := 0
 var at_end := false
 var paused := false
 var has_output := false
+var _held_seconds := 0.0
+var _seek_on_resume := false
 
 func _ready() -> void:
     has_output = AudioServer.get_driver_name() != "Dummy"
@@ -28,6 +30,8 @@ func choose(index: int) -> void:
     stream = TRACKS[current][2]
     paused = false
     at_end = false
+    _held_seconds = 0.0
+    _seek_on_resume = false
     # A no-output session still exposes the catalogue and controls. Avoid
     # allocating Ogg decoders whose last audio callback might never run.
     if has_output:
@@ -38,11 +42,20 @@ func choose(index: int) -> void:
 func toggle() -> void:
     if at_end:
         choose(0)
-    else:
-        paused = not paused
+        return
+    if not paused:
+        _held_seconds = position_seconds()
+        paused = true
         if has_output:
-            stream_paused = paused
-        changed.emit()
+            stream_paused = true
+    else:
+        paused = false
+        if has_output:
+            stream_paused = false
+            if _seek_on_resume:
+                seek(_held_seconds)
+        _seek_on_resume = false
+    changed.emit()
 
 func _on_finished() -> void:
     if current == TRACKS.size()-1:
@@ -54,16 +67,24 @@ func _on_finished() -> void:
 func position_seconds() -> float:
     if stream == null:
         return 0.0
+    if paused:
+        return _held_seconds
     return stream.get_length() if at_end else clampf(get_playback_position(), 0.0, stream.get_length())
 
 func wind(seconds: float) -> void:
-    if not has_output:
+    if stream == null:
         return
-    var resume_paused := paused
+    var target := clampf(seconds, 0.0, maxf(0.0,stream.get_length()-0.1))
+    if paused:
+        # Some backends ignore seek until mixing resumes. The readout and
+        # consecutive key presses must follow the user's requested position.
+        _held_seconds = target
+        _seek_on_resume = true
+        return
     if at_end:
         choose(current)
-    seek(clampf(seconds, 0.0, maxf(0.0,stream.get_length()-0.1)))
-    stream_paused = resume_paused
+    if has_output:
+        seek(target)
 
 static func clock(seconds: float) -> String:
     return "%02d:%02d" % [floori(seconds/60.0), floori(seconds)%60]

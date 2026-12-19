@@ -34,6 +34,13 @@ func _test() -> void:
     _check(deck.current == 0 and title.sound.tune == "", "title layer must stop")
     await _key(KEY_SPACE)
     _check(deck.paused, "pause deck")
+    title.listening.seekbar.value = 25.5
+    await _key(KEY_LEFT)
+    _check(deck.paused and absf(deck.position_seconds()-20.5)<0.05, "rewind while paused")
+    title.listening.seekbar.value = 12
+    title.listening.seekbar.value = 19
+    await _key(KEY_RIGHT)
+    _check(deck.paused and absf(title.listening.seekbar.value - 24)<0.05, "drag and step while paused")
     await _key(KEY_SPACE)
     _check(not deck.paused, "resume deck")
     await _capture("06_listen")

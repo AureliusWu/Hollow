@@ -120,7 +120,18 @@ func _measure(music: int, rain: int) -> void:
     var quiet := await _sample(meter,0.32)
     var dry := await _sample(drops,0.32)
     _check(quiet[1]<0.00001 and dry[1]<0.0001,"pause or weather leak "+str([quiet,dry]))
+    deck.wind(28.5)
+    deck.wind(17.2)
+    var scrub := await _sample(meter,0.32)
+    _check(deck.paused and scrub[1]<0.00001, "seeking while paused leaked sound")
+    _check(absf(deck.position_seconds()-17.2)<0.02, "paused playhead snapped back")
+    deck.wind(deck.position_seconds()-5.0)
+    _check(absf(deck.position_seconds()-12.2)<0.02, "paused rewind")
     deck.toggle()
+    await create_timer(0.35).timeout
+    var resumed := deck.position_seconds()
+    _check(absf(resumed-12.55)<0.28, "ignored paused seek")
+    print("SCRUB_MEASURE: held=12.20, paused peak=%.8f, playback after 350ms=%.3f"%[scrub[1],resumed])
     deck.wind(7.0)
     await create_timer(0.26).timeout
     _check(absf(deck.position_seconds()-7.25)<0.4, "wind seek")
