@@ -1,54 +1,62 @@
-# Game2 / 旧梦乡：广播里的人 — First playable slice
+# 第一案 · 广播里的人
 
-Status: prototype, NOT a Steam-ready build.
+本页包含答案与结局。早期原型的范围保存在 [初版设计](CASE01-PROTOTYPE.md)。
 
-## Identity
-- Windows-first; 16:9; first-person 3D, semi-realistic art direction.
-- Genre: Chinese folk-horror mystery, 2000s millennium nostalgia, dreamcore spatial unease, cosmic unknown.
-- Tone: nostalgic and quiet before gradually becoming unsettling.
-- No combat, crafting, chase sequences, supernatural player powers, or mandatory jump scares.
-- World and folklore are fiction. “封声” and “听山的” are invented for this setting; do not label them as a real local tradition.
+## 体验边界
 
-## Core case
-Present day (2026): the investigator receives a cassette dated 2003-07-17, with a 2003 missing-person announcement and a voice that sounds like the protagonist.
-The township appears unchanged from 2003. The player examines:
-1. Missing poster — girl Lin Xiaohe reported missing 21:10 on July 17.
-2. Shop ledger — Lin Xiaohe purchased soda on July 20 (a contradiction that needs later resolution).
-3. Radio log — public missing person announcement at 22:16 on July 17.
-4. Tape — Lin Xiaohe's voice recorded at 21:47, BEFORE the public announcement.
-5. Ritual document — invented folk prohibition on naming people through broadcast equipment.
+在第一人称 3D 空间里，调查员用走访、询问和比对记录还原一件旧事。怀声镇停在千禧年初的夏夜，店铺没有换招牌，教室里仍有人写下最后一节课的时间。结案的依据必须来自能查到的材料。相似的声音、报出的姓名和亲眼见到一个人，分别属于不同证据。
 
-Deduction in prototype: the anomalous voice predates the official broadcast, so the broadcast spread the voice but did not originate it. This resolves the *time-order mystery*, not the entire disappearance. The later game must distinguish human deception, misremembered testimony, and the supernatural.
+「封声」和「听山的」均属虚构。玩家可以记录怪谈和异常，不能把怪谈当作已验证的因果关系。故事不引入战斗、追逐、制作系统、摄影超能力或强制惊吓。
 
-## Prototype loop
-- Wander in the street.
-- Approach small highlighted investigation markers; press E/F.
-- Travel to shop, radio station, and shrine through door markers.
-- Read evidence cards. Read notebook with J.
-- Once the four mandatory timeline clues are found, start deduction from notebook.
-- Correct selection unlocks the eerie closing monologue and persisted completion.
-- Escape closes overlays, or toggles the mouse cursor.
+## 时间和证据
 
-## Visual art rules
-1. Realistic proportions, recognizably Chinese 2000s public spaces.
-2. Warm summer nostalgia, not exclusively filthy/dark imagery.
-3. Strange details should be sparse and meaningful (wrong date, repeated audio, impossible memory).
-4. 3D blocks/solid colors in this milestone are temporary graybox objects, not final art.
-5. Replace primitives with original/licensed PBR assets, decals, signage, night lighting, and room dressing.
-6. Never use copyrighted product logos/music in bundled assets without appropriate rights.
+| 日期 | 时间 | 可以确认的事实 |
+| --- | --- | --- |
+| 2003 年 7 月 17 日 | 20:30 / 20:43 | 播音训练结束。林小禾登记独自离校，学生证号 017。 |
+| 同日 | 21:02 | 救护三号临时开航，送一名昏厥的孩子到东岸。夜航登记的姓名栏已损毁。 |
+| 同日 | 21:10 | 镇上报告林小禾失踪。 |
+| 同日 | 21:26 | 东岸卫生院接诊，登记了 017 号证件和家属到场。 |
+| 同日 | 21:47 | 广播站内线录到听来像林小禾的声音。录音无法定位说话者。 |
+| 同日 | 22:16 | 寻人启事对全镇播出。 |
+| 同日 | 22:31 | 家属从东岸来电，班主任在场核对，要求撤寻。广播站留下底稿和返送录音。 |
+| 7 月 18 日 | 无精确时间 | 广播站接到正式停播通知。陈站长另提及一张更早的手写提醒。 |
+| 7 月 20 日 | 无精确时间 | 账本写着林小禾的名字。丈夫隔着门听到了自报姓名，吴婶没有见到来人。 |
+| 2026 年夏 | 调查当日 | 调查员收到旧磁带，回到小镇。 |
 
-## Next milestones
-- P1: CI parse + smoke; verify collision, mouse capture, clue pickup, save and deduction in actual desktop play.
-- P2: Replace street/rooms with coherent modular architecture, textures, environmental audio, readable Chinese fonts.
-- P3: Dialogue NPCs and branching interview contradictions; robust clue-state tests.
-- P4: 20–30 minute edited Demo with sound, UX, localization, accessible graphics options.
-- P5: quality gates, performance validation, store assets, Steam Direct procedures.
+### 上卷
 
-## Acceptance criteria for the current PR
-- Godot 4.7.2 imports without parse errors in CI.
-- Scene smoke test instantiates player and game root.
-- Town, shop, radio station, and shrine have walkable/interactable spaces.
-- Five discoverable clues; four required for deduction.
-- Wrong answer offers evidence-based feedback, correct answer completes the prototype.
-- Progress persists to user://case01-save.json.
-- EXE can be exported from main via CI (this still requires actual manual gameplay QA).
+四项关键证据是 `poster`、`ledger`、`log`、`tape`。镇口、小卖部和广播站可以自由走访。完整播放 A 面或明确选择跳过演出才收录磁带。首次带着磁带记录返街会触发一次异常。J 打开调查笔记，整理时间线时选择 B，内线已经出现人声，广播随后将它传播出去。
+
+存档字段 `finished` 沿用旧版时间推理的含义。缺少任一关键项时，即使文件声称已完成也不能跳过上卷。读过学校交接簿、夜航登记的老玩家可直接接上下一步。
+
+### 下卷和终章
+
+1. 核实学校交接簿和河埠夜航登记。在售票台回执匣选「017 / 救护三号 / 东岸卫生院」。翻看原材料可保留读数，关闭抽屉会重置未完成的尝试。
+2. 在广播站向陈站长出示回执，得到漏播的撤寻底稿。到控制台翻到 B 面，移动返送轨至 +3 格，让三个敲击同时出现。错位或取消不会写入成功记录。
+3. 从笔记或回放页复核去向，选 C。校册、船印、回执和来电能相互印证。署名和声音都不能单独证明小禾后来回到镇上。
+4. 回广播站决定如何送出更正。在确认页可以退回。写盘成功后两条路线互斥。纸面更正断开返送线，广播更正让更多临街房间亮灯。告示栏和机房标牌随之改变，仍可查阅原启事。
+5. 结案后可以补做支线。归档下面五个疑点后，回公用电话查退币口，得到「二十三年的回信」。回信的邮戳和两种结局留下的异常都没有被解释成确定的超自然机制。
+
+| 关联板疑点 | 两份材料 | 结论选项 |
+| --- | --- | --- |
+| 声音出现与全镇传播 | 监听磁带、值班日志 | B |
+| 名字与本人 | 账本、吴婶的证词 | B |
+| 练声与回声 | 练声簿、监听磁带 | C |
+| 播报与停播通知 | 停播通知、陈站长的证词 | A |
+| 禁忌与电话 | 封声残页、断线电话 | B |
+
+四次出示材料的追问、学校互证、牌位等可以补充细节。五条关联只控制额外回信，两个结局本身都能独立完成。共有 32 个稳定记录 ID，两个结局只能二选一，所以完整单档最多 31 项。
+
+## 修改入口
+
+| 工作内容 | 源文件 |
+| --- | --- |
+| 标题和场景入口 | [title.tscn](../scenes/title.tscn)、[main.tscn](../scenes/main.tscn)、[游戏控制器](../scripts/game.gd) |
+| 线索、问话、推理 | [证据字典](../scripts/case/evidence.gd)、[问话](../scripts/interviews.gd)、[关联板](../scripts/inquiry.gd) |
+| 下卷条件和操作 | [证据依赖](../scripts/case/return_file.gd)、[操作流程](../scripts/case/return_investigation.gd) |
+| 走访与场景 | [交互锚点](../scripts/landmarks.gd)、[视线和碰撞](../scripts/interaction.gd)、[地点装配](../scripts/world.gd)、[走访标记](../scripts/case/field_routes.gd) |
+| 界面与偏好 | [ui](../scripts/ui)、[options](../scripts/options)、[标题](../scripts/title) |
+| 道具、光照、音效 | [sets](../scripts/sets)、[材质](../scripts/radio_finishes.gd)、[音效](../scripts/ambience.gd) |
+| 旧档升级、回滚 | [存档读写](../scripts/save_store.gd)、[故障测试](../tests/persistence_runner.gd) |
+
+添加记录时保持 ID 稳定。先定义依赖和允许取得证据的场景，再配置实物、文字和引导，最后覆盖错误输入、退出重进、回看和兼容存档。地标、可见物体与视线目标使用相同坐标。各地点保留独立构建器，便于替换网格或材质。
