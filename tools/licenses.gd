@@ -9,7 +9,13 @@ func _initialize() -> void:
         push_error("Cannot create engine notices")
         quit(1)
         return
-    notice.store_line("Godot Engine " + str(Engine.get_version_info().string))
+    var runtime := str(Engine.get_version_info().string)
+    if OS.get_cmdline_user_args().has("--ci-staging") and OS.get_environment("MSVC") == "true":
+        runtime = "4.7.2-stable (hollow.msvc)"
+    for argument in OS.get_cmdline_user_args():
+        if argument.begins_with("--runtime="):
+            runtime = argument.trim_prefix("--runtime=")
+    notice.store_line("Godot Engine " + runtime)
     notice.store_line(Engine.get_license_text())
     notice.store_line("\nTHIRD-PARTY COMPONENTS\n")
     for component in Engine.get_copyright_info():

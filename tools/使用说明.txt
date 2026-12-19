@@ -5,6 +5,8 @@
 安装版也可以从开始菜单进入。两种版本共用当前用户的进度。
 游戏可离线运行。较旧的电脑可在设置里选“流畅”。若默认渲染无法启动，可在游戏目录中执行
 Hollow.exe --rendering-method gl_compatibility
+原生 OpenGL 无法启动时，可尝试 Windows 兼容渲染
+Hollow.exe --rendering-method gl_compatibility --rendering-driver opengl3_angle
 
 怀声镇走访须知
 

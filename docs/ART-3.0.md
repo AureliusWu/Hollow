@@ -33,6 +33,7 @@
 $env:MPFB_DATA = 'D:\ModelSources\mpfb2\src\mpfb\data'
 $env:ACTOR_OUTPUT = Join-Path (Get-Location) 'build\actors'
 & 'D:\Blender\blender.exe' -b --factory-startup --python-exit-code 1 --python tools/people/build.py
+& 'D:\Blender\blender.exe' -b 'build\actors\chen.blend' --disable-autoexec --python-exit-code 1 --python tools/people/topology.py
 godot --headless --editor --path . --import
 godot --path . --audio-driver Dummy --resolution 1024x720 --script res://tools/cast_review.gd
 godot --path . --audio-driver Dummy --script res://tools/cast_review.gd -- --turntable
@@ -41,5 +42,6 @@ godot --path . --audio-driver Dummy --script res://tests/continuity.gd
 ```
 
 - [模型脚本](../tools/people) 用 Blender 自带的 Python 与 NumPy。相机和灯光只在导出游戏网格后加入 .blend，原始数据无需分发。修改生成器可重复构建。手改 .blend 后需沿用导出前的节点名、材质名和两套 UV，并另行导出。
+- [线框检查脚本](../tools/people/topology.py) 在打开的 Blender 文件里临时显示三角面，输出同目录下的 `chen-topology.png` 或 `wu-topology.png`。它不会改写模型文件。工作室画面与线框取景相同，便于观察眼睑、嘴角和衣领。
 - [全部参考图、提示词和图像摘要](art/v3-prompts.json) 记录 OpenAI 内置图像工具生成的素材。角色正面、侧面以项目已有的两幅插画为参考。另有服装、包装、线务和装饰四张分区图。包装图四格分别用于橘子糖、薄荷糖、山楂片和饼干。游戏运行时在网格上取样。
 - `build/cast` 输出两位角色的正面、侧转、侧面、闭眼、全身、背面、半身、手势与封面细节。加 `--turntable` 时在 `build/turntable` 分别输出每人的全身与脸部，每圈 36 张，共 144 张 WebP。`build/sketches` 对照 4 张宽窄屏人物档案。`build/continuity` 输出两处现场从走近到退出的截图。`tests/places.gd` 输出两种窗口的进门构图与小学、祠堂、河埠的检查画面。以上都是直接渲染结果。

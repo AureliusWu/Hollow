@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$Workspace,
     [string]$SourceArchive,
+    [string]$AngleArchive,
     [ValidateRange(1,64)][int]$Jobs = 4,
     [string]$Python = 'python'
 )
@@ -24,6 +25,19 @@ if (!$SourceArchive) {
 if ((Get-FileHash -LiteralPath $SourceArchive -Algorithm SHA256).Hash -ne $expected){throw 'Godot archive checksum failed'}
 & $pythonExe -c 'import sys,tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2],filter="data")' $SourceArchive $base
 if ($LASTEXITCODE){throw 'Extraction failed. Use Python 3.13.'}
+# Match misc/scripts/install_angle.py in the same Godot tarball. Only the
+# x86_64 MSVC libraries are necessary. Nothing goes in the user profile.
+if (!$AngleArchive) {
+    $AngleArchive=Join-Path $base 'angle.zip'
+    curl.exe -fL --retry 3 --connect-timeout 25 --max-time 600 -o $AngleArchive 'https://github.com/godotengine/godot-angle-static/releases/download/chromium/7219/godot-angle-static-x86_64-msvc-release.zip'
+    if ($LASTEXITCODE) { throw 'Could not download ANGLE' }
+}
+if ((Get-FileHash -LiteralPath $AngleArchive).Hash -ne 'ccca7ac3d989858f853ad1a84d1a791f10ae5ced0b3b88cadc27204ffe34147b') { throw 'ANGLE archive checksum failed' }
+$angle=Join-Path $base 'angle-x86_64-msvc'
+Expand-Archive -LiteralPath $AngleArchive -DestinationPath $angle
+foreach ($lib in 'libANGLE','libEGL','libGLES') {
+    if (!(Test-Path -LiteralPath (Join-Path $angle "$lib.windows.x86_64.lib") -PathType Leaf)) { throw "Missing $lib" }
+}
 $requirements=Join-Path $base 'tools.txt'
 'SCons==4.11.1 --hash=sha256:454cef364348053422696e3d2ecb4fa593c96a624f955842eaaea64f95c8d11d' | Set-Content -LiteralPath $requirements -Encoding ascii
 $libs=Join-Path $base 'pylibs'
