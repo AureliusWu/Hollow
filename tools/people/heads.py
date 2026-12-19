@@ -42,9 +42,9 @@ def portrait(p,wu,pivot,parent):
         halfy=603 if wu else 578
         if eye_mask>0:
             if upper[k]>lower[k] or (upper[k]==lower[k] and y>=eye[1]):
-                py=mix(py,min(halfy-23,py),eye_mask)
+                py=mix(py,min(halfy-24-max(0.,y-eye[1]-.004)*2530,py),eye_mask)
             else:
-                py=mix(py,max(halfy+27,py),eye_mask)
+                py=mix(py,max(halfy+25+max(0.,eye[1]-.003-y)*2080,py),eye_mask)
         tint=ease(zeye-.070,zeye-.026,z)
         # Ear fold, temples and neck use a continuous skin field in the shader.
         tint*=ease(chin-.012,chin+.008,y)
@@ -52,10 +52,12 @@ def portrait(p,wu,pivot,parent):
         tint*=ease(.046,.017,max(0,w-.03)+.3*max(0,zeye-z))*.57+.43
         tint*=ease(.014,.044,z)
         # An ambient occlusion term for the inside of the mouth and nose.
-        depth=(p[474,2]-z)
-        occlude=ease(-.0007,.004,depth)*ease(.029,.020,w)*ease(.014,.0042,abs(y-lip))
+        # The lip line recedes towards the cheeks. Depth measured from a
+        # flat plane darkens both mouth corners, especially on the round face.
+        depth=(p[474,2]-z)-(13.6 if wu else 10.4)*w*w
+        occlude=ease(.0006,.0063,depth)*ease(.025,.016,w)*ease(.009,.003,abs(y-lip))
         nostril=ease(.019,.011,w)*ease(.009,.004,abs(y-ala))*ease(.011,.000,abs(z-p[312,2]))
-        shadow=(1.-.94*occlude)*(1.-.20*nostril)
+        shadow=(1.-.84*occlude)*(1.-.20*nostril)
         vertex=p[k].copy()
         # Keep the back of the shoulder under the garment during head turns.
         # Limit the horizontal neck section before it reaches the neckband.
@@ -66,11 +68,11 @@ def portrait(p,wu,pivot,parent):
             shrink=1. if radius<=.84 else (.84+.22*math.tanh((radius-.84)/.22))/radius
             vertex[0]=mix(x,x*shrink,neck)
             vertex[2]=mix(z,center+(z-center)*shrink,neck)
-        vertex[1]+=(lower[k]*.00069-upper[k]*.00045)
+        vertex[1]+=lower[k]*(.00029 if wu else .00051)+upper[k]*(.00022 if wu else -.00021)
         face.add(vertex,(max(0,min(1,px/fwidth)),max(0,min(1,py/fheight))),(tint,shadow))
         top=upper[k]; low=lower[k]
         squeeze=ease(.017,.007,abs(w-eye[0]))
-        blink=(top*(-.0079)+low*.0023)*(.25+.75*squeeze)
+        blink=(top*(-.0085 if wu else -.0081)+low*(.00265 if wu else .0025))*(.25+.75*squeeze)
         lid=v(0.,blink,(top*.0005+low*.0017)*squeeze)
         chin_w=min(1.,jaw[k]+under[k]+.65*ease(lip+.0005,lip-.002,y)*ease(.024,.002,w)*ease(.033,.006,abs(y-lip)))
         talk=v(0,-.0060*chin_w,-.0023*chin_w)

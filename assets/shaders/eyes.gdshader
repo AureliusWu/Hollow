@@ -12,8 +12,8 @@ void fragment() {
     iris=mix(vec3(.005,.003,.004),iris,smoothstep(.36,.47,radius));
     iris*=mix(1.,.33,smoothstep(.80,.98,radius));
     vec3 base=mix(iris,sclera,smoothstep(.94,1.05,radius));
-    float spot = 1.-smoothstep(.05,.129,distance(look,vec2(-.30,.33)));
-    spot += (1.-smoothstep(.018,.084,distance(look,vec2(-.069,.43))))*.76;
+    float spot = 1.-smoothstep(.057,.184,distance(look,vec2(-.31,.267)));
+    spot += (1.-smoothstep(.025,.101,distance(look,vec2(-.075,.36))))*.76;
     // Compatibility lights in sRGB space. Keep pupils distinct from the iris.
     if (OUTPUT_IS_SRGB) {
         base = pow(base,vec3(.52));

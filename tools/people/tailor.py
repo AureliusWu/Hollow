@@ -128,7 +128,7 @@ class Coat:
         # The cream undershirt shows through the open V.
         def facing(u,t):
             x=(u-.5)*(.016+.104*t)
-            y=mix(1.266,1.424-.011*sin(pi*u),t)-self.d
+            y=mix(1.266,1.437-.016*sin(pi*u),t)-self.d
             return f(x,y,.013+.00125*cos(u*24+t*5))
         if self.wu:
             # A knit vest under the blouse. Follow the front width
@@ -159,8 +159,8 @@ class Coat:
             for s in [-1.,1.]:
                 def tip(u,t):
                     low=f(.046*s,1.362,.030)
-                    top_left=f(s*.004,1.412,.025)
-                    top_right=f(s*.055,1.427,.019)
+                    top_left=f(s*.004,1.420,.025)
+                    top_right=f(s*.055,1.436,.019)
                     return mix(low,mix(top_left,top_right,u),t)+Z*.002*sin(u*pi)
                 p.surface(7,8,tip,linen)
                 piping(p,lambda t:tip(0,t),.001,self.thread)
@@ -226,13 +226,52 @@ class Coat:
             def strap(u,t):
                 x=side*(.122+.009*sin(t*pi)-.008*ease(.76,1.,t))+(u-.5)*.026
                 y=1.088+t*.225
-                return self.front(x,y,.031-.027*ease(.558,.762,t))
+                return self.front(x,y,.031-.024*ease(.558,.762,t))
             p.surface(9,19,strap,can)
             piping(p,lambda t:strap(0,t),.0016,self.ochre)
             piping(p,lambda t:strap(1,t),.0016,self.ochre)
-            a=strap(.5,1)
-            # Shoulder turn and rear straps.
-            p.tube(catmull([a,a+v(0,.013,-.057),v(side*.115,1.321,-.028),v(side*.101,1.265,-.073),v(-side*.163,.924,-.088)]),.014,can,10,up=Z,flat=.23)
+            piping(p,lambda u:strap(u,.009)+Z*.001,.0013,self.ochre)
+            button(p,strap(.50,.060)+Z*.002,.006,self.thread)
+            # Sample the same surface as the blouse. Straight lines between
+            # clavicle and waist cut through the back at the shoulder blades.
+            def rear(u,t):
+                x=side*mix(.115,-.116,t)+(u-.5)*.03
+                y=mix(1.284,.887,t)+(u-.5)*side*.015
+                angle=pi-math.asin(x/self.dims(y)[0])
+                pad=.010 if side>0 else .006
+                return self.sample(angle,y)-Z*(pad+.0015*sin(pi*u))
+            def shoulder(u,t):
+                start=strap(u,1.)
+                stop=rear(u,0.)
+                # Solve for the shoulder ridge at each width of the tape.
+                # The inner and outer edges pass over different heights.
+                x=mix(start[0],stop[0],t)
+                lo,hi=1.31,self.peak
+                for _ in range(14):
+                    mid=(lo+hi)*.5
+                    if self.dims(mid)[0]>abs(x):lo=mid
+                    else:hi=mid
+                front=t<.41
+                q=(.41-t)/.41 if front else (t-.41)/.59
+                y=mix(lo,start[1] if front else stop[1],q**2.29)
+                angle=math.asin(max(-1.,min(1.,x/self.dims(y)[0])))
+                origin=self.sample(angle if front else pi-angle,y)
+                depth=.007 if front else ((.010 if side>0 else .006)+.0015*sin(pi*u))
+                return origin+v(0,.004*(1.-q**2),depth*min(q*2.5,1.)*(1. if front else -1.))
+            for piece,count in [(shoulder,23),(rear,37)]:
+                p.surface(6,count,piece,can)
+                for i in [0.,1.]:
+                    piping(p,lambda t:piece(i,t),.0014,self.ochre)
+            def tie(u,t):
+                angle=side*mix(.84,pi,t)
+                y=.878+.035*(u-.5)+.015*sin(2.1*pi*t)*side
+                point=self.sample(angle,y)
+                return point+.018*v(sin(angle),0,cos(angle))
+            p.surface(5,48,tie,can)
+            for i in [0.,1.]:
+                piping(p,lambda t:tie(i,t),.0018,self.ochre)
+            for s in [-1,1]:
+                piping(p,lambda t:rear(t,.938+.055*(t if s<0 else 1.-t))-Z*.001,.00075,self.ochre)
             piping(p,lambda t:apron(0 if side<0 else 1,t),.0028,self.ochre)
         for t in [.004,.987,.998,.49]:
             piping(p,lambda u:apron(u,t),.003,self.ochre)
@@ -243,7 +282,9 @@ class Coat:
         piping(p,lambda t:pouch(.42,t),.0011,self.thread)
         for s in [0.,1.]:
             piping(p,lambda t:pouch(s,t),.0014,self.thread)
-        # An apron knot and trailing tapes.
+        # An apron knot and trailing tapes, touching the fitted waist binding.
+        knot=self.sample(pi,.878)-Z*.026
+        p.ellipsoid(knot,v(.023,.022,.020),can,n=18,m=11)
         for s in [-1,1]:
-            p.tube(curve([(0,.878,-.13),(.125*s,.906,-.17),(.115*s,.820,-.16),(0,.875,-.142)]),.015,can,8,up=Z,flat=.24)
-            p.tube(curve([(0,.875,-.138),(.055*s,.83,-.16),(.046*s,.710,-.168),(.064*s,.672,-.17)]),.012,can,10,up=Z,flat=.3)
+            p.tube(curve([knot,knot+v(.125*s,.039,-.045),knot+v(.115*s,-.045,-.038),knot-Y*.006]),.017,can,8,up=Z,flat=.24)
+            p.tube(curve([knot,knot+v(.055*s,-.045,-.057),knot+v(.046*s,-.165,-.055),knot+v(.064*s,-.214,-.053)]),.013,can,10,up=Z,flat=.29)

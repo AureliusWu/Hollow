@@ -159,8 +159,11 @@ def arms(p,wu,part,suit):
         samples=np.array(catmull([(*q,r) for q,r in zip(points,radii)],5))
         sweep(part,samples[:,:3],samples[:,3],suit.fabric,1.)
         if wu:
-            bridge=[mix(elbow,wrist,t) for t in [.29,.4,.62,.84,.94,1.]]
-            sweep(part,bridge,[.048,.050,.041,.034,.028,.026],skin,0.)
+            bridge=[mix(elbow,wrist,t) for t in [.29,.395,.502,.653,.765,.85,.915,.969,1.]]
+            # Follow the palm at the last short section. A tapered curved
+            # wrist avoids the visible flat end cap on the hanging hand.
+            bridge.extend([wrist+direction*.010,wrist+direction*.019])
+            sweep(part,bridge,[.047,.048,.045,.038,.034,.031,.0275,.0247,.022,.019,.016],skin,0.)
         left,right=(.15,.35) if wu else (.775,.958)
         cuff=catmull([(*mix(elbow,wrist,t),(.068 if r==0 else .074) if wu else (.058 if r==0 else .064)) for t,r in
                    [(left,0),(left+.012,1),(right-.014,1),(right,0)]],3)
@@ -193,7 +196,9 @@ def trousers(keeper):
     fabric=mat('TrouserWeave','2A2D31')
     leather=mat('ShoeLeather','322820',.36)
     sole=mat('Rubber','211C1C',.8)
-    lace=mat('ShoeLace','594432',.7)
+    lace=mat('ShoeLace','695440',.79)
+    welt=mat('Welt','513928',.74)
+    eyelet=mat('Eyelet','8B7053',.49,.41)
     for s in [-1.,1.]:
         d=.84 if keeper else .925
         def shape(t):
@@ -214,12 +219,32 @@ def trousers(keeper):
             a=TAU*u
             radius=np.interp(t,[0,.04,.25,.38,.62,.79,1],[.070,.076,.076,.073,.068,.064,.063])
             q=np.interp(t,[0,.04,.31,.49,.66,.77,1],[.140,.145,.143,.139,.110,.080,.066])
-            return foot+v(radius*sin(a)+s*.007*cos(a),t*.132,q-.074+q*cos(a))
-        shoes.surface(32,23,boot,leather)
-        shoes.surface(32,4,lambda u,t:boot(u,t*.235)+v(.003*sin(u*TAU),0,.003*cos(u*TAU)),sole)
-        for j in range(4):
-            front=foot+v(0,.075+j*.009,.146-j*.018)
-            shoes.tube(curve([front+v(-.043,-.009,0),front+v(0,.009,.005),front+v(.043,-.012,0)],9),.0019,lace)
+            toe=.95-.16*ease(.53,.99,cos(a))
+            size=.923 if keeper else 1.
+            return foot+v(radius*toe*sin(a)+s*.006*cos(a),t*.132,q-.074+q*cos(a))*v(size,1.,size)
+        shoes.surface(36,27,boot,leather)
+        shoes.surface(36,5,lambda u,t:boot(u,t*.203)+v(.003*sin(u*TAU),0,.003*cos(u*TAU)),sole)
+        for t,radius,thread in [(.218,.0027,welt),(.243,.0016,lace)]:
+            shoes.tube([boot(u,t) for u in np.linspace(0.,1.,46)[:-1]],radius,thread,5,closed=True)
+        def tab(u,t):
+            a=(u-.5)*.148
+            return boot(a,.463+.396*t)+v(0,.003,.003)
+        shoes.surface(12,12,tab,welt)
+        for edge in [0.,1.]:
+            shoes.tube([tab(edge,t)+.001*Y for t in np.linspace(0.,1.,17)],.0014,lace,5)
+        def hook(side,j):
+            return tab(.087 if side==-1 else .913,.118+.19*j)+v(0,.0014,.0014)
+        for j in range(5):
+            for side in [-1.,1.]:
+                rim=hook(side,j)
+                shoes.ellipsoid(rim,v(.0045,.003,.0034),eyelet,n=8,m=5)
+                if not j:continue
+                a=hook(-side,j-1)
+                b=rim
+                arch=tab(.5,.024+.19*j)+v(0,.012,.015+side*.002)
+                shoes.tube(curve([a,arch,b],8),.00196,lace,5)
+        seam=[boot(u,.425-.028*cos(u*TAU))+.0012*Z for u in np.linspace(-.174,.174,23)]
+        shoes.tube(seam,.0016,welt,5)
     def seat(u,t):
         a=TAU*u
         height=.692 if keeper else .78
