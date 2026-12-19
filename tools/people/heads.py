@@ -57,11 +57,15 @@ def portrait(p,wu,pivot,parent):
         nostril=ease(.019,.011,w)*ease(.009,.004,abs(y-ala))*ease(.011,.000,abs(z-p[312,2]))
         shadow=(1.-.94*occlude)*(1.-.20*nostril)
         vertex=p[k].copy()
-        neck=1.-ease(pivot[1]-.040,pivot[1]-.002,y)
-        center=pivot[2]+(.018 if wu else .008)
+        # Keep the back of the shoulder under the garment during head turns.
+        # Limit the horizontal neck section before it reaches the neckband.
+        neck=1.-ease(pivot[1]-.009,pivot[1]+.009,y)
+        center=pivot[2]-.008
         if neck>0.:
-            vertex[0]=mix(x,.061*math.tanh(x/.061),neck)
-            vertex[2]=mix(z,center+.067*math.tanh((z-center)/.067),neck)
+            radius=sqrt((x/.056)**2+((z-center)/.055)**2)
+            shrink=1. if radius<=.84 else (.84+.22*math.tanh((radius-.84)/.22))/radius
+            vertex[0]=mix(x,x*shrink,neck)
+            vertex[2]=mix(z,center+(z-center)*shrink,neck)
         vertex[1]+=(lower[k]*.00069-upper[k]*.00045)
         face.add(vertex,(max(0,min(1,px/fwidth)),max(0,min(1,py/fheight))),(tint,shadow))
         top=upper[k]; low=lower[k]
@@ -77,7 +81,7 @@ def portrait(p,wu,pivot,parent):
     for f in faces:face.face([idx[k] for k in f],skin)
     face.finish(shifts)
     lips=Part('MouthInterior',pivot,parent)
-    lips.ellipsoid(v(0,lip-.0035,p[474,2]-.011),v(.0275,.011,.006),mat('MouthUmber','1D0908'),n=32,m=12)
+    lips.ellipsoid(v(0,lip-.0035,p[474,2]-.011),v(.023,.010,.0057),mat('MouthUmber','1D0908'),n=32,m=12)
     lips.ellipsoid(v(0,lip-.0004,p[474,2]-.008),v(.011,.00175,.0044),mat('Ivory','977D68'),n=24,m=9)
     lips.finish()
     for s in [-1,1]:
@@ -91,7 +95,7 @@ def portrait(p,wu,pivot,parent):
 def eyeball(eye,s,pivot,parent,wu):
     mid=eye.copy()
     mid[0]*=s
-    mid[2]-=.01683
+    mid[2]-=.01702
     pivotname='EyeR' if s<0 else 'EyeL'
     joint_obj=empty(pivotname,mid,parent,pivot)
     orb=Part('Orb'+pivotname,mid,joint_obj)

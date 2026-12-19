@@ -378,7 +378,9 @@ func _go_to(zone: String, initial: bool = false) -> void:
             player.global_position = Vector3(0, 1.01, 3.1)
     player.velocity = Vector3.ZERO
     player.safe_position = player.global_position
-    player.rotation.y = 0
+    # The two witnesses stand alongside the desks. Keep both the person and
+    # the first evidence in frame when crossing a threshold, even on 4:3.
+    player.rotation.y = .264 if zone == "shop" else (-.284 if zone == "radio" else 0.)
     if zone == "street" and previous == "shrine" and not initial:
         player.rotation.y = PI
     elif zone == "street" and previous in ["shop", "radio", "school", "ferry", "studio", "post"] and not initial:

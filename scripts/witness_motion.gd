@@ -14,6 +14,14 @@ var head_rest: Vector3
 var head: Node3D
 var chest: Node3D
 var face: MeshInstance3D
+var sleeves: MeshInstance3D
+var binding: Node3D
+var hold_key := -1
+var offer_key := -1
+var gesture := .0
+var clasp := .0
+var forearm := .0
+var turn_out := false
 var eyes: Array[Node3D]=[]
 var blink_key := -1
 var jaw_key := -1
@@ -25,6 +33,10 @@ func _ready() -> void:
     chest = get_node("HandsPivot")
     head_rest = head.position
     face = head.get_node("Visage")
+    sleeves = chest.get_node("Arms")
+    binding = chest.get_node("Binding")
+    hold_key = sleeves.find_blend_shape_by_name("Hold")
+    offer_key = sleeves.find_blend_shape_by_name("Offer")
     eyes.assign([head.get_node("EyeR"),head.get_node("EyeL")])
     blink_key = face.find_blend_shape_by_name("Blink")
     jaw_key = face.find_blend_shape_by_name("Speak")
@@ -37,6 +49,8 @@ func focus_height() -> float:
 func respond(text: String) -> void:
     phrase_time = 0.0
     voice_left = clampf(text.length() * .066,1.1,5.6)
+    turn_out = text.contains("给") or text.contains("笔") or text.contains("写") or text.contains("牌") or text.contains("张")
+    gesture = .88 if turn_out else (.51 if text.length()>18 else .32)
     emotion = .78 if ("？" in text or "没" in text or "不" in text) else .34
 
 func _process(delta: float) -> void:
@@ -51,7 +65,7 @@ func _process(delta: float) -> void:
         var target_yaw := atan2(towards.x,towards.z)
         var angle := angle_difference(initial_rotation,target_yaw)
         if speaking:
-            yaw = target_yaw + (.095 if keeper else -.116)
+            yaw = target_yaw + (.245 if keeper else -.285)
         elif planar < 3.3 and absf(angle)<1.45:
             yaw += angle*.28
         var look := angle_difference(rotation.y,target_yaw)
@@ -71,17 +85,30 @@ func _process(delta: float) -> void:
     # A quick glance toward the counter / machine, then meet the player's eyes.
     var glance := (smoothstep(.42,.83,phrase_time)-smoothstep(1.03,1.51,phrase_time))*still*talking
     var aside := (.18 if keeper else -.16)*glance
-    var gaze := -0.028 if keeper else 0.031
+    var lift := smoothstep(.18,.94,phrase_time)*(1.-smoothstep(1.27,2.45,phrase_time))
+    var deliberate := smoothstep(.65,1.29,phrase_time)*(1.-smoothstep(1.63,2.65,phrase_time))
+    var hold := lift*(.79 if keeper else .56)*talking+(.13 if speaking else .05)+.04*breath
+    clasp=lerpf(clasp,hold*still,speed)
+    forearm=lerpf(forearm,deliberate*gesture*talking*still,speed)
+    preload("res://scripts/people/palette.gd").grip(binding,clasp)
+    sleeves.set_blend_shape_value(hold_key,clasp)
+    sleeves.set_blend_shape_value(offer_key,forearm)
+    var gaze := -.043 if keeper else .073
     var nod := talking*.043*sin(phrase_time*3.55)*still
-    head.rotation.y = lerp_angle(head.rotation.y,follow*.74+shift*.035+aside*.62,speed)
-    head.rotation.x = lerpf(head.rotation.x,target_pitch*.82+.017+nod+.014*breath,speed)
+    var interest:=.575 if speaking else .74
+    var inclination:float=.036 if keeper else .089
+    head.rotation.y = lerp_angle(head.rotation.y,follow*interest+shift*.035+aside*.62,speed)
+    head.rotation.x = lerpf(head.rotation.x,target_pitch*.82+inclination+nod+.014*breath,speed)
     head.rotation.z = lerpf(head.rotation.z,gaze*(.75+talking*.41)+.015*shift,speed)
-    chest.rotation.x = .008*breath+talking*.015*still
-    chest.rotation.z = .008*shift
-    head.position = head_rest+Vector3(-chest.rotation.z*.55,breath*.0014,chest.rotation.x*.57)
+    # A guarded, weight-bearing shoulder on the ledger side and Chen's forward
+    # lean come from the same hip transform as the collar and the hand props.
+    chest.rotation.x = (.032 if keeper else .091)+.008*breath+talking*.018*still+.014*forearm
+    chest.rotation.y = -.035*forearm+.028*clasp
+    chest.rotation.z = (-.029 if keeper else .032)+.008*shift
+    head.position = chest.transform*(head_rest-chest.position)+Vector3.UP*breath*.0014
     for index in eyes.size():
-        var inward := (.044 if index==0 else -.044)
-        eyes[index].rotation = Vector3(target_pitch*.18+.023+.023*shift,clampf(follow*.25+aside,-.23,.23)+inward,0)
+        var inward := (.025 if index==0 else -.025)
+        eyes[index].rotation = Vector3(target_pitch*.18-.023-inclination*.89+.021*shift,clampf(follow*(1.-interest)+aside,-.23,.23)+inward,0)
     blink_delay -= delta
     if blink_delay < -.18:
         blink_delay = 2.25 + 2.12*absf(sin(elapsed*2.12))

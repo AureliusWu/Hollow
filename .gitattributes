@@ -1,6 +1,8 @@
 # Keep Godot project and scene sources consistent across Windows and Linux.
 *.godot text eol=lf
 *.gd text eol=lf
+*.json text eol=lf
+*.glb binary
 *.gdshader text eol=lf
 *.tscn text eol=lf
 *.tres text eol=lf

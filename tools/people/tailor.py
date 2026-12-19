@@ -32,7 +32,7 @@ class Coat:
         self.peak=1.448-self.d
         self.fabric=garment(wu)
         self.strip=mat('WornGreen','596147') if wu else mat('WornBlue','455563')
-        self.thread=mat('Topstitch','81674D' if not wu else '80704B')
+        self.thread=mat('Topstitch','776046' if not wu else '645837')
         self.tunic=Part('Tunic',pivot,parent)
         self.raised=Part('Stitching',pivot,parent)
         self.canvas=mat('Canvas','D8C497')
@@ -94,17 +94,25 @@ class Coat:
         # Roll the back of the collar above the shoulder.
         def back(u,t):
             a=mix(.58,TAU-.58,u)
-            r=.097-.021*t
-            return v(sin(a)*r,neck_y-.028+t*.05-.014*cos(a),(.049 if self.wu else .016)+cos(a)*r*.96)
+            r=(.088-.022*t) if self.wu else (.096-.022*t)
+            rise=.032 if self.wu else .05
+            return v(sin(a)*r,neck_y-.028+t*rise-.014*cos(a),(.049 if self.wu else .016)+cos(a)*r*.93)
         p.surface(45,8,back,self.fabric)
         # Join the upper shoulder and neck roll with a lining. The head pivots
         # above it. Keep the entire back edge closed when viewed from above.
         def lining(u,t):
             a=mix(.58,TAU-.58,u)
-            outer=body(.5+(a if a<pi else a-TAU)/TAU,1)
+            outer=body(.5+(a if a<pi else a-TAU)/TAU,.997)
             inn=v(.043*sin(a),neck_y-.023,(.052 if self.wu else .018)+.044*cos(a))
             return mix(outer,inn,t)
         p.surface(48,4,lining,self.fabric)
+        def insert(u,t):
+            a=mix(-.84,.84,u)
+            y=self.peak-.032-.006*sin(u*pi)
+            high=self.sample(a,y)+Z*.003
+            low=v(.039*sin(a),neck_y-.035,(.060 if self.wu else .026)+.034*cos(a))
+            return mix(low,high,t)
+        p.surface(16,5,insert,self.fabric)
         for end in [0.,1.]:
             piping(p,lambda t:back(end,t),.00165,self.strip)
         piping(p,lambda u:back(u,1.),.0021,self.strip)
@@ -113,7 +121,7 @@ class Coat:
         def placket(x,t):
             return f(x+.005*sin(t*7.),mix(self.bottom+.005,top+.022,t),.005)
         band(p,lambda t:placket(-.017,t),lambda t:placket(.012,t),self.fabric,.003,self.strip,k=37)
-        for j in range(5):
+        for j in range(1 if self.wu else 0,5):
             y=top-.101*j
             button(p,f(.001+.004*sin(y*5.4),y,.012),.0108,self.thread)
         linen=mat('Linen','DAC79E') if not self.wu else self.fabric
@@ -121,9 +129,31 @@ class Coat:
         def facing(u,t):
             x=(u-.5)*(.016+.104*t)
             y=mix(1.266,1.424-.011*sin(pi*u),t)-self.d
-            return f(x,y,.014+.0025*cos(u*24+t*5))
-        p.surface(16,16,facing,linen)
-        piping(p,lambda u:facing(u,.99),.00142,self.strip)
+            return f(x,y,.013+.00125*cos(u*24+t*5))
+        if self.wu:
+            # A knit vest under the blouse. Follow the front width
+            # of the raised collar and tucking into the neck at the top.
+            def throat(u,t):
+                x=(u-.5)*(.014+.107*t)
+                y=mix(1.208,1.338-.019*sin(pi*u),t)
+                high=v(.94*x,1.343-.017*sin(pi*u),.058+.048*math.sqrt(1.-(.89*x/.062)**2))
+                edge=f(x,y,.014)
+                return mix(edge,high,ease(.89,1.,t))
+            p.surface(23,28,throat,mat('Knit','51645A',.85))
+            piping(p,lambda u:throat(u,.958)+.001*Z,.0026,self.strip)
+            piping(p,lambda u:throat(u,.923)+.001*Z,.00124,self.thread)
+            for s in [-1.,1.]:
+                def fold_edge(t):
+                    q=throat(.025 if s<0 else .975,t)
+                    return q+Z*.0028-X*s*.0012
+                def hem(t):
+                    return f(s*mix(.011,.066,t),mix(1.19,1.337,t),.019)
+                band(p,fold_edge,hem,self.fabric,.0041,self.strip)
+                piping(p,fold_edge,.00192,self.strip)
+            button(p,f(.009,1.201,.022),.0069,self.thread)
+        else:
+            p.surface(16,16,facing,linen)
+            piping(p,lambda u:facing(u,.99),.00142,self.strip)
         if not self.wu:
             band(p,lambda t:facing(.475,t)+.002*Z,lambda t:facing(.56,t)+.002*Z,linen)
             for s in [-1.,1.]:
@@ -138,14 +168,20 @@ class Coat:
                 button(p,facing(.5,.38+i*.35)+Z*.002,.0055,self.thread)
         for side in [-1.,1.]:
             def fold(t):
+                if self.wu:
+                    return f(side*mix(.004,.071,t),mix(1.19,1.331,t),.016)
                 return f(side*mix(.002,.066,t),mix(1.263,1.421,t)-self.d,.018)
             def point(t):
                 return f(side*(.009+.105*sin(pi*.605*t)),mix(1.266,1.355,t)-self.d,.014+.018*sin(pi*t))
             band(p,fold,point,self.fabric,.005,self.strip,23)
             piping(p,fold,.0021,self.thread if not self.wu else self.strip)
             def lapel(u,t):
-                top_edge=f(side*mix(.055,.094,u),mix(1.438,1.410,u)-self.d,.013)
-                tip=f(side*mix(.045,.137,u),mix(1.360,1.330,u)-self.d,.039-.016*u)
+                if self.wu:
+                    top_edge=f(side*mix(.046,.089,u),mix(1.35,1.323,u),.017)
+                    tip=f(side*mix(.065,.123,u),mix(1.279,1.246,u),.032-.011*u)
+                else:
+                    top_edge=f(side*mix(.055,.094,u),mix(1.438,1.410,u)-self.d,.013)
+                    tip=f(side*mix(.045,.137,u),mix(1.360,1.330,u)-self.d,.039-.016*u)
                 return mix(tip,top_edge,t)+Z*(sin(pi*t)*.014+.002*cos(u*pi))
             p.surface(11,10,lapel,self.fabric)
             piping(p,lambda u:lapel(u,0.),.0024,self.strip)

@@ -23,6 +23,8 @@ void fragment(){
     vec2 neck_uv = vec2(.50+p.x*1.7+p.z*.42,.852-p.y*1.2-p.z*.24);
     vec3 neck=texture(portrait,clamp(neck_uv,vec2(.35,.817),vec2(.65,.932))).rgb;
     vec3 field = mix(side_pigment,neck,max(throat,1.-smoothstep(-.008,.018,p.y))*mix(.96,1.,center));
+    float nape=(1.-smoothstep(-.036,-.009,p.z))*(1.-smoothstep(.042,.087,p.y));
+    field=mix(field,neck*.86,nape);
     vec3 diffuse=mix(field,texture(portrait,UV).rgb,clamp(UV2.x,0.0,1.0));
     float edge=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
     ALBEDO = diffuse * vec3(.87,1.02,1.15) * UV2.y * mix(.88,1.,smoothstep(-.025,.023,p.y));

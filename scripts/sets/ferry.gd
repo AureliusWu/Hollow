@@ -55,6 +55,7 @@ static func build(scene: Node3D, haunted: bool, still: bool) -> void:
         P.box(root,Vector3(x*0.21,1.10,5.55),Vector3(0.04,0.32,0.11),P.BRASS, "brass")
     P.text(root,Vector3(0,2.95,5.78),"返 回 旧 街",0.24,DARK,PI)
     _waterfront(root, haunted, still)
+    preload("res://scripts/sets/launch.gd").new().moor(root,haunted,still)
     _desks(root, haunted)
     _buoy(root, Vector3(4.64,2.33,-5.48))
     P.wall_clock(root,Vector3(0,3.61,-5.61),2,9,0.36)
@@ -79,24 +80,23 @@ static func _waterfront(root: Node3D, haunted: bool, still: bool) -> void:
     mesh.subdivide_depth = 40
     mesh.subdivide_width = 30
     var water := P.obj(root,Vector3(0,-0.29,-31),mesh,Color.WHITE,"")
+    water.name="River"
     var material := ShaderMaterial.new()
     material.shader = RIVER
     material.set_shader_parameter("speed",0.0 if still else 1.0)
     water.material_override = material
-    for i in range(-7,8):
-        var h := 2.6 + 1.5 * sin(i * 4.17)
-        var x := i * 3.55
-        P.box(root,Vector3(x,h*0.5,-32.5),Vector3(3.48,h,5.2),Color("536664"),"plaster")
-        P.box(root,Vector3(x,h,-32.5),Vector3(3.64,0.22,5.6),P.BLACK)
-        for j in [-0.9,0.9]:
-            var glow := P.box(root,Vector3(x+j,h-0.56,-29.83),Vector3(0.74,0.71,0.07),P.BLACK,"")
-            P.luminous(glow, Color("efb46b") if i % 3 != 1 else Color("62847c"),1.4)
+    preload("res://scripts/sets/bank.gd").build(root,haunted)
     for i in range(-4,5):
-        var post := Vector3(i * 1.75,0.65,-7.65)
-        P.cylinder(root,post,0.095,2.10,P.WOOD,"wood")
-        P.cylinder(root,post+Vector3.UP*1.03,0.099,0.13,P.IVORY)
+        var post := Vector3(i * 1.75,0.332,-7.65)
+        P.cylinder(root,post,0.069,2.10,P.WOOD,"wood")
+        P.cylinder(root,post+Vector3.UP*1.03,0.073,0.125,P.IVORY,"wood")
         if i < 4:
-            P.line(root,post+Vector3.UP*0.58,post+Vector3(1.75,0.58,0),0.026,P.WOOD,"fabric")
+            var last:=post+Vector3.UP*.595
+            for k in 6:
+                var t:=(k+1)/6.
+                var here:=post+Vector3(t*1.75,.595-.197*sin(t*PI),0.)
+                P.line(root,last,here,.017,P.WOOD,"fabric")
+                last=here
     P.text(root,Vector3(-3.69,3.68,-5.72),"西  埠   /   候船请勿倚窗",0.21)
     P.text(root,Vector3(3.62,3.68,-5.72),"今 夜 停 航" if haunted else "夜 航 登 记",0.24)
 

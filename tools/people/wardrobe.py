@@ -1,6 +1,6 @@
 """Tailored sleeves, individually posed hands, binding, trousers and shoes."""
 from geometry import *
-from anatomy import base,joint
+from anatomy import base,joint,weight
 
 def sweep(part,spine,radii,fabric,crumple=.0,sides=24,start=X):
     normal=start.copy();rows=[]
@@ -21,6 +21,9 @@ def sweep(part,spine,radii,fabric,crumple=.0,sides=24,start=X):
     part.strip(rows,fabric)
     part.face(rows[0][:-1],fabric,True);part.face(rows[-1][:-1],fabric)
 
+def v_offsets(t):
+    return np.array([-.005,-.015,.002,.011,.013])*t
+
 def hand(part,p,sign,at,direction,thumb,forearm):
     palm=mat('Fingers','B07953',.68)
     side='l-' if sign>0 else 'r-'
@@ -35,16 +38,52 @@ def hand(part,p,sign,at,direction,thumb,forearm):
     pick=set(np.nonzero((p[:13380,0]*sign>.343)&(local[:13380,0]>-.054)&(np.linalg.norm(local[:13380,1:],axis=1)<.138))[0])
     faces=[f for g,f in base()[1] if g=='body' and all(k in pick for k in f)]
     idx={}
+    nails=set()
+    nail=mat('Keratin','BA8467',.57)
+    # Use each phalanx's own span; narrowing the spaces between digits by
+    # simply scaling the whole hand would also make the fingers too thin.
+    suffix='.R' if sign<0 else '.L'
+    influence=np.stack([sum(weight('finger%d-%d'%(n,bone)+suffix) for bone in range(1,4))
+                        for n in range(1,6)])
+    skeleton=[(np.stack([get('finger-%d-%d'%(n,b)) for b in range(1,5)])-old)@frame
+              for n in range(1,6)]
     for i in sorted(set(k for f in faces for k in f)):
         q=local[i].copy()
-        if sign<0:q[2]*=.79
-        else:q[2]*=1.13
-        q[1]*=.83
-        if q[0]>.068:q[1]*=1.-.29*ease(.068,.144,q[0])
+        # Preserve the finger widths. Bring their axes together after the
+        # knuckles and flatten the bend where the fingertips meet the ledger.
+        across=q[1]
+        depth=q[2]
+        finger=np.argmax(influence[:,i])
+        amount=min(1.,influence[:,i].sum())
+        a=skeleton[finger]
+        progress=q[0]/a[-1,0]
+        center=float(np.interp(q[0],a[:,0],a[:,2]))
+        relief=(depth-center)*(-sign)
+        if finger>0 and progress>.928 and relief>.0028 and amount>.72:
+            nails.add(i)
+        t=ease(.072,.151,q[0])
+        if sign<0:
+            q[1]=across*1.025+influence[:,i]@v_offsets(t)
+            q[2]=depth*1.05+.022*ease(.073,.171,q[0])+.028*ease(.03,.064,across)
+            q[0]*=.949
+        else:
+            q[1]=across*.953-.005*math.tanh(across*40)*t
+            q[2]=depth*1.04+.010*ease(.088,.15,q[0])
+        q[1]*=1.+.09*ease(.088,.015,q[0])
         blend=ease(.038,-.022,q[0])
         orient=new if not blend else basis(unit(mix(direction,forearm,blend)),thumb)
-        idx[i]=part.add(at+orient@q,(.5+q[1]*1.85,.83+q[0]*.53))
-    for f in faces:part.face([idx[i] for i in f],palm)
+        loc=at+orient@q
+        if sign<0:
+            # Let the curved tips meet the sloped plane of the ledger. Preserve
+            # the relief of the knuckles instead of flattening them onto it.
+            dy=loc[1]-(.922 if at[1]<.9 else 1.086)+.105*(loc[0]+.038)
+            surface=(.245 if at[1]<.9 else .198)-.193*dy/1.011+.016
+            rise=.006+.0029*(1.-ease(.70,.92,progress))
+            if finger==0:rise+=.0012
+            loc[2]=mix(loc[2],surface+rise+relief,amount*ease(.13,.67,progress))
+        idx[i]=part.add(loc,(.5+q[1]*5.25,.914-q[0]*4.56),(.5+.50*sign,1.))
+    for f in faces:
+        part.face([idx[i] for i in f],nail if sum(k in nails for k in f)>=3 else palm)
 
 def ledger(part,keeper):
     leather=mat('Cover','8A3525' if keeper else '673B23',.74)
@@ -69,23 +108,42 @@ def ledger(part,keeper):
         part.tube([paper(-width*.5,t*height,-.016),paper(-width*.535,t*height,0),paper(-width*.5,t*height,.016)],.0011,bright)
     for frac in [.444,.460]:
         part.tube([paper(width*x*frac,height*y*frac,.0166) for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]],.00077,bright,4,closed=True)
-    for y in [.04,.057,.079]:
+    for y in [.030,.034]:
         part.tube([paper(-.042,y,.0165),paper(.042,y,.0165)],.00074,bright,5)
     if keeper:
         part.tube([paper(.064,-height*.5,.017),paper(.064,height*.5,.017)],.005,line,7,up=Z,flat=.3)
 
+def articulation(points,start,hand_at,stop,elbow,wrist,active):
+    # Two corrective poses share the sleeve with the hand and any held prop.
+    # Rotate the rigid forearm around the sampled elbow, then feather its seam.
+    ax=-.177 if active else -.869
+    ay=.041 if active else -.238
+    rx=np.array([[1,0,0],[0,cos(ax),-sin(ax)],[0,sin(ax),cos(ax)]])
+    ry=np.array([[cos(ay),0,sin(ay)],[0,1,0],[-sin(ay),0,cos(ay)]])
+    axis=unit(wrist-elbow)
+    q=np.array(points[start:stop])-elbow
+    diff=q@(ry@rx).T-q
+    t=np.clip(((q@axis)+.022)/.114,0,1)
+    t=t*t*(3.-2.*t)
+    # The top sleeve belongs to the shoulder even if the arm is tightly folded.
+    t*=1.-np.clip((q[:,1]-.044)/.068,0,1)
+    t[hand_at-start:]=1.
+    return diff*t[:,None]
+
 def arms(p,wu,part,suit):
     skin=mat('Fingers','B07953',.70)
+    ranges=[]
     for side in [-1.,1.]:
+        start=len(part.xyz)
         active=side<0
         shoulder=v((.174 if wu else .193)*side,1.235 if wu else 1.330,.028 if wu else .001)
         elbow=v(side*(.226 if wu else .240),(.979 if active else 1.0) if wu else (1.076 if active else 1.083),.065 if wu else .018)
         if active:
-            wrist=v(-.157,.844 if wu else .997,.294 if wu else .247)
-            direction=unit(v(.90,.46,.04));thumb=v(-.42,.96,-.1)
+            wrist=v(-.141,.855 if wu else 1.015,.297 if wu else .253)
+            direction=unit(v(.93,.40,-.081));thumb=v(-.42,.96,-.1)
         else:
             wrist=v(.248 if wu else .254,.787 if wu else .86,.174 if wu else .119)
-            direction=unit(v(-.055,-.99,.19));thumb=v(-.13,.06,.91)
+            direction=unit(v(-.082,-.954,.31));thumb=v(-.13,.06,.91)
         forearm=unit(wrist-elbow)
         # Separate upper and lower cuffs interrupt the worn cloth folds at the wrist.
         top=shoulder+v(-.051*side,.057 if wu else .054,-.009)
@@ -102,7 +160,7 @@ def arms(p,wu,part,suit):
         sweep(part,samples[:,:3],samples[:,3],suit.fabric,1.)
         if wu:
             bridge=[mix(elbow,wrist,t) for t in [.29,.4,.62,.84,.94,1.]]
-            sweep(part,bridge,[.048,.050,.041,.033,.027,.024],skin,0.)
+            sweep(part,bridge,[.048,.050,.041,.034,.028,.026],skin,0.)
         left,right=(.15,.35) if wu else (.775,.958)
         cuff=catmull([(*mix(elbow,wrist,t),(.068 if r==0 else .074) if wu else (.058 if r==0 else .064)) for t,r in
                    [(left,0),(left+.012,1),(right-.014,1),(right,0)]],3)
@@ -113,8 +171,20 @@ def arms(p,wu,part,suit):
         if not wu:
             q=mix(elbow,wrist,.969)
             sweep(part,[q-.005*forearm,q+.008*forearm],[.052,.047],mat('Linen','DAC79E'))
+        hand_at=len(part.xyz)
         hand(part,p,side,wrist,direction,thumb,forearm)
-    ledger(part,wu)
+        ranges.append((start,hand_at,len(part.xyz),elbow,wrist,active))
+    pivot=ranges[0][3]
+    binding=empty("Binding",pivot,part.parent,part.pivot)
+    book=Part('Volume',pivot,binding)
+    ledger(book,wu)
+    book.finish()
+    shapes={}
+    for start,hand_at,stop,elbow,wrist,active in ranges:
+        delta=np.zeros((len(part.xyz),3))
+        delta[start:stop]=articulation(part.xyz,start,hand_at,stop,elbow,wrist,active)
+        shapes["Hold" if active else "Offer"]=delta
+    return shapes
 
 def trousers(keeper):
     root=empty('LowerBody',v(0,0,0))
@@ -167,5 +237,5 @@ def clothes(points,wu):
     suit=Coat(wu,parent,pivot)
     suit.sew()
     sleeves=Part('Arms',pivot,parent)
-    arms(points,wu,sleeves,suit)
-    sleeves.finish()
+    keys=arms(points,wu,sleeves,suit)
+    sleeves.finish(keys)

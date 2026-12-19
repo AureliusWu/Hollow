@@ -1,0 +1,114 @@
+extends SceneTree
+## Regression of the user's entry-view report, and scene-specific geometry.
+const OUT := "res://build/places"
+const L = preload("res://scripts/landmarks.gd")
+var game: Node3D
+var eye: Camera3D
+var player: CharacterBody3D
+var checks:=0
+var errors:=0
+var views:=0
+var render:=false
+
+func _initialize() -> void:
+    run.call_deferred()
+
+func check(ok: bool,why: String) -> void:
+    checks+=1
+    if not ok:
+        push_error("PLACES_FAILED: "+why)
+        errors+=1
+
+func tick(n:=5) -> void:
+    for i in n:
+        await process_frame
+
+func shot(key: String) -> void:
+    if render:
+        await RenderingServer.frame_post_draw
+        var src:=root.get_texture().get_image()
+        check(src!=null and src.save_png(OUT+"/"+key+".png")==OK,"frame "+key)
+        views+=1
+
+func entry(area: String) -> void:
+    game._go_to(area)
+    var actor:Node3D=game.world.get_node("Witness_npc_"+area)
+    for screen in [Vector2i(1280,720),Vector2i(800,600)]:
+        root.size=screen
+        await tick(12)
+        var frame:=Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(-6.)
+        for p in [actor.position+Vector3.UP*1.74,actor.position+Vector3.UP*.034,
+            actor.position+Vector3(.41,1.04,0),actor.position+Vector3(-.41,1.04,0),
+            L.RADIO_LOG if area=="radio" else L.SHOP_LEDGER]:
+            var marker:=eye.unproject_position(p)
+            check(frame.has_point(marker),"%s %s %s out of %s at %s"%[area,screen,p,frame,marker])
+        await shot(area+"-"+str(screen.x))
+
+func look(where: Vector3, at: Vector3, lens: float, key: String) -> void:
+    player.global_position=where
+    eye.fov=lens
+    eye.look_at(at)
+    await tick(7)
+    await shot(key)
+
+func ferry() -> void:
+    game.options.values.motion=0
+    game.collected["tape"]=true
+    game._go_to("ferry")
+    var vessel:Node3D=game.world.get_node("FerrySet/RiverLaunch")
+    check(vessel.is_processing(),"boat moves")
+    var before:=vessel.transform
+    await tick(9)
+    check(not before.is_equal_approx(vessel.transform),"buoyancy")
+    await shot("pier")
+    for i in 48:
+        vessel._process(.136)
+        var rope:MeshInstance3D=vessel.line
+        var direction:=Vector3.UP*(rope.mesh as CylinderMesh).height*.5
+        check((rope.transform*(-direction)).distance_to(vessel.pile)<.002,"fixed post")
+        check((rope.transform*direction).distance_to(vessel.transform*vessel.bollard)<.002,"line follows boat")
+    await look(Vector3(.581,.9,-5.13),Vector3(.42,.808,-13.),53.,"ferry")
+    await look(Vector3(-2.935,.9,-5.16),Vector3(.15,1.,-13.),36.,"ferry-left")
+    await look(Vector3(2.984,.9,-5.16),Vector3(.35,.95,-13.),36.,"ferry-right")
+    game.options.values.motion=1
+    game._go_to("ferry")
+    vessel=game.world.get_node("FerrySet/RiverLaunch")
+    before=vessel.transform
+    await tick(11)
+    check(not vessel.is_processing() and before.is_equal_approx(vessel.transform),"still mode")
+    check(vessel.find_child("Wheelhouse",true,false)!=null and vessel.find_child("Planking",true,false)!=null,"complete launch")
+
+func run() -> void:
+    render=DisplayServer.get_name()!="headless"
+    if render:
+        DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+    game=load("res://scenes/main.tscn").instantiate()
+    game.persistence_enabled=false
+    game.options.apply_to_window(root)
+    root.add_child(game)
+    game._close_modal()
+    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+    player=game.player
+    eye=game.eye
+    player.set_physics_process(false)
+    player.set_process_unhandled_input(false)
+    var lens:=eye.fov
+    await entry("radio")
+    await entry("shop")
+    root.size=Vector2i(1280,720)
+    game._go_to("school")
+    check(game.world.has_node("InteriorProps/CrayonStudies/SchoolWork1"),"school board")
+    await look(Vector3(-3.42,.92,1.81),Vector3(-3.43,2.15,5.61),44.,"studies")
+    eye.fov=lens
+    game._go_to("shrine")
+    check(game.world.has_node("ShrineSet/GildedWood/Cranes"),"wood panel")
+    await tick()
+    await shot("shrine")
+    await look(Vector3(2.88,.9,-1.6),Vector3(.77,1.985,-4.137),55.,"altar")
+    eye.fov=lens
+    await ferry()
+    game.queue_free()
+    await tick(9)
+    if not errors:
+        print("PLACES_OK: ",checks," checks; ",views," views")
+    quit(1 if errors else 0)

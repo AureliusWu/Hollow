@@ -132,6 +132,6 @@ static func _desktop(root: Node3D) -> void:
         P.box(desk,Vector3(x,.116,-.369),Vector3(.191,.105,.642),P.BRASS,"brass")
     var slab := P.group(root,"Power",Vector3(1.86,1.90,-2.276))
     P.box(slab,Vector3.ZERO,Vector3(1.397,.079,.033),PATINA,"steel")
-    P.text(slab,Vector3(.0,.003,.024),"怀声   ·   双盘录放机      HS–2",.033,P.IVORY)
+    P.text(slab,Vector3(.0,.003,.024),"怀声   ·   双盘录放机      HS-2",.033,P.IVORY)
     for x in [-.655,.655]:
         P.line(slab,Vector3(x,0,.01),Vector3(x,0,.023),.015,P.BRASS)

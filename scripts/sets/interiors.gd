@@ -24,6 +24,7 @@ static func dress(root: Node3D, zone: String, night: bool, still: bool, quality:
             Flora.planter(life,Vector3(-5.54,1.40,-3.50),0.40,176)
             Flora.planter(life,Vector3(5.52,1.40,0.63),0.35,178)
             _bunting(life)
+            preload("res://scripts/sets/town_details.gd").classroom(life)
         "shop":
             _poster(life,1,Vector3(5.77,2.17,-3.27),1.47,-PI/2,"奶油冰棍    /    两角")
             _poster(life,3,Vector3(5.77,2.14,3.50),1.41,-PI/2,"青山绿水")

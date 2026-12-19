@@ -49,7 +49,7 @@ def prepare(root,actor,wu):
     for channel,data in (('Profile',side),('Throat',throat),('StudioBlend',ambient)):
         coords(head,channel,data)
     head.uv_layers['UVMap'].active_render=True
-    dyes={'TwillBlue':(0,0,(1.8,2.2,2.2,1.)), 'CottonGreen':(1,0,(1.,1.68,1.52,1.)),
+    dyes={'TwillBlue':(0,0,(1.8,2.2,2.2,1.)), 'CottonGreen':(1,0,(.91,1.17,1.415,1.)), 'Knit':(0,1,(.156,.292,.386,1.)),
           'Canvas':(0,1,(1.,1.09,1.14,1.)), 'Linen':(0,1,(1.3,1.45,1.59,1.)),
           'TrouserWeave':(1,1,(.8,.94,1.01,1.))}
     for mat in bpy.data.materials:
