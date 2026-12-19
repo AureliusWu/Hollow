@@ -27,6 +27,8 @@ func interview(person: String) -> void:
     var actor: Node3D = game.world.get_node_or_null("Witness_" + person)
     if actor != null:
         game.conversation_stage.reduced_motion = game.options.values.motion == 1
+        game.conversation_stage.depth = game.options.values.quality > 0
+        game.conversation_stage.medium_shot = game.options.values.portraits == 1
         game.conversation_stage.begin(actor, game.eye)
     var witness: Dictionary = Interviews.PEOPLE[person]
     var stack: VBoxContainer = game._begin_modal(str(witness.get("short_name", witness["name"])), true)

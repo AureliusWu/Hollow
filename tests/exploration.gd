@@ -1,4 +1,5 @@
 extends SceneTree
+const Landmarks = preload("res://scripts/landmarks.gd")
 ## Real physics-space interaction and recovery checks, isolated from player progress.
 const Interaction = preload("res://scripts/interaction.gd")
 const Finish = preload("res://scripts/radio_finishes.gd")
@@ -39,9 +40,9 @@ func _run() -> void:
         {"zone": "shop", "id": "exit", "at": Vector3(0, 1.01, 3.5),
             "target": Vector3(0, 1.25, 5.6)},
         {"zone": "radio", "id": "log", "at": Vector3(-0.52, 1.01, 0.5),
-            "target": Vector3(-0.52, 1.48, -1.67)},
+            "target": Landmarks.RADIO_LOG},
         {"zone": "radio", "id": "tape", "at": Vector3(1.86, 1.01, 0.1),
-            "target": Vector3(1.86, 1.65, -2.10)},
+            "target": Landmarks.RADIO_TAPE},
         {"zone": "radio", "id": "broadcast_notice", "at": Vector3(4.7, 1.01, -4.4),
             "target": Vector3(4.7, 2.48, -5.51)},
         {"zone": "radio", "id": "exit", "at": Vector3(-2.8, 1.01, 3.7),

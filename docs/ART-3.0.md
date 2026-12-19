@@ -1,0 +1,34 @@
+# 人物与场景制作记录
+
+## 角色怎么从原画走进房间
+
+原画中最醒目的并非衣服的颜色。胸前的一支笔，镜架的位置，眼皮与颧骨之间的阴影，吴婶右脸上的痣，都是跨镜头辨认一个人的依据。3.0 把这些特征放进游戏里同一具会转身的模型。调查时能绕到人物背后，按 E 时视角沿可通行方向靠近，退出时恢复相机父节点、位置、视角和景深。人物档案才会翻到当初的画。
+
+| 制作环节 | 具体数据与实现 |
+| --- | --- |
+| 人体 | 仅采用 [MPFB 上游资料](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data) 的核心网格、顶点分组、形态差量和权重。依据 [MakeHuman Community 关于核心资产的说明](https://static.makehumancommunity.org/mpfb/faq/build_other_chargen.html) 使用 CC0 数据。未复制插件程序。两位都是虚构人物 |
+| 面部 | 用眉眼、鼻翼、唇线、下巴作为正面纵向坐标的参照。第二组 UV 记录正面与侧面的过渡权重和眼鼻唇凹处的遮蔽。耳后与颈部使用单独的投影。虹膜、镜片、镜腿和发束有独立的三维表面 |
+| 衣料 | 用轮廓截面、曲线和布片做翻领、袖口、围裙、肩带、缝线、裤脚和鞋。手指随手掌的坐标变换，账本有装订线和封皮。不同衣物从同一块纹理图集中取样 |
+| 光照 | 角色接受场景灯光。广播站降低台面，在侧墙开雨窗，补一盏活动臂台灯，话筒固定在机台边。小卖部有成排印刷纸包、玻璃罐、糖块和窗帘。静物不遮调查位置 |
+| 表演 | 每人有头、双眼、上身、下身几个独立节点。脸上有 Blink、Speak、Doubt 三个形变键。根据台词长度驱动呼吸、眼神、下颌和眉毛。没有逐音素口型或完整身体骨骼动画 |
+| 预算 | Blender 导出前陈站长约 15.2 万三角面，吴婶约 15.4 万。每个房间只实例化一位证人。两份 GLB 分开保存，复用着色器与衣料。当前未使用动态细节等级，适合桌面端近看，低端显卡要另测 |
+| 画面选项 | 现场近景和半身两档。Forward+ 标准或精细画质启用远景虚化。兼容模式和流畅档保留清晰背景。窄窗口将选项移到下方。可关闭相机移动 |
+
+## 再制作
+
+项目内已包含 `assets/actors/*.glb`、`assets/atelier` 及材质。运行游戏无需外部工具。需要修改模型时，用 [Blender 4.5 LTS](https://download.blender.org/release/Blender4.5/) 打开工作副本。面部的形变可直接编辑。按 F12 拍摄工作室肖像。Blender 材质是便于编辑的近似预览。游戏内效果以 `scripts/people/palette.gd` 和实机画面为准。
+
+重建使用 Windows 版 Blender 4.5.18 和上述 MPFB 快照，解压数据到项目外。以下命令从项目根目录执行，两个示例路径可替换。它会重新生成 GLB。已有手工修改时先保存副本。
+
+```powershell
+$env:MPFB_DATA = 'D:\ModelSources\mpfb2\src\mpfb\data'
+$env:ACTOR_OUTPUT = Join-Path (Get-Location) 'build\actors'
+& 'D:\Blender\blender.exe' -b --factory-startup --python-exit-code 1 --python tools/people/build.py
+godot --headless --editor --path . --import
+godot --path . --audio-driver Dummy --resolution 1024x720 --script res://tools/cast_review.gd
+godot --path . --audio-driver Dummy --script res://tests/continuity.gd
+```
+
+- [模型脚本](../tools/people) 用 Blender 自带的 Python 与 NumPy。相机和灯光只在导出游戏网格后加入 .blend，原始数据无需分发。修改生成器可重复构建。手改 .blend 后需沿用导出前的节点名、材质名和两套 UV，并另行导出。
+- [全部参考图、提示词和图像摘要](art/v3-prompts.json) 记录 OpenAI 内置图像工具生成的素材。角色正面、侧面以项目已有的两幅插画为参考。包装图四格分别用于橘子糖、薄荷糖、山楂片和饼干。游戏运行时在网格上取样。
+- `build/cast` 输出两位角色的正面、侧转、侧面、闭眼、全身、背面和半身照片。`build/continuity` 输出两处现场从走近到退出的截图。以上都是直接渲染结果。

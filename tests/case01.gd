@@ -22,6 +22,22 @@ func _fail(reason: String) -> void:
     push_error("CASE01_FAILED: " + reason)
     quit(1)
 
+func _has_cast(actor: Node, accessory: String) -> bool:
+    # The old primitive count said nothing about which parts had been imported.
+    if not actor or not actor.has_node("Body/CollisionShape3D") or not actor.has_node("HeadPivot/"+accessory):
+        return false
+    for path in ["HeadPivot/Visage","HeadPivot/Locks","HeadPivot/EyeL/OrbEyeL","HeadPivot/EyeR/OrbEyeR","HandsPivot/Tunic","HandsPivot/Stitching","HandsPivot/Arms","LowerBody/Trousers","LowerBody/Shoes"]:
+        var item := actor.get_node_or_null(path) as MeshInstance3D
+        if not item or not item.mesh is ArrayMesh or item.mesh.get_surface_count()==0 or item.get_active_material(0)==null:
+            return false
+    var face := actor.get_node("HeadPivot/Visage") as MeshInstance3D
+    if not face.get_active_material(0) is ShaderMaterial or face.mesh.surface_get_array_len(0) < 1200:
+        return false
+    for action in ["Blink","Speak","Doubt"]:
+        if face.find_blend_shape_by_name(action)<0:
+            return false
+    return true
+
 func _check(game: Node) -> void:
     var expected: Dictionary = {
         "street": ["poster", "public_phone", "enter_shop", "enter_radio", "enter_shrine"],
@@ -42,12 +58,12 @@ func _check(game: Node) -> void:
     # Characters are distinct named scene nodes, not generic cylinders.
     game.call("_go_to", "shop")
     var shop_character: Node = world.get_node_or_null("Witness_npc_shop")
-    if shop_character == null or shop_character.get_child_count() < 12:
+    if not _has_cast(shop_character,"Hairpin"):
         _fail("Shopkeeper character mesh missing or incomplete")
         return
     game.call("_go_to", "radio")
     var radio_character: Node = world.get_node_or_null("Witness_npc_radio")
-    if radio_character == null or radio_character.get_child_count() < 12:
+    if not _has_cast(radio_character,"Spectacles"):
         _fail("Station chief character mesh missing or incomplete")
         return
     var station_set: Node = world.get_node_or_null("RadioSet")

@@ -37,7 +37,8 @@ static func dress(root: Node3D, zone: String, night: bool, still: bool, quality:
             _poster(life,2,Vector3(-5.77,2.27,-2.35),1.48,PI/2,"广播器材    /    收音机")
             _window(life,Vector3(-5.35,0.048,1.33),7.52,3.44,night,still,quality,true)
             _cables(life)
-            _desk_lamp(life,Vector3(-1.22,1.43,-2.93))
+            _desk_lamp(life,Vector3(-1.22,1.01,-2.93))
+            preload("res://scripts/sets/console.gd").finish(life,night,still,quality)
             _rugs(life)
             Flora.planter(life,Vector3(-5.11,0.03,-5.20),1.25,513)
         "ferry":
@@ -178,9 +179,13 @@ static func _packets(parent: Node3D) -> void:
             P.box(packet,Vector3.ZERO,Vector3(0.218,0.267,0.055),tone,"paper")
             for y in [-0.139,0.139]:
                 P.box(packet,Vector3(0,y,0),Vector3(0.228,0.031,0.024),P.IVORY,"paper")
-            P.box(packet,Vector3(0,0.035,0.032),Vector3(0.185,0.078,0.004),P.IVORY,"paper")
-            P.text(packet,Vector3(0,0.04,0.036),label,0.047,P.BLACK)
-            P.globe(packet,Vector3(0,-0.052,0.023),Vector3(0.045,0.039,0.012),Color("f8ab46"),"paper",10)
+            if code>=2:
+                var print_id := 1 if code==2 else (0 if code==3 else 2)
+                preload("res://scripts/sets/grocer.gd").carton(packet,Vector3(0,0,.031),print_id,Vector2(.212,.243))
+            else:
+                P.box(packet,Vector3(0,.035,.032),Vector3(.185,.078,.004),P.IVORY,"paper")
+                P.text(packet,Vector3(0,.04,.036),label,.047,P.BLACK)
+                P.globe(packet,Vector3(0,-.052,.023),Vector3(.045,.039,.012),Color("f8ab46"),"paper",10)
 
 static func _candy(parent: Node3D) -> void:
     for side in [-1.0,1.0]:
@@ -214,10 +219,10 @@ static func _cables(parent: Node3D) -> void:
         P.line(anchor,Vector3(0.19,0.73,0.12),Vector3(0.21,-0.02,0.13),0.013,P.BLACK,"bakelite")
         P.line(anchor,Vector3(0.21,-0.02,0.13),Vector3(0.21,-0.13,0.13),0.023,P.BRASS)
     for sign_x in [-1,1]:
-        var previous := Vector3(sign_x*2.6,1.42,-2.55)
+        var previous := Vector3(sign_x*2.6,1.00,-2.55)
         for i in 16:
             var t := (i+1)/16.0
-            var point := Vector3(sign_x*(2.60+0.27*sin(PI*t)),1.42-1.36*t,-2.55+0.26*t)
+            var point := Vector3(sign_x*(2.60+0.27*sin(PI*t)),1.00-.94*t,-2.55+0.26*t)
             P.line(parent,previous,point,0.017,P.BLACK,"bakelite")
             previous = point
 

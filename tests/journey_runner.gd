@@ -1,4 +1,5 @@
 extends Node
+const Landmarks = preload("res://scripts/landmarks.gd")
 ## AI simulated first-time player: real movement physics and public input/GUI paths.
 ## Never teleports the player, grants clues, or calls investigation/deduction handlers.
 var output_dir := "res://build/player-journey"
@@ -103,10 +104,10 @@ func _run() -> void:
     await _inspect(Vector3(4.85, 1.2, -8), "enter_radio")
     await _snap("05_radio_arrival")
     await _walk(Vector3(-0.52, 0, 0.5))
-    await _inspect(Vector3(-0.52, 1.48, -1.67), "log")
+    await _inspect(Landmarks.RADIO_LOG, "log")
     await _click("继续", true)
     await _walk(Vector3(1.86, 0, 0.1))
-    await _inspect(Vector3(1.86, 1.65, -2.10), "tape")
+    await _inspect(Landmarks.RADIO_TAPE, "tape")
     await _click("按下播放键", true)
     for i in range(3):
         await _click("继续监听", true)

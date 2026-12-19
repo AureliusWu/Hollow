@@ -1,0 +1,59 @@
+{
+  "tool": "OpenAI ImageGen built-in",
+  "purpose": "source plates only; no generated screenshots",
+  "assets": [
+    {
+      "path": "assets/atelier/chen.png",
+      "prompt": "Use case: stylized-concept. Production asset for a three-dimensional first-person Chinese mystery game. A single close-up front orthographic character color study, from top of hair through base of neck. Use the attached illustration to preserve the exact fictional adult's identity and painterly treatment. Make a NEW frontal pose for wrapping the color onto a custom sculpted head; this is not a poster or a scene.\nPortrait 4:5. Perfectly upright, no tilt even slightly. Absolutely straight-on orthographic view, head center x=50%, chin centered, hair top y=4%, chin bottom y=88%, pupils horizontally level near the middle, BOTH full ears included at the sides. Eyes open normally, looking directly forward. Neutral, quiet, attentive expression, lips together in a fine line, no teeth. Bare neck exits the bottom of the picture. Warm flat medium taupe background. Flat, soft even frontal ambient lighting, true natural skin colors, NO rim light, no cast shadows, no makeup, no visible clothing, no specs, no jewelry. Preserve the fine realistic hand-painted gouache and dry oil detailing from the reference. Individual brush marks, subtle color variation in skin and cool grays and deep warm browns in hair. No stylized proportions, no anime, no illustration frame. No typography, no UI, no split views. Our character is the elderly Chinese radio operator from this image. Remove the metal spectacles entirely for this particular drawing. Preserve the specific lean, narrow, weatherworn copper-olive face with a prominent chin, powerful cheekbones and hollow cheeks, grey wisps of stubble, neck tendons, deep forehead furrows, unmistakable dark pouches beneath narrow dark brown eyes, faint age freckles. His thin graying black hair is receding and casually combed to the side with flyaway strands, off-center parting and short silver sideburns. Keep the same brow shape and nose. He is 65 years old, tired and a little worried.",
+      "refs": [
+        "assets/paintings/operator.png"
+      ],
+      "sha256": "6e6dd5b07baadfa35c684d8bb3536e40f54a5b262426f0fa5392b31ec88d62dc",
+      "mode": "reference"
+    },
+    {
+      "path": "assets/atelier/chen_profile.png",
+      "prompt": "Use case: stylized-concept. Character sculpting guide and albedo color source. Orthographic side view of the IDENTICAL human adult character from this attached front portrait. Rotate the same head by precisely 90 degrees so the nose points strictly LEFT and the nearest ear can be seen perfectly in the middle of the image. No three-quarter angle, no tilt; other eye not visible. Vertical 4:5, one single life-sized isolated full head and neck, NO torso, same proportions and hair color, same facial markings, same age, same oil-and-gouache brush strokes and pore detail, same brown-taupe background and soft neutral even light. The eye is looking level to the LEFT. Fit ALL of the hair, nose, chin, back of skull, and neck, nothing cropped except the base of the neck. Keep both the hairline and the shape of the natural ear very clear. Neutral relaxed face with eyes open and lips together. No glasses, jewelry, clothing, cast shadows, text, borders, other heads, captions, camera perspective or distractions. This technical image will be paired with the existing frontal view on a 3D head. Preserve this man's lean cheeks, the receding hairline and grey strands, neck folds, short grey sideburns, sparse stubble, skin pigment variation and his sixty-five years.",
+      "refs": [
+        "assets/atelier/chen.png"
+      ],
+      "sha256": "312ecc9fdb7820854e630238b76d1b404a6726f82322fe8e1b8e07b9e24cf352",
+      "mode": "reference"
+    },
+    {
+      "path": "assets/atelier/textiles.png",
+      "prompt": "Use case: stylized-concept. Production asset for texture mapping the 3D garments of two Chinese game characters. Reference images show the dark navy work coat and dark bottle green blouse and stained canvas apron. Produce one SQUARE 2x2 texture atlas with FOUR equal square patches, divided at precisely 50% horizontally and vertically. Flat orthographic macro fabric swatches edge to edge, no borders, no separation gaps, no desk, flat even ambient light like albedo. Each quadrant is the surface of about 24 cm of a single well-worn piece of fabric. Natural fine weave and hand painted dry brush hints of fiber; a few very faint pale wash marks, speckles of sun-bleaching and dry-brushed strands. The colors and brushwork match the fabrics in the reference art. NO people or clothes shapes, NO collars, pockets, seams, folds, buttons, patterns, highlights, holes, text, labels or banding.\nTop LEFT: faded navy-indigo Chinese work-jacket cotton twill, deep blue grey with tiny warm ochre and stone blue threads.\nTop RIGHT: dark mineral bottle-green cotton shirt. Subtle warp and weft with occasional pale moss flecks.\nBottom LEFT: a warm beige flax canvas apron, a few aged sepia scuffs and faded small tea stains, pale old manila color.\nBottom RIGHT: very dark charcoal slate trousers with a subtle diagonal twill weave, midnight gray. \nMake each panel visually distinct, textile only, to every edge; keep lighting as even as possible for mapping onto curved models.",
+      "refs": [
+        "assets/paintings/operator.png",
+        "assets/paintings/keeper.png"
+      ],
+      "sha256": "aa8df9507435be7c7f42022cd90ab2aa50fcd59251d3c59b02241889c06142a0",
+      "mode": "reference"
+    },
+    {
+      "path": "assets/atelier/wrappers.png",
+      "prompt": "A production game TEXTURE ATLAS, exactly square, no mockups, no perspective, no lighting, photographed flat edge to edge like a perfectly orthographic flatbed scan. A precise 2 by 2 grid with NO gaps, no margins and no added borders separating the four squares. The two seams MUST be exactly at x=.50 and y=.50. Each quadrant is an original different vintage rural southern Chinese grocery wrapper, 1990s mainland Chinese two-colour offset lithograph printed on slightly rumpled ochre paper. Inky hand-illustrated charming graphic designs with bold shapes and screen print halftone, worn paper pulp and tactile ink, striking and easily identifiable at a small scale. Ageing teal and ochre, russet and carmine. Each design fills its quadrant with a solid color plus decorative narrow patterned trim, no white background. Every drawing must be in the center of its quadrant, keep all characters within 60% safe middle. Top left quarter: two ripe tangerines with two little glossy leaves and a splash over warm vermilion, ivory rays, old brush-lettered simplified Chinese \"橘子糖\". Top right: old-fashioned mint leaf cluster and white mint drops under a crescent moon on deep sea teal green and cream with brush-lettered \"薄荷糖\". Bottom left: a ripe red hawthorn tree branch, children flying a red kite in the distance, a pale ivory pagoda rim on cinnabar, bold \"山楂片\". Bottom right: golden wheat and a circular stack of soda crackers against a rich indigo and wheat-yellow sunburst, light cream \"饼干\". No additional text, no Latin lettering, no real brand marks, no barcodes, no photographs of packaging. Each illustration is a PRINTED FLAT SQUARE full bleed 1x1 illustration, direct UV decal albedo for a 3D game. Four quadrants unified by quiet nostalgic folk-print art direction.",
+      "refs": [],
+      "sha256": "66f550fd78cb052aea2c8479347225f4b639d5f1bf56226fb4bea2dfd3af948a",
+      "mode": "generate"
+    },
+    {
+      "path": "assets/atelier/wu.png",
+      "prompt": "Use case: stylized-concept. Production asset for a three-dimensional first-person Chinese mystery game. A single close-up front orthographic character color study, from top of hair through base of neck. Use the attached illustration to preserve the exact fictional adult's identity and painterly treatment. Make a NEW frontal pose for wrapping the color onto a custom sculpted head; this is not a poster or a scene.\nPortrait 4:5. Perfectly upright, no tilt even slightly. Absolutely straight-on orthographic view, head center x=50%, chin centered, hair top y=4%, chin bottom y=88%, pupils horizontally level near the middle, BOTH full ears included at the sides. Eyes open normally, looking directly forward. Neutral, quiet, attentive expression, lips together in a fine line, no teeth. Bare neck exits the bottom of the picture. Warm flat medium taupe background. Flat, soft even frontal ambient lighting, true natural skin colors, NO rim light, no cast shadows, no makeup, no visible clothing, no specs, no jewelry. Preserve the fine realistic hand-painted gouache and dry oil detailing from the reference. Individual brush marks, subtle color variation in skin and cool grays and deep warm browns in hair. No stylized proportions, no anime, no illustration frame. No typography, no UI, no split views. This is the SAME Chinese woman as in the illustration, a woman shopkeeper about 58. Sturdy soft square face, full cheeks, dark brown eyes with slightly puffy lids, sun-weathered tan complexion, a DISTINCT small single mole on her right cheekbone (viewer LEFT) just below and outside her eye, horizontal expression lines, deep vertical concentration mark between brows. Silver-streaked dark hair swept back into a practical bun low behind her neck, with scattered flyaways, no ornaments or earrings for the reference drawing. Keep the hair off her ears. Respect her age and recognizable character. No smoothing retouch.",
+      "refs": [
+        "assets/paintings/keeper.png"
+      ],
+      "sha256": "8de477cf10de47bc16e9cc9f5dad653c6ead11b3309638d43d7c3341f7fa6691",
+      "mode": "reference"
+    },
+    {
+      "path": "assets/atelier/wu_profile.png",
+      "prompt": "Use case: stylized-concept. Character sculpting guide and albedo color source. Orthographic side view of the IDENTICAL human adult character from this attached front portrait. Rotate the same head by precisely 90 degrees so the nose points strictly LEFT and the nearest ear can be seen perfectly in the middle of the image. No three-quarter angle, no tilt; other eye not visible. Vertical 4:5, one single life-sized isolated full head and neck, NO torso, same proportions and hair color, same facial markings, same age, same oil-and-gouache brush strokes and pore detail, same brown-taupe background and soft neutral even light. The eye is looking level to the LEFT. Fit ALL of the hair, nose, chin, back of skull, and neck, nothing cropped except the base of the neck. Keep both the hairline and the shape of the natural ear very clear. Neutral relaxed face with eyes open and lips together. No glasses, jewelry, clothing, cast shadows, text, borders, other heads, captions, camera perspective or distractions. This technical image will be paired with the existing frontal view on a 3D head. This Chinese shopkeeper is a woman about 58. Preserve full sturdy cheeks and the bun at the back of her head. Deep brown flyaway hair with threads of silver. Her expression is weary and attentive. Show the side of her face without the dark mole.",
+      "refs": [
+        "assets/atelier/wu.png"
+      ],
+      "sha256": "ed40c4f673b8cbd43e70fcf72e5f3657f0100dee2fb7e93e1ccf65d88bce8b30",
+      "mode": "reference"
+    }
+  ]
+}

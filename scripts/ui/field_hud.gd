@@ -4,6 +4,8 @@ const ReturnFile = preload("res://scripts/case/return_file.gd")
 var location: Label
 var objective: Label
 var controls: Label
+var tools: Label
+var first_steps := true
 var message: Label
 var guidance: Label
 var crosshair: Label
@@ -27,6 +29,8 @@ func _ready() -> void:
     objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     controls = Ink.label(self, "", 15, Ink.TEXT)
+    tools = Ink.label(self,"",15,Ink.PAPER)
+    tools.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
     guidance = Ink.label(self, "", 17, Ink.CYAN)
     guidance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -37,7 +41,7 @@ func _ready() -> void:
     prompt = Ink.label(self, "", 20, Ink.PAPER)
     prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    for label in [location, objective, controls, guidance, prompt, message, step]:
+    for label in [location, objective, controls, tools, guidance, prompt, message, step]:
         Ink.shadow_text(label)
     resized.connect(arrange)
     arrange()
@@ -45,6 +49,11 @@ func _ready() -> void:
 func _place(label: Label, x: float, y: float, width: float, height: float) -> void:
     label.position = Vector2(x, y)
     label.size = Vector2(width, height)
+
+func _hints() -> void:
+    var small := size.x<900 or size.y<520
+    controls.text = ("WASD 移动    E 调查" if small else "WASD  移动      左键 / E  调查      右键  近看") if first_steps else ("右键  近看" if active else "F1  隐藏界面")
+    tools.text = "J 笔记    M 地图    H 指路    Esc 菜单" if small else "J  笔记        M  地图        H  指路        Esc  菜单"
 
 func arrange() -> void:
     if location == null:
@@ -57,11 +66,13 @@ func arrange() -> void:
     objective.add_theme_font_size_override("font_size", 14 if small else roundi(17 * scale))
     controls.add_theme_font_size_override("font_size", 13 if small else roundi(15 * scale))
     prompt.add_theme_font_size_override("font_size", 17 if small else roundi(20 * scale))
-    controls.text = "WASD 移动   E 调查   右键近看   J 笔记   M 地图   H 指路   Esc 菜单" if small else "WASD  移动      左键 / E  调查      右键  近看      J  笔记      M  地图      H  指路      F1  界面      Esc  菜单"
+    tools.add_theme_font_size_override("font_size", 13 if small else roundi(15 * scale))
+    _hints()
     _place(step, edge, 10 if small else 21, size.x * 0.47, 22)
     _place(location, edge, 30 if small else 42, size.x * 0.52, 42 * scale)
     _place(objective, size.x * 0.49, 18 if small else 35, size.x * 0.51 - edge, 60 * scale)
     _place(controls, edge, size.y - (32 if small else 46 * scale), size.x - edge * 2, 24 * scale)
+    _place(tools, edge, controls.position.y, size.x - edge * 2, 24 * scale)
     _place(prompt, edge, prompt_y, size.x - edge * 2, 48 * scale)
     _place(guidance, edge, 68 if small else 92 * scale, size.x - edge * 2, 58)
     _place(message, edge, size.y - (95 if small else 120), size.x - edge * 2, 70)
@@ -69,6 +80,8 @@ func arrange() -> void:
 
 func set_zone(zone: String, found: Dictionary, finished: bool) -> void:
     location.text = ReturnFile.ZONES[zone]
+    first_steps = zone=="street" and found.is_empty()
+    _hints()
     step.text = "案卷 01    /    " + ReturnFile.chapter(found, finished)
     found_count = 0
     for id in ["poster", "ledger", "log", "tape"]:
@@ -80,7 +93,7 @@ func set_zone(zone: String, found: Dictionary, finished: bool) -> void:
 
 func set_modal(open: bool) -> void:
     in_dialog = open
-    for item in [location, step, controls, objective, crosshair]:
+    for item in [location, step, controls, tools, objective, crosshair]:
         item.visible = not open
     if open:
         guidance.visible = false
@@ -95,6 +108,7 @@ func set_focus(text: String, recorded: bool) -> void:
         prompt.text = words
         active = not words.is_empty()
         can_aim = captured
+        _hints()
         queue_redraw()
 
 func guide(words: String, angle: float = 0.0, arrow := false) -> void:
@@ -120,6 +134,11 @@ func _draw() -> void:
         draw_polygon(PackedVector2Array([Vector2(0, outside), Vector2(size.x, outside), Vector2(size.x, inside), Vector2(0, inside)]),
             PackedColorArray([ink, ink, clear, clear]))
     var edge := 18.0 if small else 30.0
+    var bottom: float = size.y-(38 if small else 53*clampf(size.y/820.,1.,1.45))
+    var k := controls.get_minimum_size().x
+    var z := tools.get_minimum_size().x
+    draw_line(Vector2(edge,bottom),Vector2(edge+k,bottom),Color(accent,.53),1.)
+    draw_line(Vector2(size.x-edge-z,bottom),Vector2(size.x-edge,bottom),Color(accent,.53),1.)
     var top_y := 12 if small else 23
     for n in 4:
         draw_rect(Rect2(size.x - edge - 80 + n * 21, top_y, 17, 3), accent if n < found_count else Color("62736f"))

@@ -2,7 +2,7 @@ extends RefCounted
 ## Landmark silhouette, weather and the small raincoat shared with the darkroom prints.
 const Landmarks = preload("res://scripts/landmarks.gd")
 const P = preload("res://scripts/sets/prop.gd")
-const Tailor = preload("res://scripts/sets/portrait.gd")
+const Tailor = preload("res://scripts/sets/loft.gd")
 const Streets = preload("res://scripts/sets/old_street.gd")
 const Flora = preload("res://scripts/sets/greenery.gd")
 const SHELL := Color("b6261b")
@@ -61,12 +61,12 @@ static func _coat(root: Node3D, returned: bool) -> void:
     P.ring(coat,Vector3(0,0.325,0),0.053,0.009,HEM,"fabric").rotation.x=PI/2
     Tailor.loft(coat,Vector3.ZERO,[[-0.59,0.274,0.078,0.0],[-0.57,0.274,0.079,0.0],[-0.41,0.252,0.073,0.0],
         [-0.24,0.231,0.085,0],[-0.07,0.193,0.092,0.003],[0.018,0.222,0.078,0],
-        [0.088,0.144,0.06,0],[0.104,0.079,0.035,0]],SHELL,36,false,0.118)
+        [0.088,0.144,0.06,0],[0.104,0.079,0.035,0]],SHELL,36,0.118)
     Tailor.loft(coat,Vector3.ZERO,[[0.032,0.172,0.089,0],[0.142,0.188,0.104,0.046],
-        [0.194,0.151,0.094,0.038],[0.262,0.074,0.07,0.009],[0.319,0.013,0.033,0.006]],SHELL,32,false,0.042)
+        [0.194,0.151,0.094,0.038],[0.262,0.074,0.07,0.009],[0.319,0.013,0.033,0.006]],SHELL,32,0.042)
     Tailor.loft(coat,Vector3.ZERO,[[0.028,0.041,0.031,0.088],[0.066,0.083,0.042,0.097],
         [0.126,0.134,0.021,0.131],[0.183,0.095,0.027,0.119],[0.214,0.042,0.018,0.12]],
-        Color("1a0e0b"),24,false,0.021)
+        Color("1a0e0b"),24,0.021)
     for side in [-1,1]:
         var seam := Vector3(side*0.061,0.047,0.116)
         P.line(coat,seam,Vector3(side*0.034,-0.082,0.110),0.005,HEM,"fabric")
@@ -76,7 +76,7 @@ static func _coat(root: Node3D, returned: bool) -> void:
         arm.rotation.z = 0.37*side
         Tailor.loft(arm,Vector3.ZERO,[[-0.432,0.079,0.048,0],[-0.41,0.082,0.052,0],[-0.32,0.073,0.052,0],
             [-0.209,0.071,0.056,0.018],[-0.131,0.089,0.063,0.006],[0.011,0.07,0.057,0],
-            [0.092,0.009,0.02,0]],SHELL,22,false,0.125)
+            [0.092,0.009,0.02,0]],SHELL,22,0.125)
         P.box(arm,Vector3(0,-0.398,0.048),Vector3(0.118,0.012,0.008),HEM,"fabric")
         var tab := P.box(coat,Vector3(side*0.145,-0.338,0.083),Vector3(0.145,0.045,0.021),SHELL.lightened(0.085),"fabric")
         tab.rotation.z = side*0.15

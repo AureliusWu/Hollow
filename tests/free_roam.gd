@@ -166,10 +166,18 @@ func _head_rect(witness: Node3D, eye: Camera3D) -> Rect2:
     var head: Node3D = witness.get_node("HeadPivot")
     var lo := Vector2(INF, INF)
     var hi := Vector2(-INF, -INF)
-    for x in [-0.23, 0.23]:
-        for y in [-0.02, 0.49]:
-            for z in [-0.34, 0.24]:
-                var point: Vector2 = eye.unproject_position(head.global_transform * Vector3(x, y, z))
-                lo = lo.min(point)
-                hi = hi.max(point)
+    # Project imported geometry, including the bun, glasses and hairpin. The
+    # pivot is at the jaw hinge. Visage also contains the neck below the chin.
+    for child: MeshInstance3D in head.find_children("*","MeshInstance3D",true,false):
+        var bounds := child.get_aabb()
+        for i in 8:
+            var corner := bounds.get_endpoint(i)
+            if child.name == "Visage":
+                corner.y = maxf(corner.y, 0.0)
+            var world := child.global_transform * corner
+            if eye.is_position_behind(world):
+                return Rect2(Vector2(-1,-1), Vector2(10,10))
+            var point := eye.unproject_position(world)
+            lo = lo.min(point)
+            hi = hi.max(point)
     return Rect2(lo, hi - lo)

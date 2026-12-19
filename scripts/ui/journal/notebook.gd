@@ -31,6 +31,8 @@ func journal() -> void:
     game._add_button(stack, "调查线索 · 下一步去哪里", game._inquiry_leads)
     game._add_button(stack, "回看调查卷宗", game._dossier)
     game._add_button(stack, "原件夹 · 翻看实物", game.archive.catalog)
+    if game.collected.has("radio_testimony") or game.collected.has("shop_testimony"):
+        game._add_button(stack,"人物档案 · 走访手记",people)
     if game.finished:
         game._add_button(stack, "重排四份记录", game.reconstruction.begin)
     game._add_button(stack, "查看证据摘录", game._journal_evidence)
@@ -48,6 +50,26 @@ func journal() -> void:
     )
     game._add_button(stack, "怀声镇地图  ·  M", game._town_map)
     game._add_button(stack, "返回调查", game._close_modal)
+
+func people() -> void:
+    var stack: VBoxContainer = game._begin_modal("人物档案 · 走访手记")
+    game._add_text(stack,"我照着记忆画下他们的样子。纸上总容易把没看清的地方补齐。证词还得跟实物对着看。",52)
+    for person in ["npc_shop","npc_radio"]:
+        var id := "shop_testimony" if person=="npc_shop" else "radio_testimony"
+        if game.collected.has(id):
+            var who := "01  吴婶  /  吉祥小卖部" if person=="npc_shop" else "02  陈站长  /  旧广播站"
+            game._add_button(stack,who,portrait.bind(person,id))
+    game._add_button(stack,"返回时间线",journal)
+
+func portrait(person: String,id: String) -> void:
+    if not game.collected.has(id):
+        return
+    var shop := person=="npc_shop"
+    var stack: VBoxContainer = game._begin_modal("吴婶 · 围裙边的线头" if shop else "陈站长 · 胸袋里的钢笔",false,false,person)
+    game._add_text(stack,"她把围裙上卷起的线头理平，又把账簿往怀里收了收。她替丈夫守着这本账，却不肯替他认人。" if shop else "衣袋里露着一小截铜笔夹。那晚他写下了两个钟点，写得比别处都重。",57)
+    game._add_text(stack,"摘录  /  "+str(EVIDENCE[id]["name"])+"\n"+str(EVIDENCE[id]["text"]),56)
+    game._add_button(stack,"返回人物档案",people)
+    game._add_button(stack,"回到调查笔记",journal)
 
 func journal_evidence() -> void:
     var stack: VBoxContainer = game._begin_modal("调查笔记 · 证据摘录")

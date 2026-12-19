@@ -18,7 +18,7 @@ const VALUES := {
     "contrast": ["标准", "增强"],
     "music": ["静音", "25%", "50%", "75%", "100%"],
     "ambient": ["静音", "25%", "50%", "75%", "100%"],
-    "portraits": ["绘制肖像", "实景镜头"]
+    "portraits": ["现场近景", "现场半身"]
 }
 const LABELS := {
     "window": "显示模式", "quality": "画面质量", "volume": "总音量",

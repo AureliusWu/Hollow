@@ -2,6 +2,7 @@ extends RefCounted
 const Glazing = preload("res://scripts/sets/glazing.gd")
 ## Original 2003 corner shop. Modular transitional geometry, no borrowed brands/assets.
 const P = preload("res://scripts/sets/prop.gd")
+const Goods = preload("res://scripts/sets/grocer.gd")
 const Fan = preload("res://scripts/sets/ceiling_fan.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 const Geometry = preload("res://scripts/town_set.gd")
@@ -171,11 +172,14 @@ static func _dry_goods(root: Node3D, at: Vector3, index: int) -> void:
         return
     var h := 0.32 + (index%3)*0.061
     P.box(stock,Vector3(0,h*0.5,0),Vector3(0.26,h,0.207),tag,"paper")
-    P.box(stock,Vector3(0,h*0.53,0.109),Vector3(0.206,0.134,0.009),P.IVORY,"paper")
-    for y in [h-0.04,0.04]:
-        P.box(stock,Vector3(0,y,0.107),Vector3(0.254,0.015,0.011),P.IVORY,"paper")
-    var label: String = ["桃酥","冰糖","饼干","奶糖","瓜子"][index%5]
-    P.text(stock,Vector3(0,h*0.53,0.116),label,0.064,P.BLACK)
+    if index%10>=5:
+        Goods.carton(stock,Vector3(0,h*.5,.105),index%4,Vector2(.256,h-.023))
+    else:
+        P.box(stock,Vector3(0,h*.53,.109),Vector3(.206,.134,.009),P.IVORY,"paper")
+        for y in [h-.04,.04]:
+            P.box(stock,Vector3(0,y,.107),Vector3(.254,.015,.011),P.IVORY,"paper")
+        var label: String = ["桃酥","冰糖","饼干","奶糖","瓜子"][index%5]
+        P.text(stock,Vector3(0,h*.53,.116),label,.064,P.BLACK)
 
 static func _cooler(root: Node3D) -> void:
     var ice := P.group(root,"ColdDrinks",Vector3(4.80,0,-1.055))
@@ -218,13 +222,8 @@ static func _small_goods(root: Node3D) -> void:
         P.cylinder(root,Vector3(-1.321,y,-2.603),0.041,0.039,P.IVORY,"bakelite").rotation.x=PI/2
     P.line(root,Vector3(-1.801,1.558,-2.77),Vector3(-2.036,2.092,-2.77),0.009,P.STEEL,"steel",0.005)
     P.globe(root,Vector3(-2.036,2.092,-2.77),Vector3.ONE*0.022,P.RED)
-    for i in 2:
-        var jar := P.group(root,"",Vector3(-3.41+i*0.29,1.151,-1.86))
-        P.cylinder(jar,Vector3(0,0.147,0),0.126,0.294,Color("b56125") if i==0 else Color("368075"),"glass")
-        P.cylinder(jar,Vector3(0,0.319,0),0.125,0.05,P.RED,"bakelite")
-        P.cylinder(jar,Vector3(0,0.356,0),0.038,0.033,P.RED,"bakelite")
-        P.box(jar,Vector3(0,0.15,0.118),Vector3(0.175,0.112,0.028),P.IVORY,"paper")
-        P.text(jar,Vector3(0,0.15,0.139),"橘糖" if i==0 else "薄荷",0.056,P.BLACK)
+    Goods.jars(root)
+    Goods.shade(root)
     P.box(root,Vector3(-1.82,0.72,-1.63),Vector3(1.21,0.335,0.039),P.IVORY,"paper")
     P.text(root,Vector3(-1.82,0.72,-1.598),"凭 本 结 账",0.157,P.RED)
 

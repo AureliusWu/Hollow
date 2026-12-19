@@ -189,6 +189,10 @@ func _begin_modal(heading: String, witness_panel: bool = false, wide := false, p
     return modal_stack
 
 func _add_text(parent: Node, value: String, minimum_height: float = 140.0) -> Label:
+    if witness_panel_mode and conversation_stage.active and is_instance_valid(conversation_stage.witness):
+        var speech := value.get_slice("『",1).get_slice("』",0) if value.contains("『") else value
+        conversation_stage.witness.call("respond",speech)
+        return folio.Caption.dialogue(folio,parent,value,minimum_height)
     return folio.paragraph(parent, value, minimum_height)
 
 func _add_button(parent: Node, name: String, callback: Callable) -> Button:
