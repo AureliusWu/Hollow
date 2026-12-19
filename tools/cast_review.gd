@@ -31,11 +31,36 @@ func shot(label: String,at: Vector3,focus: Vector3,f: float) -> void:
         quit(1)
     print("Captured ",label)
 
+func turntable(actor:Node3D,key:String,wu:bool) -> void:
+    var output:=ProjectSettings.globalize_path("res://build/turntable")
+    DirAccess.make_dir_recursive_absolute(output)
+    var start:=actor.basis
+    for near_shot in [false,true]:
+        var label:=key+("-portrait" if near_shot else "-body")
+        var at:=Vector3(0,1.32 if wu else 1.424,0) if near_shot else Vector3(0,.813 if wu else .87,0)
+        camera.fov=33.5 if near_shot else 41.
+        camera.position=at+Vector3(0,.074 if near_shot else .182,1.604 if near_shot else 2.644)
+        camera.look_at(at)
+        for n in 36:
+            actor.basis=Basis(Vector3.UP,TAU*n/36.)*start
+            await pause(2)
+            var frame:=root.get_texture().get_image()
+            if frame==null or frame.save_webp(output.path_join("%s-%02d.webp"%[label,n]),true,.935)!=OK:
+                push_error("CAST_SPIN_FAILED "+label)
+                quit(1)
+                return
+        print("Captured rotation ",label)
+    actor.basis=start
+
 func build() -> void:
+    var spin:=OS.get_cmdline_user_args().has("--turntable")
+    if spin:
+        root.content_scale_size=Vector2i.ZERO
+        root.size=Vector2i(960,960)
     DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/cast"))
     studio=Node3D.new()
     root.add_child(studio)
-    root.msaa_3d=Viewport.MSAA_2X
+    root.msaa_3d=Viewport.MSAA_4X if spin else Viewport.MSAA_2X
     var env := Environment.new()
     env.background_mode=Environment.BG_COLOR
     env.background_color=Color("233435")
@@ -56,6 +81,11 @@ func build() -> void:
         studio.add_child(actor)
         await pause(10)
         var key := "wu" if wu else "chen"
+        if spin:
+            await turntable(actor,key,wu)
+            actor.queue_free()
+            await pause(2)
+            continue
         var face: MeshInstance3D=actor.find_child("Visage",true,false)
         print(actor.name," ",face.mesh.surface_get_material(0).resource_name," shape keys ",face.get_blend_shape_count())
         var focus := Vector3(0,1.486,0.093) if wu else Vector3(0,1.594,0.059)
