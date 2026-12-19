@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="旧梦乡：广播里的人"
-config/version="0.20.0-dev"
+config/version="0.20.1"
 run/main_scene="res://scenes/main.tscn"
 config/description="A first-person Chinese folklore mystery prototype."
 

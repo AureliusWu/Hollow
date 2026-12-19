@@ -124,6 +124,13 @@ var inquiry_pair: Array = []
 var conversation_stage = ConversationStage.new()
 
 func _ready() -> void:
+    # The exported QA route uses the real scene and input stack, with an empty,
+    # non-persistent investigation. It cannot be passed arbitrary scripts.
+    if OS.get_cmdline_user_args().has("--qa-journey"):
+        persistence_enabled = false
+        var journey: Node = load("res://tests/journey_runner.gd").new()
+        journey.set("game", self)
+        get_tree().root.add_child.call_deferred(journey)
     # Fixed, opt-in QA entry: official export templates ignore --script overrides.
     # The runner only touches user://qa; ordinary launches keep the normal scene.
     if OS.get_cmdline_user_args().has("--qa-persistence") and not get_tree().has_meta("persistence_qa_active"):
