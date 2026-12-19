@@ -22,9 +22,9 @@ def sweep(part,spine,radii,fabric,crumple=.0,sides=24,start=X):
     part.face(rows[0][:-1],fabric,True);part.face(rows[-1][:-1],fabric)
 
 def v_offsets(t):
-    return np.array([-.005,-.015,.002,.011,.013])*t
+    return np.array([-.006,-.019,.000,.014,.017])*t
 
-def hand(part,p,sign,at,direction,thumb,forearm):
+def hand(part,p,sign,at,direction,thumb,forearm,arm,rolled):
     palm=mat('Fingers','B07953',.68)
     side='l-' if sign>0 else 'r-'
     get=lambda name:joint(p,side+name)
@@ -35,11 +35,15 @@ def hand(part,p,sign,at,direction,thumb,forearm):
     frame=basis(get('finger-3-1')-old,get('finger-2-1')-get('finger-5-1'))
     new=basis(direction,thumb)
     local=(p-old)@frame
-    pick=set(np.nonzero((p[:13380,0]*sign>.343)&(local[:13380,0]>-.054)&(np.linalg.norm(local[:13380,1:],axis=1)<.138))[0])
+    # Continue the open wrist loops all the way up the exposed forearm.
+    # The only cut, inside the sleeve, stays covered in both animation keys.
+    ulna=(get('elbow')-old)@frame
+    cut=ulna[0]*(.870 if rolled else .32)
+    pick=set(np.nonzero((p[:13380,0]*sign>.20)&(local[:13380,0]>cut)&(np.linalg.norm(local[:13380,1:],axis=1)<.097))[0])
     faces=[f for g,f in base()[1] if g=='body' and all(k in pick for k in f)]
     idx={}
     nails=set()
-    nail=mat('Keratin','BA8467',.57)
+    nail=mat('Keratin','AF7557',.64)
     # Use each phalanx's own span; narrowing the spaces between digits by
     # simply scaling the whole hand would also make the fingers too thin.
     suffix='.R' if sign<0 else '.L'
@@ -73,6 +77,13 @@ def hand(part,p,sign,at,direction,thumb,forearm):
         blend=ease(.038,-.022,q[0])
         orient=new if not blend else basis(unit(mix(direction,forearm,blend)),thumb)
         loc=at+orient@q
+        if local[i,0]<0.:
+            t=local[i,0]/ulna[0]
+            along=1.-t
+            tangent=arm(along+.002)-arm(along-.002)
+            radius=(local[i,1:]-t*ulna[1:])*(1.057+.052*ease(.21,.64,t))
+            skin=arm(along)+basis(tangent,thumb)@v(0.,*radius)
+            loc=mix(loc,skin,ease(0.,.121,t))
         if sign<0:
             # Let the curved tips meet the sloped plane of the ledger. Preserve
             # the relief of the knuckles instead of flattening them onto it.
@@ -81,7 +92,20 @@ def hand(part,p,sign,at,direction,thumb,forearm):
             rise=.006+.0029*(1.-ease(.70,.92,progress))
             if finger==0:rise+=.0012
             loc[2]=mix(loc[2],surface+rise+relief,amount*ease(.13,.67,progress))
-        idx[i]=part.add(loc,(.5+q[1]*5.25,.914-q[0]*4.56),(.5+.50*sign,1.))
+        # UV 0 follows the undeformed hand. In UV 1 store joint phase and the
+        # back of the hand, so skin folds follow each finger through both poses.
+        # Value 1.0 is reserved for the uninterrupted skin above the wrist.
+        phase=float(np.interp(local[i,0],a[:,0],[.24,.48,.72,.938]))
+        phase=mix(.045,phase,ease(.025,.077,local[i,0])*ease(.12,.84,amount))
+        back=ease(-.008,.009,relief)
+        # Rounded nail beds. Distance in each local phalanx gives a stable
+        # edge instead of tracing the triangular boundary of the material.
+        if phase>.63:
+            midline=float(np.interp(local[i,0],a[:,0],a[:,1]))
+            d=(local[i,1]-midline-.00065)/(.0042 if finger==4 else .00495)
+            bed=max(.0,.982-.447*d*d)*ease(.0016,.00335,relief) if finger else .23
+            back=mix(back,bed,ease(.63,.778,phase))
+        idx[i]=part.add(loc,(.5+local[i,1]*5.25,.914-local[i,0]*4.56),(phase,back))
     for f in faces:
         part.face([idx[i] for i in f],nail if sum(k in nails for k in f)>=3 else palm)
 
@@ -131,7 +155,6 @@ def articulation(points,start,hand_at,stop,elbow,wrist,active):
     return diff*t[:,None]
 
 def arms(p,wu,part,suit):
-    skin=mat('Fingers','B07953',.70)
     ranges=[]
     for side in [-1.,1.]:
         start=len(part.xyz)
@@ -145,6 +168,12 @@ def arms(p,wu,part,suit):
             wrist=v(.248 if wu else .254,.787 if wu else .86,.174 if wu else .119)
             direction=unit(v(-.082,-.954,.31));thumb=v(-.13,.06,.91)
         forearm=unit(wrist-elbow)
+        # The wrist starts to turn towards the book a little before the palm.
+        # Sweep the cuff on that same curve and leave a short exposed wrist.
+        axis=unit(mix(forearm,direction,.44 if active else .21))
+        def arm(t):
+            turn=(forearm-axis)*np.linalg.norm(wrist-elbow)
+            return mix(elbow,wrist,t)+turn*(1.-t)*ease(.37,.917,t)
         # Separate upper and lower cuffs interrupt the worn cloth folds at the wrist.
         top=shoulder+v(-.051*side,.057 if wu else .054,-.009)
         points=[top,shoulder+v(-.011*side,.017,0),mix(shoulder,elbow,.26),mix(shoulder,elbow,.55),
@@ -154,28 +183,29 @@ def arms(p,wu,part,suit):
             points.extend([mix(elbow,wrist,.27),mix(elbow,wrist,.33)])
             radii.extend([.072,.063])
         else:
-            points.extend([mix(elbow,wrist,.52),mix(elbow,wrist,.73),mix(elbow,wrist,.86),mix(elbow,wrist,.93)])
-            radii.extend([.069,.064,.061,.049])
+            points.extend([arm(t) for t in [.52,.685,.774,.811,.843]])
+            radii.extend([.063,.058,.052,.048,.041])
         samples=np.array(catmull([(*q,r) for q,r in zip(points,radii)],5))
         sweep(part,samples[:,:3],samples[:,3],suit.fabric,1.)
-        if wu:
-            bridge=[mix(elbow,wrist,t) for t in [.29,.395,.502,.653,.765,.85,.915,.969,1.]]
-            # Follow the palm at the last short section. A tapered curved
-            # wrist avoids the visible flat end cap on the hanging hand.
-            bridge.extend([wrist+direction*.010,wrist+direction*.019])
-            sweep(part,bridge,[.047,.048,.045,.038,.034,.031,.0275,.0247,.022,.019,.016],skin,0.)
-        left,right=(.15,.35) if wu else (.775,.958)
-        cuff=catmull([(*mix(elbow,wrist,t),(.068 if r==0 else .074) if wu else (.058 if r==0 else .064)) for t,r in
-                   [(left,0),(left+.012,1),(right-.014,1),(right,0)]],3)
-        sweep(part,np.array(cuff)[:,:3],np.array(cuff)[:,3],suit.fabric,.46)
-        for f in [left+.019,right-.018]:
-            q=mix(elbow,wrist,f)
-            sweep(part,[q-.0012*forearm,q+.0012*forearm],[.075 if wu else .065]*2,suit.strip)
+        left,right=(.15,.35) if wu else (.679,.853)
+        sizes=(.068,.074,.074,.068) if wu else (.056,.061,.053,.047)
+        cuff=catmull([(*arm(t),r) for t,r in zip([left,left+.012,right-.014,right],sizes)],4)
+        sweep(part,np.array(cuff)[:,:3],np.array(cuff)[:,3],suit.fabric,.35,32)
+        for t,r in zip([left+.019,right-.018],sizes[1:3]):
+            sweep(part,[arm(t-.004),arm(t+.004)],[r+.0012]*2,suit.strip,0.,32)
         if not wu:
-            q=mix(elbow,wrist,.969)
-            sweep(part,[q-.005*forearm,q+.008*forearm],[.052,.047],mat('Linen','DAC79E'))
+            linen=mat('Linen','DAC79E')
+            hem=[arm(t) for t in [.813,.855,.88,.905,.916,.923,.926]]
+            sweep(part,hem,[.040,.043,.042,.040,.038,.032,.020],linen,.23,32)
+            sweep(part,[arm(.891),arm(.899)],[.0418,.0413],suit.thread,0.,32)
+            # Cufflinks sit on the side of the sleeve, outside the palm.
+            base=arm(.788)
+            outward=unit(-X if active else X+Z*.7)
+            outward=unit(outward-axis*(axis@outward))
+            part.ellipsoid(base+outward*.055,v(.008,.008,.0035),mat('Bakelite','302D27',.32),
+                           axis=axes(outward,axis),n=16,m=9)
         hand_at=len(part.xyz)
-        hand(part,p,side,wrist,direction,thumb,forearm)
+        hand(part,p,side,wrist,direction,thumb,axis,arm,wu)
         ranges.append((start,hand_at,len(part.xyz),elbow,wrist,active))
     pivot=ranges[0][3]
     binding=empty("Binding",pivot,part.parent,part.pivot)

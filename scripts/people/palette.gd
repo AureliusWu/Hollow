@@ -83,7 +83,7 @@ static func _finish(material: Material,id: String,keeper: bool) -> Material:
         leather.metallic_specular=.17
         leather.cull_mode = BaseMaterial3D.CULL_DISABLED
         return leather
-    if id == "Fingers":
+    if id in ["Fingers","Keratin"]:
         var skin := ShaderMaterial.new()
         skin.shader=HANDS
         skin.set_shader_parameter("face",WU if keeper else CHEN)

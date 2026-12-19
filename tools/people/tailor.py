@@ -152,8 +152,15 @@ class Coat:
                 piping(p,fold_edge,.00192,self.strip)
             button(p,f(.009,1.201,.022),.0069,self.thread)
         else:
-            p.surface(16,16,facing,linen)
-            piping(p,lambda u:facing(u,.99),.00142,self.strip)
+            # Fold the shirt in around the moving neck. The top of the bib
+            # is forward of the throat, so connect it to a curved inner band.
+            def roll(u,t):
+                a=(u-.5)*2.55
+                inside=v(.050*sin(a),1.440-.012*cos(a),.018+.040*cos(a))
+                return mix(facing(u,1.),inside,t)+Y*(.00185*sin(pi*t))-X*(.008*sin(a)*sin(pi*t))
+            p.surface(24,22,facing,linen)
+            p.surface(24,9,roll,linen)
+            piping(p,lambda u:roll(u,.34),.00089,self.thread)
         if not self.wu:
             band(p,lambda t:facing(.475,t)+.002*Z,lambda t:facing(.56,t)+.002*Z,linen)
             for s in [-1.,1.]:
