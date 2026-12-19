@@ -22,6 +22,7 @@ var last_zone := ""
 var capture_active := false
 const TEST_MOUSE := 717
 var external_motion := 0
+var interrupted_walks: Array[Dictionary] = []
 
 func _input(event: InputEvent) -> void:
     # A captured pointer also receives desktop motion while a Windows test runs.
@@ -221,7 +222,7 @@ func _report() -> void:
         return
     report.store_string(JSON.stringify({"version": ProjectSettings.get_setting("application/config/version"),
         "exported": not OS.has_feature("editor"), "display": DisplayServer.get_name(),
-        "ignored_desktop_motion": external_motion,
+        "ignored_desktop_motion": external_motion, "movement_represses": interrupted_walks,
         "device": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(),
         "resolution": str(get_tree().root.size), "walking_frames": _metrics(), "transitions": transitions, "method": "continuous WASD/mouse/key/GUI input; no teleports or evidence injection",
         "metres_walked": travelled, "walking_ticks": walking_ticks, "stages": stages}, "  "))
@@ -275,19 +276,28 @@ func _walk(at: Vector3) -> void:
     event.pressed = true
     Input.parse_input_event(event)
     var reached: bool = false
-    var released_early := false
+    var represses := 0
+    var last_press := 0
     var collision_name := ""
     for i in range(1100):
         var previous: Vector3 = actor.global_position
         await get_tree().physics_frame
         walking_ticks += 1
-        if i>2 and not Input.is_key_pressed(KEY_W) and not released_early:
-            released_early = true
-            print("PLAYER_INTERRUPTED: W released before target at ",actor.global_position, " focused=",get_window().has_focus())
         travelled += Vector2(actor.global_position.x - previous.x, actor.global_position.z - previous.z).length()
         if Vector2(actor.global_position.x - at.x, actor.global_position.z - at.z).length() < 0.28:
             reached = true
             break
+        # The OS can clear held keys when another application takes focus.
+        # Repeat the key press through normal input, never change velocity,
+        # aim or position. A wall and a continuously held key still time out.
+        if i - last_press > 5 and not Input.is_key_pressed(KEY_W) and represses < 2:
+            var interruption := {"tick": walking_ticks, "zone": game.current_zone,
+                "position": str(actor.global_position), "focused": get_window().has_focus()}
+            interrupted_walks.append(interruption)
+            print("PLAYER_INTERRUPTED: re-press W ", JSON.stringify(interruption))
+            Input.parse_input_event(event.duplicate())
+            last_press = i
+            represses += 1
     if not reached:
         for i in actor.get_slide_collision_count():
             var collision: KinematicCollision3D = actor.get_slide_collision(i)
@@ -300,7 +310,7 @@ func _walk(at: Vector3) -> void:
     await get_tree().process_frame
     if not reached:
         await _snap("blocked_walk")
-        _fail("Could not walk to " + str(at) + "; stopped at " + str(actor.global_position) + "; yaw=" + str(actor.rotation.y) + "; external_motion=" + str(external_motion) + "; released=" + str(released_early) + "; wall=" + collision_name)
+        _fail("Could not walk to " + str(at) + "; stopped at " + str(actor.global_position) + "; yaw=" + str(actor.rotation.y) + "; external_motion=" + str(external_motion) + "; represses=" + str(represses) + "; wall=" + collision_name)
 
 func _inspect(at: Vector3, expected: String) -> void:
     if failed:

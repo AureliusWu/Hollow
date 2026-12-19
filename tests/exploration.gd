@@ -106,8 +106,8 @@ func _run() -> void:
     var entry_point: Vector3 = actor.safe_position
     actor.global_position = Vector3(60, -10, 60)
     actor.velocity = Vector3(0, -70, 0)
-    actor.call("_physics_process", 0.0)
-    if actor.global_position.distance_to(entry_point) > 0.05 or actor.velocity.length() > 0.1:
+    actor.call("_physics_process", 1.0 / 60.0)
+    if not actor.global_position.is_equal_approx(entry_point) or not actor.velocity.is_zero_approx():
         _fail("Out-of-bounds recovery did not restore a safe zone entry")
         return
     # Test the visible perimeter through physics rays, including behind buildings.
