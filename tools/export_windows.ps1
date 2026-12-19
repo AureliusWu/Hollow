@@ -1,6 +1,6 @@
-# PowerShell 7 on a Windows machine with Vulkan support and the 4.7.2 templates.
-# Reserve headless mode for asset import. Baking core shaders needs Forward+.
-param([Parameter(Mandatory)][string] $Godot)
+# PowerShell 7 on a Windows machine with Vulkan support and 4.7.2 templates.
+# A headless import is safe. Baking the core shaders needs a Forward+ device.
+param([Parameter(Mandatory)][string] $Godot,[string] $MsvcTemplate)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $godotExe=(Get-Item -LiteralPath $Godot).FullName
@@ -8,11 +8,23 @@ $logs=Join-Path $root 'build/export-logs'
 $target=Join-Path $root 'build/package'
 [IO.Directory]::CreateDirectory($logs) | Out-Null
 [IO.Directory]::CreateDirectory($target) | Out-Null
+$runId=[guid]::NewGuid().ToString('N')
+$preset='"Windows Desktop"'
+if ($MsvcTemplate) {
+    $template=(Get-Item -LiteralPath $MsvcTemplate).FullName
+    $toolchain=Join-Path $root 'build/toolchain'
+    [IO.Directory]::CreateDirectory($toolchain) | Out-Null
+    $expected=Join-Path $toolchain 'windows-msvc.exe'
+    if ($template -ne $expected) { Copy-Item -LiteralPath $template -Destination $expected -Force }
+    if ((Get-FileHash -LiteralPath $template).Hash -ne (Get-FileHash -LiteralPath $expected).Hash) { throw 'Staged MSVC template differs' }
+    $preset='"Windows Desktop MSVC"'
+}
 
 function Invoke-HollowBuild {
-    param([string] $Stage,[string[]] $Options)
-    $stdout=Join-Path $logs ($Stage+'.out.log')
-    $stderr=Join-Path $logs ($Stage+'.err.log')
+    param([string] $Stage,[string[]] $Options,[int]$Attempt=0)
+    $name=if($Attempt){ "export-$runId-$Attempt" }else{ $Stage }
+    $stdout=Join-Path $logs ($name+'.out.log')
+    $stderr=Join-Path $logs ($name+'.err.log')
     $job=Start-Process -FilePath $godotExe -WorkingDirectory $root -ArgumentList $Options -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     if(-not $job.WaitForExit(900000)){
         $job.Kill($true)
@@ -20,15 +32,42 @@ function Invoke-HollowBuild {
     }
     $job.WaitForExit()
     $errors=Select-String -LiteralPath $stdout,$stderr -Pattern '(^|\s)ERROR:|SCRIPT ERROR:|Parse Error:'
+    # Official MinGW builds can fail during concurrent Vulkan compilation.
+    # Only retry the specific Windows exit code. A script or parse error is
+    # always terminal. Never use output from a terminated process.
+    if ($Attempt -in 1,2 -and $job.ExitCode -eq -1073740940 -and -not $errors) {
+        Write-Warning "Godot exited with 0xC0000374. Discarding attempt $Attempt. Diagnostics in $logs/$name.*.log"
+        return $false
+    }
     if ($job.ExitCode -ne 0 -or $errors) {
         $errors | Select-Object -First 10 | Out-Host
-        throw "Godot $Stage failed ($($job.ExitCode)). See $logs"
+        throw "Godot $name failed ($($job.ExitCode)). See $logs"
     }
-    if ($Stage -eq 'export' -and -not (Select-String -LiteralPath $stdout -Pattern 'Vulkan .*Forward\+')) {
+    if ($Attempt -and -not (Select-String -LiteralPath $stdout -Pattern 'Vulkan .*Forward\+')) {
         throw 'The exporter did not initialise Vulkan Forward+.'
     }
-    Write-Output "OK $Stage $([math]::Round(($job.ExitTime-$job.StartTime).TotalSeconds,1)) s"
+    Write-Host "OK $name $([math]::Round(($job.ExitTime-$job.StartTime).TotalSeconds,1)) s"
+    return $true
 }
-Invoke-HollowBuild -Stage 'import' -Options @('--headless','--path','.','--editor','--import')
-Invoke-HollowBuild -Stage 'export' -Options @('--path','.','--audio-driver','Dummy','--rendering-method','forward_plus','--rendering-driver','vulkan','--export-release','"Windows Desktop"','build/package/Game2.exe')
-& (Join-Path $PSScriptRoot 'verify_bake.ps1') -Path (Join-Path $target 'Game2.pck')
+
+$null=Invoke-HollowBuild -Stage 'import' -Options @('--headless','--path','.','--editor','--import')
+foreach ($attempt in 1..3) {
+    $relative="build/export-stage/$runId-$attempt"
+    $stageDir=Join-Path $root $relative
+    [IO.Directory]::CreateDirectory($stageDir) | Out-Null
+    $flags=@('--path','.','--audio-driver','Dummy','--rendering-method','forward_plus','--rendering-driver','vulkan','--export-release',$preset,"$relative/Game2.exe")
+    if (-not (Invoke-HollowBuild -Stage 'export' -Options $flags -Attempt $attempt)) { continue }
+    $app=Get-Item -LiteralPath (Join-Path $stageDir 'Game2.exe')
+    $version=(Select-String -LiteralPath (Join-Path $root 'project.godot') -Pattern '^config/version="([0-9.]+)"$').Matches.Groups[1].Value
+    if (!$version -or $app.VersionInfo.ProductVersion -ne "$version.0") { throw 'Export version mismatch' }
+    & (Join-Path $PSScriptRoot 'verify_bake.ps1') -Path (Join-Path $stageDir 'Game2.pck')
+    foreach ($file in 'Game2.exe','Game2.pck') {
+        $source=Join-Path $stageDir $file
+        $destination=Join-Path $target $file
+        Copy-Item -LiteralPath $source -Destination $destination -Force
+        if ((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) { throw "Failed to stage $file" }
+    }
+    Write-Host "WINDOWS_EXPORT_OK: $version $preset ($runId, attempt $attempt)"
+    return
+}
+throw 'No complete Windows export'
