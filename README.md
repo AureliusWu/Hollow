@@ -60,6 +60,7 @@ Windows 发行包有两种。ZIP 版完整解压后双击 `Hollow.exe`，把 `Ho
 
 从 [Godot 4.7.2 Standard](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) 打开 [project.godot](project.godot) 后按 F5。Windows 导出须安装同版本模板。字体子集随仓库提供，可直接导入。
 
+- [2.0 重构取舍、完整实机路线、性能与封装校验](docs/VALIDATION-2.0.md)
 - [复现 Windows 构建、安装与输入测试](docs/WINDOWS.md)
 - [场景与立绘资产清单、提示词和文件校验值](docs/art/prompts.json)
 - [第一轮封装与实机分析](docs/WINDOWS-PLAYTEST.md) 和 [1.0 验收记录](docs/VALIDATION-1.0.md)
