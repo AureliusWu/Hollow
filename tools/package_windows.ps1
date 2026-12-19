@@ -8,6 +8,7 @@ $source = Join-Path (Get-Location) 'build/package'
 $binary = Get-Item -LiteralPath (Join-Path $source 'Game2.exe')
 if ($binary.VersionInfo.ProductVersion -ne "$version.0") { throw 'Export does not match project.godot' }
 if (-not (Test-Path -LiteralPath (Join-Path $source 'Game2.pck'))) { throw 'Missing PCK' }
+& (Join-Path $PSScriptRoot 'verify_bake.ps1') -Path (Join-Path $source 'Game2.pck')
 & $Godot --headless --path . --script res://tools/licenses.gd | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Engine license export failed' }
 $folder = "Hollow-$version-Windows-x64"
