@@ -4,6 +4,9 @@ extends Node
 const Landmarks = preload("res://scripts/landmarks.gd")
 const CUES := {
     "letter": preload("res://assets/sound/letter.ogg"),
+    "tins": preload("res://assets/sound/tins.ogg"),
+    "brass": preload("res://assets/sound/brass.ogg"),
+    "coil": preload("res://assets/sound/coil.ogg"),
     "darkroom": preload("res://assets/sound/darkroom.ogg"),
     "ferryman": preload("res://assets/sound/ferryman.ogg"),
     "classroom": preload("res://assets/sound/classroom.ogg"),
@@ -104,7 +107,8 @@ func enter(area: String, eerie: bool, resolved: bool) -> void:
     settled = resolved
     var next := ""
     if not resolved and not seen.has(area):
-        next = {"school": "classroom", "ferry": "ferryman", "studio": "darkroom"}.get(area, "")
+        next = {"school":"classroom","ferry":"ferryman","studio":"darkroom",
+            "shop":"tins","post":"brass","radio":"coil"}.get(area,"")
         if not next.is_empty():
             seen[area] = true
     if area == "street" and not resolved and not eerie and not seen.has("pa"):

@@ -229,7 +229,7 @@ func _listening() -> void:
 func _credits() -> void:
     stage = "credits"
     var body := _open("旧梦乡    /    广播里的人")
-    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n一段 2003 年留下的录音，一条没来得及播出的消息。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n场景和声音   /   Godot 4.7.2，程序建模与合成环境声\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
+    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n一段 2003 年留下的录音，一条没来得及播出的消息。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n模型和场景   /   Blender、Godot 4.7.2。头、颈及双手使用 MakeHuman Community 的 CC0 核心数据\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第一、二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
     note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     note.focus_mode = Control.FOCUS_ALL
     var back := Button.new()

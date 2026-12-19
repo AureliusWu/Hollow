@@ -51,7 +51,7 @@ func play_zone(new_zone: String) -> void:
 # player reads the arrival page. The worker never touches scenes or live audio.
 static func _prepare(first: String) -> Dictionary:
     var bank := {}
-    for area in ["shop", "school", "radio", "ferry", "shrine", "street", "studio"]:
+    for area in ["post","shop", "school", "radio", "ferry", "shrine", "street", "studio"]:
         if area != first:
             bank[area] = _make_clip(area, LOOP_SECONDS, true)
     for cue in ["tape_leader", "tape_line", "tape_echo", "tape_stop"]:
@@ -137,6 +137,17 @@ func effect(kind: String) -> void:
     foley_player.volume_db = -15.0 if kind.begins_with("shoe") or kind.begins_with("board") else -10.0
     _start(foley_player)
 
+func relay(bits: Array) -> void:
+    if bits.is_empty() or bits.size()>3:
+        return
+    var key := "relay"+str(bits)
+    if not foley.has(key):
+        foley[key]=preload("res://scripts/sound/relay.gd").render(bits)
+    event_player.stop()
+    event_player.stream=foley[key]
+    event_player.volume_db=-6.
+    _start(event_player)
+
 func knocks(shift: int) -> void:
     # Two recordings of the same impacts. Match the exact scope markers.
     var key := "knock_" + str(shift)
@@ -181,6 +192,19 @@ static func _make_clip(kind: String, seconds: float, loop: bool) -> AudioStreamW
                 # Waves washing against timber and rain tapping the iron awning.
                 sound = (0.29 + 0.14 * sin(3.35 * t) + 0.09 * sin(1.51 * t)) * noise_state
                 sound += 0.032 * rng.randf_range(-1, 1) * pow(maxf(sin(6.0 * t), 0.0), 4)
+            "post":
+                # Slow fan and a rain leak hitting the metal sill.
+                var beat := fmod(t+.153,2.)
+                sound=.19*noise_state+.028*sin(TAU*50.*t)*(.82+.18*sin(PI*t))
+                sound+=.42*noise_state*exp(-43.*beat)
+            "plug", "paper_cut", "open_line":
+                var strike := .029 if kind=="plug" else .053
+                var force := exp(-92.*absf(t-strike))+.56*exp(-69.*absf(t-strike-.073))
+                sound=(.81*noise_state+.128*sin(875.*t))*force
+                if kind=="paper_cut":
+                    sound+=.46*noise_state*exp(-18.*absf(t-.103))
+                elif kind=="open_line":
+                    sound+=.29*rng.randf_range(-1.,1.)*sin(PI*t/seconds)
             "dial":
                 var delta := absf(t - 0.051)
                 sound = (0.53 * rng.randf_range(-1.0, 1.0) + 0.20 * noise_state) * exp(-152.0 * delta)

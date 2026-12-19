@@ -41,6 +41,7 @@ func school() -> void:
 func shop_questions() -> void:
     await _walk(-2.65,1.92)
     await run._inspect(L.SHOP_WITNESS + Vector3(0,1.42,0),"npc_shop")
+    await _talk("回铃 · 认一认",true)
     await _talk("出示账本",true)
     await _talk("出示日历",true)
     await _press("出示两张相纸")
@@ -55,6 +56,7 @@ func shop_questions() -> void:
 func radio_questions() -> void:
     await _walk(3.28,2.54)
     await run._inspect(Vector3(3.35,1.42,0.5),"npc_radio")
+    await _talk("回铃 · 请看",true)
     await _talk("出示练声簿",true)
     await _talk("出示停播通知",false)
     await _walk(0,1.5)
@@ -138,6 +140,8 @@ func finish(paper: bool) -> void:
     await run._inspect(L.PUBLIC_PHONE,"public_phone")
     await run._snap("27_letter")
     await _press("继续")
+    if paper:
+        await run.wires.after_ending()
     await _walk(-3.84,14.0)
     await run._look(L.STREET_POSTER)
     await run._snap("28_notice")

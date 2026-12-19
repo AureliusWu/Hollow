@@ -1,5 +1,6 @@
 extends RefCounted
 ## Stable save IDs. Keep first-hand records distinct from witness testimony.
+const Circuit = preload("res://scripts/lines/circuit.gd")
 const Roll = preload("res://scripts/darkroom/roll.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const ReturnFile = preload("res://scripts/case/return_file.gd")
@@ -91,5 +92,14 @@ const ENTRIES := {
     "patch_link": Roll.RECORDS["patch_link"],
     "hand_link": Roll.RECORDS["hand_link"],
     "coat_route": Roll.RECORDS["coat_route"],
-    "coat_account": Roll.RECORDS["coat_account"]
+    "coat_account": Roll.RECORDS["coat_account"],
+    "wire_order": Circuit.RECORDS["wire_order"],
+    "wire_tag": Circuit.RECORDS["wire_tag"],
+    "wire_shop": Circuit.RECORDS["wire_shop"],
+    "wire_radio": Circuit.RECORDS["wire_radio"],
+    "wire_strip": Circuit.RECORDS["wire_strip"],
+    "wire_patch": Circuit.RECORDS["wire_patch"],
+    "wire_limit": Circuit.RECORDS["wire_limit"],
+    "wire_home": Circuit.RECORDS["wire_home"],
+    "wire_desk": Circuit.RECORDS["wire_desk"]
 }

@@ -1,6 +1,7 @@
 extends RefCounted
 ## The return slip is a second chain of proof. "finished" retains its legacy
 ## meaning: the four-clue timeline, not the decision about correcting the record.
+const Circuit = preload("res://scripts/lines/circuit.gd")
 const Roll = preload("res://scripts/darkroom/roll.gd")
 const L = preload("res://scripts/landmarks.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
@@ -24,11 +25,11 @@ const REQUIREMENTS := {
     "last_letter": ["broadcast_crosscheck", "ledger_crosscheck", "voice_boundary", "notice_crosscheck", "ritual_boundary"]
 }
 const ZONES := {"street": "怀声镇", "shop": "吉祥小卖部", "radio": "旧广播站",
-    "school": "怀声镇小学", "shrine": "怀声祠", "ferry": "河埠候船室", "studio": "红星照相馆"}
+    "school": "怀声镇小学", "shrine": "怀声祠", "ferry": "河埠候船室", "studio": "红星照相馆", "post": "邮政所线务间"}
 const DOORS := {"shop": L.SHOP_DOOR, "radio": L.RADIO_DOOR, "school": L.SCHOOL_DOOR,
-    "shrine": L.SHRINE_DOOR, "ferry": L.FERRY_DOOR, "studio": L.STUDIO_DOOR}
+    "shrine": L.SHRINE_DOOR, "ferry": L.FERRY_DOOR, "studio": L.STUDIO_DOOR, "post": L.POST_DOOR}
 const EXITS := {"shop": L.SHOP_EXIT, "radio": L.RADIO_EXIT, "school": L.SCHOOL_EXIT,
-    "shrine": L.SHRINE_EXIT, "ferry": L.FERRY_EXIT, "studio": L.STUDIO_EXIT}
+    "shrine": L.SHRINE_EXIT, "ferry": L.FERRY_EXIT, "studio": L.STUDIO_EXIT, "post": L.POST_EXIT}
 const CASE_RECORDS := {
     "ferry_manifest": {
         "name": "渡口夜航登记",
@@ -96,7 +97,7 @@ static func validate_ids(ids: Array, timeline: bool) -> Array:
             result.erase(id)
         else:
             valid[id] = true
-    return Roll.validate(result)
+    return Circuit.validate(Roll.validate(result))
 
 static func _task(zone: String, at: Vector3, title: String, detail: String) -> Dictionary:
     return {"zone": zone, "at": at, "name": title, "detail": detail}
@@ -149,6 +150,10 @@ static func chapter(found: Dictionary, timeline: bool) -> String:
 
 static func epilogue_notes(found: Dictionary) -> String:
     var lines: Array[String] = []
+    if found.has("wire_home"):
+        lines.append("小卖部的玻璃罐旁多了张纸条。听到回铃的人，请记得去给等船的人捎个信。")
+    elif found.has("wire_desk"):
+        lines.append("试线副联留在控制台边。广播站的最后一笔值班记录，写的是值班员自己的名字。")
     if found.has("coat_account"):
         lines.append("第二天，门口那件雨衣翻过来晾了。白布签缝在外面，每个路过的人都读得到。")
     if found.has("identity_check") or found.has("ledger_crosscheck"):

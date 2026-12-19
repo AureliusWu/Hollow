@@ -35,8 +35,15 @@ func build(preferences: RefCounted, close: Callable) -> void:
     if not player.has_output:
         guide = "未检测到声音输出设备。接好音箱或耳机后重启游戏。"
     Ink.label(self,guide,14,Ink.DANGER if silent or not player.has_output else Ink.MUTED)
+    var rack := GridContainer.new()
+    rack.columns=2
+    rack.add_theme_constant_override("h_separation",8)
+    rack.add_theme_constant_override("v_separation",5)
+    add_child(rack)
     for i in Reel.TRACKS.size():
-        var row := _key(self,"",player.choose.bind(i))
+        var row := _key(rack,"",player.choose.bind(i))
+        row.custom_minimum_size.y=40
+        row.add_theme_font_size_override("font_size",15)
         row.alignment = HORIZONTAL_ALIGNMENT_LEFT
         row.accessibility_name = str(Reel.TRACKS[i][0])
         var duration := Ink.label(row,Reel.clock(Reel.TRACKS[i][2].get_length()),14,Ink.MUTED)
@@ -65,7 +72,7 @@ func _refresh() -> void:
     for i in rows.size():
         var row := rows[i]
         var mark := player.current == i
-        row.text = "%02d      "%[i+1]+str(Reel.TRACKS[i][0])+("     ·     当前" if mark else "")
+        row.text = "%02d     "%[i+1]+str(Reel.TRACKS[i][0])+("   ·   当前" if mark else "")
         row.add_theme_color_override("font_color",Ink.GOLD if mark else Ink.TEXT)
     face.queue_redraw()
 

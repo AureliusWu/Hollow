@@ -49,6 +49,7 @@ func interview(person: String) -> void:
                 label += " · 已记录"
             game._add_button(stack, label, game._present_evidence.bind(person, str(item["id"])))
     game.darkroom.interview(stack,person)
+    game.lines.interview(stack,person)
     game._add_button(stack, "结束问话", game._close_modal)
 
 func interview_topic(person: String, topic_id: String) -> void:

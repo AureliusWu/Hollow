@@ -1,6 +1,8 @@
 extends Node3D
 const Interiors = preload("res://scripts/sets/interiors.gd")
 const Monsoon = preload("res://scripts/sets/monsoon.gd")
+const PostOffice = preload("res://scripts/sets/post_office.gd")
+const Rig = preload("res://scripts/sets/line_hardware.gd")
 const Studio = preload("res://scripts/sets/photo_studio.gd")
 const Puddle = preload("res://scripts/sets/puddle.gd")
 const Characters = preload("res://scripts/characters.gd")
@@ -23,10 +25,12 @@ var reduced := false
 var found := {}
 var quality := 1
 var deck: TapeDeck
+var bench: Rig
 
 func build_zone(zone: String) -> void:
     current_zone = zone
     deck = null
+    bench = null
     for child in get_children():
         remove_child(child)
         child.queue_free()
@@ -42,6 +46,12 @@ func build_zone(zone: String) -> void:
             _build_shrine()
         "school":
             _build_school()
+        "post":
+            bench = PostOffice.build(self,found,haunted and resolution.is_empty(),reduced,quality)
+            _spot("exit","返回旧街",Landmarks.POST_EXIT)
+            _spot("wire_order","阅读试线单",Landmarks.SERVICE_CARD)
+            _spot("punch","操作打孔机",Landmarks.WIRE_PUNCH)
+            _spot("patch","查看回铃试验台",Landmarks.PATCH_PANEL)
         "studio":
             Studio.build(self,found,reduced)
             _spot("exit", "返回旧街", Landmarks.STUDIO_EXIT)
@@ -57,6 +67,13 @@ func build_zone(zone: String) -> void:
             push_error("Unknown zone: " + zone)
     if zone in ["shop", "school", "radio", "ferry"]:
         Interiors.dress(self,zone,haunted and resolution.is_empty(),reduced,quality)
+    show_receipt()
+
+func show_receipt() -> void:
+    if has_node("LeftReceipt"):
+        return
+    if (current_zone=="shop" and found.has("wire_home")) or (current_zone=="radio" and found.has("wire_desk")):
+        PostOffice.leave_receipt(self,current_zone=="shop")
 
 func _spot(id: String, name: String, pos: Vector3, body: CollisionObject3D = null) -> void:
     var entry := {"id": id, "name": name, "position": pos}
@@ -76,6 +93,9 @@ func _build_street() -> void:
     FerrySet.facade(get_node("TownSet"))
     OldStreet.build(get_node("TownSet"), haunted and resolution.is_empty(), resolution)
     Studio.front(get_node("TownSet"))
+    PostOffice.facade(get_node("TownSet"),found)
+    PostOffice.tag(get_node("TownSet"))
+    _spot("enter_post","进入邮政所线务间",Landmarks.POST_DOOR)
     Monsoon.dress(get_node("TownSet"),haunted and resolution.is_empty(),not resolution.is_empty(),reduced,found.has("coat_account"))
     _spot("enter_studio", "进入红星照相馆", Landmarks.STUDIO_DOOR)
     _spot("raincoat", "检查檐下的红雨衣", Landmarks.RAINCOAT)

@@ -1,4 +1,4 @@
-"""Render the seven in-game performances as a separate 24-bit FLAC album.
+"""Render the ten in-game performances as a separate 24-bit FLAC album.
 
 python -B tools/sound/album.py build/album
 The input is the 1804 notation used by render.py. No Ogg is transcoded.
@@ -11,7 +11,7 @@ from sys import argv
 import numpy as np
 import soundfile as sf
 
-from render import CUES, JASMINE, HZ, OUT, master, perform
+from render import CUES, JASMINE, AIR_I, HZ, OUT, master, perform
 
 ROOT = OUT.parents[1]
 ALBUM = "旧梦乡 · 广播里的人"
@@ -21,6 +21,9 @@ TITLES = [
     ("classroom", "空课桌"),
     ("darkroom", "红灯下的两张相纸"),
     ("ferryman", "三号船"),
+    ("tins", "柜边的灯"),
+    ("brass", "檐下的回铃"),
+    ("coil", "空着的一栏"),
     ("after_rain", "雨停以前"),
     ("carbon", "复写纸"),
 ]
@@ -30,16 +33,18 @@ def album(folder):
     folder.mkdir(parents=True, exist_ok=False)
     playlist = ["#EXTM3U"]
     notes = [
-        ALBUM + "    /    七段演奏",
+        ALBUM + "    /    十段演奏",
         "",
         "中国传统曲调。谱本出自 John Barrow，Travels in China，伦敦，1804 年，第六章。",
         "第 316 页  Moo-Lee-Wha   /   茉莉花",
         "https://www.gutenberg.org/files/28729/28729-h/images/i_mooleewha.png",
+        "第 318 页  Chinese Popular Airs, No. I   /   中国流行曲，第一首",
+        "https://www.gutenberg.org/files/28729/28729-h/images/ipopair1.png",
         "第 318 页  Chinese Popular Airs, No. II   /   中国流行曲，第二首",
         "https://www.gutenberg.org/files/28729/28729-h/images/ipopair2.png",
         "",
-        "按两份公版谱图录入并重新配器、合成演奏。曲名取自游戏场景。",
-        "44.1 kHz，24 位 FLAC。第 2 段模拟街头喇叭，保留单声道，其余六段为立体声。",
+        "按三份公版谱图录入并重新配器、合成演奏。曲名取自游戏场景。",
+        "44.1 kHz，24 位 FLAC。第 2 段模拟街头喇叭，保留单声道，其余九段为立体声。",
         "曲序与游戏内的配乐试听一致。不含雨声、对白或剧情音效。封面使用 OpenAI 内置图像生成工具制作。",
         "",
     ]
@@ -47,7 +52,7 @@ def album(folder):
     for i, (key, title) in enumerate(TITLES, 1):
         spec = CUES[key]
         tune, begin, end = spec[:3]
-        source = "茉莉花" if tune is JASMINE else "中国流行曲 · 第二首"
+        source = "茉莉花" if tune is JASMINE else ("中国流行曲 · 第一首" if tune is AIR_I else "中国流行曲 · 第二首")
         bars = f"{source}  {begin+1}–{end} 小节"
         mix = master(perform(key, spec))
         duration = len(mix) / HZ

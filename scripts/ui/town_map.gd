@@ -12,6 +12,7 @@ var yaw := 0.0
 var task := {}
 var collected := {}
 const VISITS := {
+    "post": ["wire_order","wire_strip","wire_patch","wire_limit"],
     "studio": ["lab_envelope", "quay_print", "threshold_print", "patch_link", "hand_link", "coat_route"],
     "shop": ["ledger", "calendar", "shop_testimony", "shop_door_account", "calendar_testimony", "coat_account"],
     "school": ["school_register", "school_notebook"],
@@ -86,10 +87,13 @@ func _draw() -> void:
         if top:
             x = middle - 75
         var box_y := p.y
-        if key == "studio":
-            box_y += 7 if mini else 6
-        elif key == "radio":
-            box_y -= 4 if mini else 0
+        if key in ["radio","studio","post","school"]:
+            # The two new neighbouring doors share one arcade. Allocate four
+            # distinct labels and connect each to its exact endpoint.
+            var row := ["radio","studio","post","school"].find(key)
+            var available := size.y-(63 if mini else 90)
+            var dy := minf(48.,available/4.45) if not mini else minf(32.,available/4.55)
+            box_y=size.y-(77 if mini else 95)-(3-row)*dy
         elif key == "shop":
             box_y -= 4 if mini else 2
         var at := Rect2(x, box_y - (14 if mini else (28 if top else 21)), 150, 28 if mini else 41)
@@ -104,10 +108,10 @@ func _draw() -> void:
         draw_rect(at, color if next or current else Color("f0ddb7"))
         draw_rect(at, color, false, 1.2)
         var pen := Ink.PAPER if current or next else ink
-        draw_string(Ink.TITLE, at.position + Vector2(9, 20 if mini else 26), Case.ZONES[key], 0, -1, 17, pen)
+        draw_string(Ink.TITLE, at.position + Vector2(9, 20 if mini else 26), "邮政所" if key=="post" else Case.ZONES[key], 0, -1, 17, pen)
         draw_string(Ink.BODY, at.position + Vector2(109, 20 if mini else 25), "%d/%d" % [count, VISITS[key].size()], 0, -1, 14, pen)
         if not top:
-            var start := Vector2(at.position.x if right else at.end.x, p.y)
+            var start := Vector2(at.position.x if right else at.end.x, at.get_center().y)
             draw_line(start, p, color, 1.5)
             draw_circle(p, 4.0, color, true, -1, true)
     for item in [[L.STREET_POSTER, "告示栏", "poster"], [L.PUBLIC_PHONE, "公用电话", "phone_whisper"], [L.RAINCOAT, "雨衣", "raincoat"]]:

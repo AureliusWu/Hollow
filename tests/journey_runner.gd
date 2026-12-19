@@ -5,6 +5,7 @@ const Landmarks = preload("res://scripts/landmarks.gd")
 var output_dir := "res://build/player-journey"
 var full_case := false
 var paper_outcome := false
+var wires = preload("res://tests/line_route.gd").new(self)
 var extension = preload("res://tests/case_route.gd").new(self)
 var game: Node3D
 var actor: CharacterBody3D
@@ -70,7 +71,9 @@ func _run() -> void:
     await _key(KEY_H)
     if full_case:
         await extension.school()
+        await wires.tag()
         await extension.studio()
+        await wires.order()
     await _walk(Vector3(-2.7, 0, 4))
     await _inspect(Vector3(-4.85, 1.2, 4), "enter_shop")
     await _snap("03_shop_arrival")
@@ -139,6 +142,8 @@ func _run() -> void:
     await _inspect(Vector3(-2.8, 1.25, 5.6), "exit")
     await _snap("08_street_echo")
     await _click("继续", true)
+    if full_case:
+        await wires.wiring(paper_outcome)
     await _walk(Vector3(2, 0, 16.4))
     await _inspect(Vector3(4.42, 1.5, 16.4), "public_phone")
     await _click("继续", true)
@@ -178,7 +183,8 @@ func _run() -> void:
         if failed:
             return
         var goal := "end_paper" if paper_outcome else "end_air"
-        if not game.finished or not game.collected.has(goal) or not game.collected.has("last_letter") or game.collected.size() != game.EVIDENCE.size() - 1:
+        var delivered := "wire_desk" if paper_outcome else "wire_home"
+        if not game.finished or not game.collected.has(goal) or not game.collected.has("last_letter") or not game.collected.has(delivered) or game.collected.size() != game.EVIDENCE.size()-2:
             _fail("Not all obtainable evidence was earned: " + str(game.collected.keys()))
             return
         if not fast:

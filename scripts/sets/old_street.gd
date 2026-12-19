@@ -202,7 +202,7 @@ static func _alley(parent: Node3D) -> void:
     for i in 3:
         var shelter := P.group(parent,"",Vector3(8.015,0,-0.2+i*3.18),-PI/2)
         P.box(shelter,Vector3(0,1.92,-1.76),Vector3(3.17,3.84,3.47),Color("757b67"),"plaster",true)
-        if i != 0:
+        if i == 1:
             P.box(shelter,Vector3(0,1.26,0.065),Vector3(2.65,2.50,0.14),Color("545950"),"steel")
             for y in 12:
                 P.box(shelter,Vector3(0,0.12+y*0.21,0.162),Vector3(2.66,0.032,0.036),P.STEEL,"steel")

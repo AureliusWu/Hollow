@@ -2,8 +2,9 @@ extends RefCounted
 ## Validated staging with rollback and a last-known-good investigation backup.
 ## The .pending file is never considered committed when loading.
 const ReturnFile = preload("res://scripts/case/return_file.gd")
-const CURRENT := "user://case01-v2.json"
-const PREVIOUS := "user://case01-v1.json"
+const CURRENT := "user://case01-v3.json"
+const PREVIOUS := "user://case01-v2.json"
+const FIRST := "user://case01-v1.json"
 const LEGACY := "user://case01-save.json"
 const COPIES := ["", ".rollback", ".previous", ".previous.rollback"]
 var evidence_ids: Array
@@ -53,12 +54,14 @@ func _read(path: String) -> Dictionary:
 
 # Versioned chains are read-only sources. An explicit restart or a damaged
 # newer record always takes precedence over resuming an obsolete investigation.
-static func read_path(current: String = CURRENT, legacy: String = PREVIOUS, oldest: String = "") -> String:
-    var candidates := [current, legacy]
-    if oldest != "":
-        candidates.append(oldest)
-    elif current == CURRENT and legacy == PREVIOUS:
-        candidates.append(LEGACY)
+static func read_path(current: String = CURRENT, previous: String = PREVIOUS, first: String = "", legacy: String = "") -> String:
+    var candidates := [current,previous]
+    if first!="":
+        candidates.append(first)
+        if legacy!="":
+            candidates.append(legacy)
+    elif current==CURRENT and previous==PREVIOUS:
+        candidates.append_array([FIRST,LEGACY])
     for path in candidates:
         for suffix in COPIES:
             if FileAccess.file_exists(path + suffix):

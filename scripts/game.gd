@@ -14,6 +14,7 @@ const Inquiry = preload("res://scripts/inquiry.gd")
 const Atmosphere = preload("res://scripts/sets/atmosphere.gd")
 const Reconstruction = preload("res://scripts/case/reconstruction.gd")
 const Archive = preload("res://scripts/ui/evidence/archive.gd")
+const Lines = preload("res://scripts/lines/investigation.gd")
 const Darkroom = preload("res://scripts/darkroom/investigation.gd")
 const CaseSequence = preload("res://scripts/case/return_investigation.gd")
 const Scope = preload("res://scripts/ui/oscilloscope.gd")
@@ -55,6 +56,7 @@ var resume_zone := "street"
 var page := ""
 var normal_session := false
 var continuation: CaseSequence
+var lines: Lines
 var darkroom: Darkroom
 var archive: Archive
 var reconstruction: Reconstruction
@@ -114,6 +116,7 @@ func _ready() -> void:
         options.apply_to_window(get_window(), true)
     continuation = CaseSequence.new(self)
     darkroom = Darkroom.new(self)
+    lines = Lines.new(self)
     notebook = Journal.new(self)
     interview = WitnessInterview.new(self)
     menu_pages = MenuPages.new(self)
@@ -171,6 +174,7 @@ func _resize_ui() -> void:
     conversation_stage.reframe()
 
 func _begin_modal(heading: String, witness_panel: bool = false, wide := false, plate := "") -> VBoxContainer:
+    lines.close()
     player.reset_lens()
     hud.visible = true
     if not witness_panel:
@@ -207,6 +211,7 @@ func _message(title: String, content: String, plate := "") -> void:
     _add_button(stack, "继续", Callable(self, "_close_modal"))
 
 func _close_modal() -> void:
+    lines.close()
     inquiry_thread = ""
     inquiry_pair.clear()
     conversation_stage.finish()
@@ -286,8 +291,8 @@ func _track_location(key: String) -> void:
     _update_navigation()
 
 func tracked_goal() -> Dictionary:
-    if map_pin.get("key","") == "roll":
-        map_pin = FieldRoutes.choose("roll",collected,finished)
+    if map_pin.get("key","") in ["roll","wire","wire_station"]:
+        map_pin = FieldRoutes.choose(str(map_pin.key),collected,finished)
     if not map_pin.is_empty():
         if collected.has(map_pin.watch) or (map_pin.watch == "" and map_pin.zone == current_zone and current_zone != "street"):
             map_pin.clear()
@@ -367,6 +372,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
                     "school": spawn = Landmarks.SCHOOL_RETURN
                     "ferry": spawn = Landmarks.FERRY_RETURN
                     "studio": spawn = Landmarks.STUDIO_RETURN
+                    "post": spawn = Landmarks.POST_RETURN
             player.global_position = spawn
         _:
             player.global_position = Vector3(0, 1.01, 3.1)
@@ -375,7 +381,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
     player.rotation.y = 0
     if zone == "street" and previous == "shrine" and not initial:
         player.rotation.y = PI
-    elif zone == "street" and previous in ["shop", "radio", "school", "ferry", "studio"] and not initial:
+    elif zone == "street" and previous in ["shop", "radio", "school", "ferry", "studio", "post"] and not initial:
         player.rotation.y = -PI * 0.5 if previous in ["shop", "ferry"] else PI * 0.5
     eye.rotation = Vector3.ZERO
     _update_location_label()
@@ -438,7 +444,7 @@ func _process(_delta: float) -> void:
     if hud == null:
         return
     _update_navigation()
-    sound.listen(tape_active or page == "sync" or page == "tape", modal.visible and not sound.settled)
+    sound.listen(tape_active or page in ["sync","tape","wire_cut","wire_board"], modal.visible and not sound.settled)
     if world.deck != null:
         world.deck.running = tape_active or page == "sync"
     if player.can_move and player.is_on_floor() and not modal.visible:
@@ -459,7 +465,13 @@ func _process(_delta: float) -> void:
         hint = "核对磁带 B 面" if not collected.has("return_verified") else "查看广播控制台"
     if focus_id == "public_phone" and ReturnFile.allowed("last_letter", collected, finished) and not collected.has("last_letter"):
         hint = "打开退币口"
-    hud.set_focus(hint, collected.has(focus_id))
+    if focus_id=="public_phone" and map_pin.get("watch")=="wire_tag":
+        hint="寻找公话铜牌"
+    if focus_id=="punch" and collected.has("wire_strip"):
+        hint="查看打孔纸带"
+    if focus_id=="patch" and collected.has("wire_patch"):
+        hint="核对接线副联"
+    hud.set_focus(hint,collected.has(focus_id) or (focus_id=="punch" and collected.has("wire_strip")) or (focus_id=="patch" and collected.has("wire_limit")))
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_FOCUS_OUT and normal_session and is_node_ready() and is_inside_tree() and not modal.visible:
@@ -469,7 +481,7 @@ func _input(event: InputEvent) -> void:
     if not is_node_ready() or modal == null:
         return
     if event is InputEventKey and event.pressed and not event.echo:
-        if modal.visible and (darkroom.handle(event.keycode) or reconstruction.handle(event.keycode)):
+        if modal.visible and (lines.handle(event.keycode) or darkroom.handle(event.keycode) or reconstruction.handle(event.keycode)):
             get_viewport().set_input_as_handled()
             return
         match event.keycode:
@@ -546,7 +558,9 @@ func _interact(id: String) -> void:
         "enter_shrine": _go_to("shrine")
         "enter_school": _go_to("school")
         "enter_ferry": _go_to("ferry")
+        "enter_post": _go_to("post")
         "enter_studio": _go_to("studio")
+        "wire_order", "patch", "punch": lines.operate(id)
         "ferry_tray": continuation.tray()
         "raincoat","enlarger","lightbox","lab_envelope": darkroom.act(id)
         "exit": _go_to("street")
@@ -637,15 +651,18 @@ func _tape_complete() -> void:
 
 func _inspect_phone() -> void:
     if collected.has("phone_whisper") and continuation.letter():
+        lines.phone()
         return
     if not collected.has("tape"):
-        _message("镇中心 · 公用电话", "电话听筒冰凉，没有拨号音。机身上写着：『九月起撤机』。")
+        _message("镇中心 · 公用电话", "电话听筒冰凉，没有拨号音。机身上写着『九月起撤机』。听筒下有一块拴着红线的铜牌。")
+        lines.phone()
         return
     if not collected.has("phone_whisper"):
         collected["phone_whisper"] = true
         _save()
         ambience.play_radio_anomaly()
     archive.read("phone_whisper")
+    lines.phone()
 
 func _set_witness_speaking(person: String) -> void:
     interview.set_witness_speaking(person)

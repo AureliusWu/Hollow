@@ -28,6 +28,7 @@ func journal() -> void:
         game._add_text(stack, "还需调查：" + CaseBoard.missing(game.collected), 58)
     game._add_button(stack, "证据关联板", game._inquiry_board)
     game.darkroom.journal(stack)
+    game.lines.notes.journal(stack)
     game._add_button(stack, "调查线索 · 下一步去哪里", game._inquiry_leads)
     game._add_button(stack, "回看调查卷宗", game._dossier)
     game._add_button(stack, "原件夹 · 翻看实物", game.archive.catalog)

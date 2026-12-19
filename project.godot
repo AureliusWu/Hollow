@@ -1,29 +1,42 @@
-; 旧梦乡 / 广播里的人 — Godot 4.7.2 Standard
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
+
 config/name="旧梦乡：广播里的人"
-config/version="2.0.0"
-config/icon="res://assets/icon.svg"
-run/main_scene="res://scenes/title.tscn"
-boot_splash/show_image=false
-boot_splash/bg_color=Color(0.03, 0.08, 0.08, 1)
 config/description="旧梦乡 · 广播里的人 | 第一人称民俗悬疑调查"
+config/version="3.0.0"
+run/main_scene="res://scenes/title.tscn"
+config/features=PackedStringArray("4.7")
+boot_splash/bg_color=Color(0.03, 0.08, 0.08, 1)
+boot_splash/show_image=false
+config/icon="res://assets/icon.svg"
 
 [audio]
+
 general/text_to_speech.windows=true
 
 [display]
+
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
 [internationalization]
+
 locale/include_text_server_data=true
 
 [physics]
+
 3d/default_gravity=16.0
 
 [rendering]
-textures/default_filters/use_nearest_mipmap_filter=false
+
 environment/defaults/default_clear_color=Color(0.12, 0.17, 0.21, 1)

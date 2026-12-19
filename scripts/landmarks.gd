@@ -2,6 +2,12 @@ extends RefCounted
 ## Shared visible-object anchors. Authoring and interaction must use the same positions.
 const RELAY_POLE := Vector3(4.81,0,1.0)
 const RELAY_HORN := Vector3(-1.42,6.23,0)
+const POST_DOOR := Vector3(7.715,1.34,6.16)
+const POST_RETURN := Vector3(6.094,1.01,6.16)
+const POST_EXIT := Vector3(0,1.24,4.55)
+const SERVICE_CARD := Vector3(-2.54,1.24,-.60)
+const WIRE_PUNCH := Vector3(2.53,1.20,-.75)
+const PATCH_PANEL := Vector3(0,1.49,-2.46)
 const STUDIO_DOOR := Vector3(7.72,1.3,-0.20)
 const STUDIO_RETURN := Vector3(6.12,1.01,-0.20)
 const STUDIO_EXIT := Vector3(0,1.21,4.55)
