@@ -4,7 +4,7 @@ const StoryFrame = preload("res://scripts/ui/story_frame.gd")
 const Ink = preload("res://scripts/ui/ink.gd")
 var game
 var shade: ColorRect
-var canvas := StoryFrame.new()
+var canvas: StoryFrame
 var panel: PanelContainer
 var frame: VBoxContainer
 var header: Label
@@ -28,6 +28,7 @@ func setup(owner: Node, layer: CanvasLayer) -> PanelContainer:
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shade.visible = false
     layer.add_child(shade)
+    canvas = StoryFrame.new()
     layer.add_child(canvas)
     canvas.clear()
     panel = PanelContainer.new()

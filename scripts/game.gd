@@ -33,7 +33,7 @@ const REQUIRED := ["poster", "ledger", "log", "tape"]
 
 var world
 var ambience
-var sound := Soundscape.new()
+var sound: Soundscape
 var current_zone: String = "street"
 var collected: Dictionary = {}
 var finished: bool = false
@@ -125,6 +125,7 @@ func _ready() -> void:
     world.name = "World"
     add_child(world)
     Soundscape.mix(options.values)
+    sound = Soundscape.new()
     add_child(sound)
     ambience = Ambience.new()
     ambience.name = "Ambience"

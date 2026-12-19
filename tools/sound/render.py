@@ -106,7 +106,7 @@ def space(mix, decay, rng):
     return mix
 
 
-def export(name, mix, peak=.76):
+def master(mix, peak=.76):
     mix = filt(mix, 43, "highpass")
     mix = filt(mix, 13400, order=3)
     mix *= .093 / max(.00001, np.sqrt(np.mean(mix**2)))
@@ -114,6 +114,11 @@ def export(name, mix, peak=.76):
     mix[:512] *= np.linspace(0,1,512).reshape((-1,)+(1,)*(mix.ndim-1))
     mix[-HZ:] *= np.linspace(1,0,HZ).reshape((-1,)+(1,)*(mix.ndim-1))
     mix *= peak / max(.01, np.max(np.abs(mix)))
+    return mix
+
+
+def export(name, mix, peak=.76):
+    mix = master(mix, peak)
     OUT.mkdir(exist_ok=True, parents=True)
     dest = OUT / (name + ".ogg")
     # A bounded write also avoids libsndfile's stack-sized channel buffers on Windows.
@@ -128,7 +133,7 @@ def export(name, mix, peak=.76):
     print(f"{name:13} {len(mix)/HZ:7.3f} s   rms {energy:5.2f} dBFS   peak {20*np.log10(maximum):5.2f} dBFS   {dest.stat().st_size:8} bytes", flush=True)
 
 
-def render(name, spec):
+def perform(name, spec):
     tune, start, end, bpm, voices, decay = spec
     rng = np.random.default_rng(20030717 + sum(map(ord, name)))
     ms = 30 / bpm
@@ -171,7 +176,11 @@ def render(name, spec):
             mix[:,ch] = np.interp(t+wobble, t, mix[:,ch])
     if name == "signal":
         mix = filt(np.tanh(mix.mean(axis=1)*1.4), (423,3450), "bandpass", 3)
-    export(name, mix)
+    return mix
+
+
+def render(name, spec):
+    export(name, perform(name, spec))
 
 
 if __name__ == "__main__":

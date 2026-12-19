@@ -33,9 +33,9 @@ func _test() -> void:
     var deck = title.listening.player
     _check(deck.current == 0 and title.sound.tune == "", "title layer must stop")
     await _key(KEY_SPACE)
-    _check(deck.stream_paused, "pause deck")
+    _check(deck.paused, "pause deck")
     await _key(KEY_SPACE)
-    _check(not deck.stream_paused, "resume deck")
+    _check(not deck.paused, "resume deck")
     await _capture("06_listen")
     _check(title.listening.rows[-1].get_global_rect().end.y <= root.size.y, "playlist overflow")
     for i in 7:

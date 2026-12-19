@@ -32,7 +32,9 @@ func build(preferences: RefCounted, close: Callable) -> void:
     _key(bar,"返回标题",close)
     var silent: bool = preferences.values.music == 0 or preferences.values.volume == 0
     var guide := "当前静音，可在游戏设置中调高总音量和配乐音量。" if silent else "空格  暂停或播放      ← →  快退或快进      ↑ ↓  选择曲目"
-    Ink.label(self,guide,14,Ink.DANGER if silent else Ink.MUTED)
+    if not player.has_output:
+        guide = "未检测到声音输出设备。接好音箱或耳机后重启游戏。"
+    Ink.label(self,guide,14,Ink.DANGER if silent or not player.has_output else Ink.MUTED)
     for i in Reel.TRACKS.size():
         var row := _key(self,"",player.choose.bind(i))
         row.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -59,7 +61,7 @@ func _key(parent_node: Node, label: String, action: Callable) -> Button:
 
 func _refresh() -> void:
     seekbar.max_value = player.stream.get_length()
-    toggle.text = "从头播放" if player.at_end else ("播放" if player.stream_paused else "暂停")
+    toggle.text = "从头播放" if player.at_end else ("播放" if player.paused else "暂停")
     for i in rows.size():
         var row := rows[i]
         var mark := player.current == i

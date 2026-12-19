@@ -15,9 +15,9 @@ const Game = preload("res://scripts/game.gd")
 const FILM = preload("res://assets/shaders/film.gdshader")
 var listening: Listening
 var desk: Desk
-var scene_art := Painting.new()
-var showers := Rain.new()
-var sound := Soundscape.new()
+var scene_art: Painting
+var showers: Rain
+var sound: Soundscape
 var menu: Control
 var ink_layer: ColorRect
 var stage := "menu"
@@ -46,6 +46,9 @@ func _ready() -> void:
     options.apply_to_window(window, true)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     Soundscape.mix(options.values)
+    sound = Soundscape.new()
+    scene_art = Painting.new()
+    showers = Rain.new()
     add_child(sound)
     sound.cover()
     var canvas := CanvasLayer.new()

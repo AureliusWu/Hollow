@@ -26,7 +26,7 @@ func _process(delta: float) -> void:
         return
     if not reduced and _music_bus >= 0:
         var db := maxf(AudioServer.get_bus_peak_volume_left_db(_music_bus,0),AudioServer.get_bus_peak_volume_right_db(_music_bus,0))
-        var peak := clampf((db+56.0)/51.0,0.0,1.0) if player.playing and not player.stream_paused else 0.0
+        var peak := clampf((db+56.0)/51.0,0.0,1.0) if player.playing and not player.paused else 0.0
         meter = maxf(peak, meter - _clock * 1.45)
     _clock = 0.0
     queue_redraw()
@@ -69,7 +69,9 @@ func _draw() -> void:
     for i in 30:
         var color := RUST if i>24 else Ink.GOLD
         draw_rect(Rect2(x+i*step,80,step-2,9),color if i < roundi(meter*30) else Color("29403b"))
-    var state := "已结束" if player.at_end else ("暂停" if player.stream_paused else "播放")
+    var state := "已结束" if player.at_end else ("暂停" if player.paused else "播放")
+    if not player.has_output:
+        state = "无声"
     draw_string(Ink.BODY,Vector2(x,116),state,0,-1,15,Ink.CYAN)
     draw_string(Ink.BODY,Vector2(x,116),Reel.clock(t)+"    /    "+Reel.clock(total),HORIZONTAL_ALIGNMENT_RIGHT,size.x-x-20,15,Ink.GOLD)
 
