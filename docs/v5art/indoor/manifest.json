@@ -1,0 +1,104 @@
+{
+  "authorship": "GPT native ImageGen; bespoke generation, no third-party image inputs.",
+  "source_assets": [
+    {
+      "file": "prop_master.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 2599172,
+      "sha256": "0e41779e84205fe1e36aef96a8f248a406fc1224825fc7d481c6e948161c5f4e"
+    },
+    {
+      "file": "poster_master.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 3580447,
+      "sha256": "d3ff85bb62ed3670c2963136770265047863f2637f4415ec372f1d6eb0c63690"
+    }
+  ],
+  "runtime": [
+    {
+      "file": "hs_enamel_albedo.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 66426,
+      "sha256": "e4a34cba73e0bc00c7b4fa3d31c2a56d6c23366ad0e8c203a3595c9f78042090",
+      "quadrant": [
+        0,
+        0
+      ],
+      "target_rgb": [
+        220,
+        224,
+        216
+      ],
+      "contrast": 1.32,
+      "seam_MAE_NS": 4.94,
+      "seam_MAE_EW": 4.13
+    },
+    {
+      "file": "hs_paper_albedo.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 91096,
+      "sha256": "326c39018d285b54b7647de9bdf0d6b2e9e9078d009765d99c92128e97c26507",
+      "quadrant": [
+        1,
+        0
+      ],
+      "target_rgb": [
+        243,
+        235,
+        219
+      ],
+      "contrast": 1.35,
+      "seam_MAE_NS": 7.35,
+      "seam_MAE_EW": 6.11
+    },
+    {
+      "file": "hs_bakelite_albedo.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 71794,
+      "sha256": "62b3a9fffddadd63eea8e4430869883775f3ab368604b04f0a415cf4d7c7f690",
+      "quadrant": [
+        0,
+        1
+      ],
+      "target_rgb": [
+        223,
+        214,
+        202
+      ],
+      "contrast": 1.25,
+      "seam_MAE_NS": 4.52,
+      "seam_MAE_EW": 4.58
+    },
+    {
+      "file": "hs_steel_albedo.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 69312,
+      "sha256": "2c4f0aa89e15cff18de134ef60a6541a073a96e0005c5d650efc25103d229ad0",
+      "quadrant": [
+        1,
+        1
+      ],
+      "target_rgb": [
+        225,
+        225,
+        222
+      ],
+      "contrast": 1.18,
+      "seam_MAE_NS": 6.35,
+      "seam_MAE_EW": 3.9
+    },
+    {
+      "file": "hs_wallprints.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 691490,
+      "sha256": "22764594f7f6983bb45f6baa934da031fe339fe9ad6c149c1b2625c7c8c77c62"
+    }
+  ]
+}

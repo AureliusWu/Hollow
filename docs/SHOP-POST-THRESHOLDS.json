@@ -1,0 +1,63 @@
+{
+  "method": "Three fresh processes per build, system caches preserved, 1920x1080 Compatibility, MSAA off. Visit1/visit2 medians. present_ms is time to frame_post_draw after the synchronous _go_to; not a GPU timer or full door-input time.",
+  "baseline": {
+    "shop_visit1": {
+      "cpu_ms": 38.69,
+      "present_ms": 130.509,
+      "total_ms": 169.199,
+      "draw_calls": 3114,
+      "nodes": 1062
+    },
+    "shop_visit2": {
+      "cpu_ms": 23.14,
+      "present_ms": 38.884,
+      "total_ms": 61.897,
+      "draw_calls": 3114,
+      "nodes": 1062
+    },
+    "school_visit1": {
+      "cpu_ms": 129.633,
+      "present_ms": 59.457,
+      "total_ms": 189.09,
+      "draw_calls": 1948,
+      "nodes": 761
+    },
+    "school_visit2": {
+      "cpu_ms": 18.396,
+      "present_ms": 34.267,
+      "total_ms": 52.387,
+      "draw_calls": 1948,
+      "nodes": 761
+    }
+  },
+  "after": {
+    "shop_visit1": {
+      "cpu_ms": 36.176,
+      "present_ms": 125.127,
+      "total_ms": 161.255,
+      "draw_calls": 2742,
+      "nodes": 920
+    },
+    "shop_visit2": {
+      "cpu_ms": 21.337,
+      "present_ms": 37.58,
+      "total_ms": 58.72,
+      "draw_calls": 2742,
+      "nodes": 920
+    },
+    "school_visit1": {
+      "cpu_ms": 30.408,
+      "present_ms": 58.733,
+      "total_ms": 89.141,
+      "draw_calls": 1791,
+      "nodes": 668
+    },
+    "school_visit2": {
+      "cpu_ms": 19.387,
+      "present_ms": 35.13,
+      "total_ms": 55.063,
+      "draw_calls": 1791,
+      "nodes": 668
+    }
+  }
+}

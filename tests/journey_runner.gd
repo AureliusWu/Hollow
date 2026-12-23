@@ -1,9 +1,11 @@
 extends Node
+const Landmarks = preload("res://scripts/landmarks.gd")
 ## AI simulated first-time player: real movement physics and public input/GUI paths.
 ## Never teleports the player, grants clues, or calls investigation/deduction handlers.
 var output_dir := "res://build/player-journey"
 var full_case := false
 var paper_outcome := false
+var wires = preload("res://tests/line_route.gd").new(self)
 var extension = preload("res://tests/case_route.gd").new(self)
 var game: Node3D
 var actor: CharacterBody3D
@@ -20,6 +22,7 @@ var last_zone := ""
 var capture_active := false
 const TEST_MOUSE := 717
 var external_motion := 0
+var interrupted_walks: Array[Dictionary] = []
 
 func _input(event: InputEvent) -> void:
     # A captured pointer also receives desktop motion while a Windows test runs.
@@ -69,7 +72,9 @@ func _run() -> void:
     await _key(KEY_H)
     if full_case:
         await extension.school()
+        await wires.tag()
         await extension.studio()
+        await wires.order()
     await _walk(Vector3(-2.7, 0, 4))
     await _inspect(Vector3(-4.85, 1.2, 4), "enter_shop")
     await _snap("03_shop_arrival")
@@ -103,10 +108,10 @@ func _run() -> void:
     await _inspect(Vector3(4.85, 1.2, -8), "enter_radio")
     await _snap("05_radio_arrival")
     await _walk(Vector3(-0.52, 0, 0.5))
-    await _inspect(Vector3(-0.52, 1.48, -1.67), "log")
+    await _inspect(Landmarks.RADIO_LOG, "log")
     await _click("继续", true)
     await _walk(Vector3(1.86, 0, 0.1))
-    await _inspect(Vector3(1.86, 1.65, -2.10), "tape")
+    await _inspect(Landmarks.RADIO_TAPE, "tape")
     await _click("按下播放键", true)
     for i in range(3):
         await _click("继续监听", true)
@@ -138,6 +143,8 @@ func _run() -> void:
     await _inspect(Vector3(-2.8, 1.25, 5.6), "exit")
     await _snap("08_street_echo")
     await _click("继续", true)
+    if full_case:
+        await wires.wiring(paper_outcome)
     await _walk(Vector3(2, 0, 16.4))
     await _inspect(Vector3(4.42, 1.5, 16.4), "public_phone")
     await _click("继续", true)
@@ -165,9 +172,9 @@ func _run() -> void:
         await _click(caption,true)
     await _snap("10b_sequence")
     await _click("核对顺序")
-    await _click("A. 广播")
+    await _click("A. 街上的喇叭")
     await _snap("11_wrong_deduction")
-    await _click("B. 声音")
+    await _click("B. 值班室先录到")
     await _snap("12_epilogue")
     if failed:
         return
@@ -177,7 +184,8 @@ func _run() -> void:
         if failed:
             return
         var goal := "end_paper" if paper_outcome else "end_air"
-        if not game.finished or not game.collected.has(goal) or not game.collected.has("last_letter") or game.collected.size() != game.EVIDENCE.size() - 1:
+        var delivered := "wire_desk" if paper_outcome else "wire_home"
+        if not game.finished or not game.collected.has(goal) or not game.collected.has("last_letter") or not game.collected.has(delivered) or game.collected.size() != game.EVIDENCE.size()-2:
             _fail("Not all obtainable evidence was earned: " + str(game.collected.keys()))
             return
         if not fast:
@@ -214,7 +222,7 @@ func _report() -> void:
         return
     report.store_string(JSON.stringify({"version": ProjectSettings.get_setting("application/config/version"),
         "exported": not OS.has_feature("editor"), "display": DisplayServer.get_name(),
-        "ignored_desktop_motion": external_motion,
+        "ignored_desktop_motion": external_motion, "movement_represses": interrupted_walks,
         "device": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(),
         "resolution": str(get_tree().root.size), "walking_frames": _metrics(), "transitions": transitions, "method": "continuous WASD/mouse/key/GUI input; no teleports or evidence injection",
         "metres_walked": travelled, "walking_ticks": walking_ticks, "stages": stages}, "  "))
@@ -268,19 +276,28 @@ func _walk(at: Vector3) -> void:
     event.pressed = true
     Input.parse_input_event(event)
     var reached: bool = false
-    var released_early := false
+    var represses := 0
+    var last_press := 0
     var collision_name := ""
     for i in range(1100):
         var previous: Vector3 = actor.global_position
         await get_tree().physics_frame
         walking_ticks += 1
-        if i>2 and not Input.is_key_pressed(KEY_W) and not released_early:
-            released_early = true
-            print("PLAYER_INTERRUPTED: W released before target at ",actor.global_position, " focused=",get_window().has_focus())
         travelled += Vector2(actor.global_position.x - previous.x, actor.global_position.z - previous.z).length()
         if Vector2(actor.global_position.x - at.x, actor.global_position.z - at.z).length() < 0.28:
             reached = true
             break
+        # The OS can clear held keys when another application takes focus.
+        # Repeat the key press through normal input, never change velocity,
+        # aim or position. A wall and a continuously held key still time out.
+        if i - last_press > 5 and not Input.is_key_pressed(KEY_W) and represses < 2:
+            var interruption := {"tick": walking_ticks, "zone": game.current_zone,
+                "position": str(actor.global_position), "focused": get_window().has_focus()}
+            interrupted_walks.append(interruption)
+            print("PLAYER_INTERRUPTED: re-press W ", JSON.stringify(interruption))
+            Input.parse_input_event(event.duplicate())
+            last_press = i
+            represses += 1
     if not reached:
         for i in actor.get_slide_collision_count():
             var collision: KinematicCollision3D = actor.get_slide_collision(i)
@@ -293,7 +310,7 @@ func _walk(at: Vector3) -> void:
     await get_tree().process_frame
     if not reached:
         await _snap("blocked_walk")
-        _fail("Could not walk to " + str(at) + "; stopped at " + str(actor.global_position) + "; yaw=" + str(actor.rotation.y) + "; external_motion=" + str(external_motion) + "; released=" + str(released_early) + "; wall=" + collision_name)
+        _fail("Could not walk to " + str(at) + "; stopped at " + str(actor.global_position) + "; yaw=" + str(actor.rotation.y) + "; external_motion=" + str(external_motion) + "; represses=" + str(represses) + "; wall=" + collision_name)
 
 func _inspect(at: Vector3, expected: String) -> void:
     if failed:

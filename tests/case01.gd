@@ -22,6 +22,22 @@ func _fail(reason: String) -> void:
     push_error("CASE01_FAILED: " + reason)
     quit(1)
 
+func _has_cast(actor: Node, accessory: String) -> bool:
+    # The old primitive count said nothing about which parts had been imported.
+    if not actor or not actor.has_node("Body/CollisionShape3D") or not actor.has_node("HeadPivot/"+accessory):
+        return false
+    for path in ["HeadPivot/Visage","HeadPivot/Locks","HeadPivot/EyeL/OrbEyeL","HeadPivot/EyeR/OrbEyeR","HandsPivot/Tunic","HandsPivot/Stitching","HandsPivot/Arms","LowerBody/Trousers","LowerBody/Shoes"]:
+        var item := actor.get_node_or_null(path) as MeshInstance3D
+        if not item or not item.mesh is ArrayMesh or item.mesh.get_surface_count()==0 or item.get_active_material(0)==null:
+            return false
+    var face := actor.get_node("HeadPivot/Visage") as MeshInstance3D
+    if not face.get_active_material(0) is ShaderMaterial or face.mesh.surface_get_array_len(0) < 1200:
+        return false
+    for action in ["Blink","Speak","Doubt"]:
+        if face.find_blend_shape_by_name(action)<0:
+            return false
+    return true
+
 func _check(game: Node) -> void:
     var expected: Dictionary = {
         "street": ["poster", "public_phone", "enter_shop", "enter_radio", "enter_shrine"],
@@ -42,12 +58,12 @@ func _check(game: Node) -> void:
     # Characters are distinct named scene nodes, not generic cylinders.
     game.call("_go_to", "shop")
     var shop_character: Node = world.get_node_or_null("Witness_npc_shop")
-    if shop_character == null or shop_character.get_child_count() < 12:
+    if not _has_cast(shop_character,"Hairpin"):
         _fail("Shopkeeper character mesh missing or incomplete")
         return
     game.call("_go_to", "radio")
     var radio_character: Node = world.get_node_or_null("Witness_npc_radio")
-    if radio_character == null or radio_character.get_child_count() < 12:
+    if not _has_cast(radio_character,"Spectacles"):
         _fail("Station chief character mesh missing or incomplete")
         return
     var station_set: Node = world.get_node_or_null("RadioSet")
@@ -55,8 +71,15 @@ func _check(game: Node) -> void:
         _fail("Authored broadcast-room furnishings did not build")
         return
     var sample_finish: StandardMaterial3D = RadioFinishes.get_finish("wood", Color(0.45, 0.32, 0.21))
-    if sample_finish.normal_texture == null or sample_finish.roughness_texture == null:
-        _fail("Radio studio finishes missing generated PBR channels")
+    # v5 wood uses its own photographed-style colour and scalar roughness. Its
+    # removed procedural normals belong to the old surface and must not return.
+    if sample_finish.albedo_texture == null or sample_finish.albedo_texture.resource_path != "res://assets/surfaces/hs_timber_albedo.webp" or not is_equal_approx(sample_finish.roughness,0.61) or sample_finish.normal_enabled:
+        _fail("Radio wood must retain its authored timber and scalar roughness")
+        return
+    # Brass still uses the shared procedural PBR set; keep the original channel gate on it.
+    var brass_finish := RadioFinishes.get_finish("brass", Color(0.52,0.43,0.21))
+    if not brass_finish.normal_enabled or brass_finish.normal_texture == null or brass_finish.roughness_texture == null:
+        _fail("Radio brass missing generated PBR channels")
         return
     var interior: WorldEnvironment = game.get_node("WorldEnvironment") as WorldEnvironment
     var direct_sun: DirectionalLight3D = game.get_node("Sunlight") as DirectionalLight3D
@@ -136,8 +159,8 @@ func _check(game: Node) -> void:
         return
     var town_material: StandardMaterial3D = RadioFinishes.get_finish("concrete",
         Color(0.46, 0.45, 0.39))
-    if town_material.roughness_texture == null or town_material.normal_texture == null:
-        _fail("Exterior finish lost roughness/normal channels")
+    if town_material.albedo_texture == null or town_material.albedo_texture.resource_path != "res://assets/surfaces/hs_concrete_albedo.webp" or not is_equal_approx(town_material.roughness,0.9) or not town_material.uv1_world_triplanar:
+        _fail("Exterior concrete lost its authored base, world projection or dry scalar roughness")
         return
     var street_sun: DirectionalLight3D = game.get_node("Sunlight") as DirectionalLight3D
     if street_sun.light_energy > 0.55:

@@ -26,8 +26,9 @@ func read(id: String, content := "", returning := false) -> void:
     print_view.setup(id,game.options)
     print_view.turned.connect(_turn)
     game.folio.add_side(print_view)
-    var stamp: Label = game._add_text(stack,str(item[1])+"      ·      "+str(item[2]))
-    Ink.type(stamp,game.options.body_size()-2,Ink.GOLD)
+    var docket := Ink.docket(stack,"原件登记   /   来源与题记",str(item[1])+"    ·    "+str(item[2]),false,game.options.body_size())
+    docket.focus_mode = Control.FOCUS_ALL
+    docket.accessibility_name = "原件登记：" + str(item[1]) + "，" + str(item[2])
     game._add_text(stack,content if content != "" else str(record.text))
     annotation = game._add_text(stack,"")
     Ink.type(annotation,game.options.body_size(),Ink.CYAN,true)

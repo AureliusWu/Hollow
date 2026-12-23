@@ -2,6 +2,8 @@ extends RefCounted
 ## Modal shell with a pinned heading, a single reading pane and a footer.
 const StoryFrame = preload("res://scripts/ui/story_frame.gd")
 const Ink = preload("res://scripts/ui/ink.gd")
+const Caption = preload("res://scripts/ui/interview.gd")
+var caption: Caption
 var game
 var shade: ColorRect
 var canvas: StoryFrame
@@ -31,6 +33,8 @@ func setup(owner: Node, layer: CanvasLayer) -> PanelContainer:
     canvas = StoryFrame.new()
     layer.add_child(canvas)
     canvas.clear()
+    caption = Caption.new()
+    layer.add_child(caption)
     panel = PanelContainer.new()
     Ink.decorate_panel(panel)
     panel.visible = false
@@ -71,7 +75,13 @@ func layout() -> void:
         margin.add_theme_constant_override("margin_" + key, 8 if tiny else 18)
     frame.add_theme_constant_override("separation", 6 if tiny else 13)
     header.add_theme_font_size_override("font_size", 19 if tiny else (22 if witness else 27))
-    header_code.visible = not tiny and not witness and header.text.length() < 20
+    if witness and view.x<1100 and header.text.length()<20:
+        header_code.text="向下翻阅  ↓"
+        header_code.visible=true
+    else:
+        if header_code.text == "向下翻阅  ↓":
+            header_code.text = "怀声镇   /   案卷  01"
+        header_code.visible = not tiny and not witness and header.text.length() < 20
     footer.visible = view.y >= 560 and (view.x >= 1100 or not witness)
     if is_instance_valid(side):
         side.visible = view.x >= 940 and view.y >= 540
@@ -95,7 +105,10 @@ func _fit_interview(page: int) -> void:
     # unwrapped minimum. Apply the actual display rect after text is shaped.
     var view: Vector2 = game.get_viewport().get_visible_rect().size
     if view.x >= 1100:
-        var extent := Vector2(minf(420, view.x * 0.36), minf(660, view.y - 76))
+        var h := minf(660, view.y - 76)
+        if caption.visible and is_instance_valid(stack):
+            h = minf(h,maxf(475.,panel.size.y-scroll.size.y+stack.get_combined_minimum_size().y+24.))
+        var extent := Vector2(minf(420, view.x * 0.36), h)
         panel.size = extent
         panel.position = Vector2(view.x - 22 - panel.size.x, (view.y - panel.size.y) * 0.5)
     else:
@@ -120,10 +133,13 @@ func show(heading: String, interview := false, large := false, plate := "") -> V
     initial_button = null
     reading = null
     witness = interview or not plate.is_empty()
-    canvas.play(game.active_witness if interview and game.options.values.portraits == 0 else plate)
-    if canvas.visible:
-        var paint := Ink.box(Color("071719b0") if not game.options.values.contrast else Ink.CARBON)
+    caption.stage(game.active_witness if interview else "")
+    canvas.play(plate)
+    if canvas.visible or interview:
+        var paint := Ink.box(Color("08191cf2") if not game.options.values.contrast else Ink.CARBON)
         paint.border_color = Color("b59362b5")
+        paint.shadow_size=18
+        paint.shadow_color=Color("04101166")
         paint.border_width_top = 2
         paint.border_width_bottom = 1
         panel.add_theme_stylebox_override("panel", paint)
@@ -145,7 +161,15 @@ func show(heading: String, interview := false, large := false, plate := "") -> V
     header = Ink.label(bar, heading, 26, Ink.PAPER, true)
     header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    header_code = Ink.label(bar, "怀声镇   /   案卷  01", 14, Ink.MUTED)
+    header_code = Ink.label(bar, "怀声镇   /   案卷  01", 14, Ink.FORM_INK)
+    var tab := Ink.box(Ink.FORM,Ink.VERMILION,0,0)
+    tab.border_width_left = 3
+    tab.content_margin_top = 2
+    tab.content_margin_bottom = 3
+    tab.content_margin_left = 8
+    tab.content_margin_right = 7
+    header_code.add_theme_stylebox_override("normal", tab)
+    header_code.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     var close := Button.new()
     close.text = "×"
     close.tooltip_text = "关闭 · Esc"
@@ -157,7 +181,7 @@ func show(heading: String, interview := false, large := false, plate := "") -> V
     close.add_theme_stylebox_override("hover", Ink.box(Color("784035")))
     close.pressed.connect(game._close_modal)
     bar.add_child(close)
-    Ink.line(frame, Color("465450"))
+    Ink.line(frame, Color("88947e"))
     if not game.save_error.is_empty() and heading not in ["调查记录暂时无法读取", "落款未保存", "调查菜单"]:
         var failure := Ink.label(frame, "存档失败。请保留游戏，在调查菜单重试保存。", 15, Ink.DANGER)
         failure.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -190,6 +214,7 @@ func add_side(node: Control) -> void:
 func hide() -> void:
     panel.visible = false
     shade.visible = false
+    caption.visible = false
     canvas.clear()
 
 func paragraph(parent: Node, value: String, minimum: float) -> Label:

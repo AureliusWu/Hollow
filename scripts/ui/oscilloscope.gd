@@ -49,7 +49,15 @@ func _draw() -> void:
     var bg := Rect2(Vector2.ZERO, size)
     draw_rect(bg, Color("081718"))
     draw_rect(bg, Color("597266"), false, 1)
-    var start := 16.0 if cassette else 68.0
+    var print_key := cassette and size.x >= 250
+    var start := (66.0 if print_key else 16.0) if cassette else 68.0
+    if print_key:
+        # Printed faceplate, not a fabricated signal, playback state or case clue.
+        draw_rect(Rect2(6, 9, 50, 23), Ink.FORM)
+        draw_string(Ink.BODY, Vector2(9, 26), "监听", HORIZONTAL_ALIGNMENT_CENTER, 44, 14, Ink.FORM_INK)
+        draw_line(Vector2(60, 8),Vector2(60, size.y-8), Ink.LINE,1)
+        for y in [40,45,50,55,60]:
+            draw_line(Vector2(20,y), Vector2(42,y), Ink.LINE, 1)
     var length := size.x - start - 16.0
     for i in 25:
         var x := start + length * i / 24

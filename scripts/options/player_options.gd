@@ -18,7 +18,7 @@ const VALUES := {
     "contrast": ["标准", "增强"],
     "music": ["静音", "25%", "50%", "75%", "100%"],
     "ambient": ["静音", "25%", "50%", "75%", "100%"],
-    "portraits": ["绘制肖像", "实景镜头"]
+    "portraits": ["现场近景", "现场半身"]
 }
 const LABELS := {
     "window": "显示模式", "quality": "画面质量", "volume": "总音量",
@@ -68,13 +68,64 @@ func apply_to_player(player: CharacterBody3D, camera: Camera3D) -> void:
     player.set("look_sensitivity", 0.0021 * [0.5, 0.75, 1.0, 1.25, 1.6][values.sensitivity])
     camera.fov = [62.0, 72.0, 82.0, 92.0][values.fov]
 
+# Store placement on the OS window: changing scenes should not discard it.
+static func _switch_mode(window: Window, fullscreen: bool) -> void:
+    var active := window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+    if active == fullscreen:
+        return
+    if fullscreen:
+        window.set_meta("hollow_window_mode", window.mode)
+        if window.mode == Window.MODE_WINDOWED:
+            window.set_meta("hollow_window_rect", Rect2i(window.position, window.size))
+        window.mode = Window.MODE_FULLSCREEN
+    else:
+        var old_mode := int(window.get_meta("hollow_window_mode", Window.MODE_WINDOWED))
+        if old_mode == Window.MODE_MAXIMIZED:
+            window.mode = Window.MODE_MAXIMIZED
+        else:
+            window.mode = Window.MODE_WINDOWED
+            if window.has_meta("hollow_window_rect"):
+                var previous: Rect2i = window.get_meta("hollow_window_rect")
+                # Ignore stale off-screen placement if a monitor was disconnected.
+                for screen in DisplayServer.get_screen_count():
+                    if DisplayServer.screen_get_usable_rect(screen).has_point(previous.get_center()):
+                        window.size = previous.size
+                        window.position = previous.position
+                        break
+
+# Called by each scene before dialogue, GUI accept and puzzle key handlers.
+func handle_fullscreen(event: InputEvent, window: Window) -> bool:
+    if not event is InputEventKey or event.keycode not in [KEY_ENTER, KEY_KP_ENTER]:
+        return false
+    var held_key := int(window.get_meta("hollow_fullscreen_key", 0))
+    if not event.pressed:
+        if held_key == event.keycode:
+            window.remove_meta("hollow_fullscreen_key")
+            return true
+        return event.alt_pressed
+    if not event.alt_pressed or event.ctrl_pressed or event.meta_pressed or event.shift_pressed:
+        return false
+    if event.echo:
+        return true
+    window.set_meta("hollow_fullscreen_key", event.keycode)
+    var headless := DisplayServer.get_name() == "headless"
+    var active := int(values.window) == 1 if headless else window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+    values.window = 0 if active else 1
+    if not headless:
+        _switch_mode(window, not active)
+    if not persist():
+        push_warning("无法保存显示模式；本次会话内仍然生效。")
+    # Keep an open settings menu current without moving its keyboard focus.
+    var row := window.find_child("Option_window", true, false) as Button
+    if is_instance_valid(row):
+        row.text = str(LABELS.window) + "    /    " + str(VALUES.window[int(values.window)])
+    return true
+
 func apply_to_window(window: Window, change_mode := false) -> void:
     if DisplayServer.get_name() == "headless":
         return
     if change_mode and allow_disk:
-        var wanted := Window.MODE_FULLSCREEN if values.window == 1 else Window.MODE_WINDOWED
-        if window.mode != wanted:
-            window.mode = wanted
+        _switch_mode(window, int(values.window) == 1)
     var forward := RenderingServer.get_current_rendering_method() == "forward_plus"
     # Compatibility has no FXAA. Use 2x MSAA there for Standard and 4x for Fine.
     if forward:

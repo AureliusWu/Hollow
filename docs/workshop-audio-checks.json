@@ -1,0 +1,38 @@
+{
+  "format": "mono PCM16 little-endian 44100 Hz",
+  "items": [
+    {
+      "name": "press_stock.wav",
+      "seconds": 0.45,
+      "peak_dbfs": -7.0,
+      "rms_dbfs": -29.29,
+      "first_last_pcm": [
+        0,
+        0
+      ],
+      "sha256": "b937486102b5522f0a0c12e9b4d734e7d5ae314ac26168bbe0a431a44dfa7b99"
+    },
+    {
+      "name": "sleeve_contact.wav",
+      "seconds": 0.305,
+      "peak_dbfs": -9.0,
+      "rms_dbfs": -31.07,
+      "first_last_pcm": [
+        0,
+        0
+      ],
+      "sha256": "7ce87fc973ceb7360211dbaa10be8d8420fd9dd49e14bb31283f55be6e006035"
+    },
+    {
+      "name": "carbon_copy_at_closing.wav",
+      "seconds": 17.8,
+      "peak_dbfs": -7.0,
+      "rms_dbfs": -20.56,
+      "first_last_pcm": [
+        0,
+        0
+      ],
+      "sha256": "ebf9f87f4ddf510d25e426cbf0674ca95f5e8e79310dd500ef3b7782f517e9e4"
+    }
+  ]
+}

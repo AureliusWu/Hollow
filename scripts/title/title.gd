@@ -1,5 +1,6 @@
 extends Node3D
 ## Entry point. Main investigation remains a standalone scene for case tests.
+const Passage = preload("res://scripts/ui/passage.gd")
 const Listening = preload("res://scripts/title/listening.gd")
 const Painting = preload("res://scripts/ui/illustration.gd")
 const Rain = preload("res://scripts/title/rain.gd")
@@ -85,8 +86,9 @@ func _build_menu() -> void:
         var store := Store.new(Game.EVIDENCE.keys(), Game.REQUIRED)
         data = store.load_record(Store.read_path()).get("data", {})
     continuing = not data.get("found", []).is_empty()
-    _bar(4, 65, 30, 2, Ink.GOLD)
-    _word("H O L L O W     /     2 0 0 3", Vector2(46,52), 15, Ink.GOLD, false)
+    var filing := Ink.docket(menu, "录音档案    /    01", "2003 留存    ·    2026 走访", true)
+    filing.position = Vector2(4,31)
+    filing.size = Vector2(298,52)
     title_text = TextureRect.new()
     title_text.texture = LETTERS
     title_text.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -107,11 +109,13 @@ func _build_menu() -> void:
     seal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     seal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     _word("广  播  里  的  人", Vector2(4,246), 30, Ink.PAPER, true)
-    _bar(5,316,306,1,Color("ba9a6999"))
+    _word("第一章   /   怀声镇", Vector2(5,294), 15, Ink.MUTED, false)
+    _bar(152,307,176,1,Color("ba9a6999"))
     _menu_button("继续调查" if continuing else "开始调查", _start)
     _menu_button("游戏设置", _options)
     _menu_button("配乐试听", _listening)
     _menu_button("制作与许可", _credits)
+    _menu_button("番外｜屋檐下的第二声铃", _second_bell)
     _menu_button("退出游戏", func(): get_tree().quit())
     var status := "怀声镇    ·    七月十七日    /    雨"
     if continuing:
@@ -131,24 +135,26 @@ func _bar(x: float, y: float, w: float, h: float, tint: Color) -> void:
     line.color = tint
     line.position = Vector2(x,y)
     line.size = Vector2(w,h)
+    line.mouse_filter = Control.MOUSE_FILTER_IGNORE
     menu.add_child(line)
 
 func _menu_button(words: String, action: Callable) -> void:
     var button := Button.new()
     button.text = words
-    button.position = Vector2(3,327 + buttons.size() * 50)
-    button.size = Vector2(307,45)
+    button.position = Vector2(3,320 + buttons.size() * 44)
+    button.size = Vector2(330,41)
     button.alignment = HORIZONTAL_ALIGNMENT_LEFT
     button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
     Ink.type(button, 24, Ink.TEXT, true)
     for state in ["normal", "focus", "hover", "pressed"]:
-        var color := Color.TRANSPARENT if state == "normal" else Color("ebcd8421")
+        var color := Color.TRANSPARENT if state == "normal" else (Color("ebcd8410") if state == "hover" else Color("ebcd8421"))
         var style := Ink.box(color, Ink.GOLD, 0, 0)
-        style.border_width_left = 0 if state == "normal" else 3
+        style.border_width_left = 3 if state in ["focus", "pressed"] else 0
+        style.border_width_bottom = 1 if state == "hover" else 0
         style.content_margin_left = 20
         button.add_theme_stylebox_override(state,style)
     for state in ["focus","hover","pressed"]:
-        button.add_theme_color_override("font_" + state + "_color", Ink.GOLD)
+        button.add_theme_color_override("font_" + state + "_color", Ink.PAPER if state == "hover" else Ink.GOLD)
     button.pressed.connect(action)
     menu.add_child(button)
     buttons.append(button)
@@ -216,7 +222,7 @@ func _set_option(key: String, direction: int) -> void:
     var saved := options.persist()
     _options(key)
     if not saved:
-        Ink.label(page.get_child(0).get_child(0),"设置未能写入用户目录。",16,Ink.DANGER)
+        Ink.label(page.get_child(0).get_child(0),"这次设置没能保存，下次打开可能会恢复原样。",16,Ink.DANGER)
 
 func _listening() -> void:
     stage = "listening"
@@ -229,7 +235,7 @@ func _listening() -> void:
 func _credits() -> void:
     stage = "credits"
     var body := _open("旧梦乡    /    广播里的人")
-    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n一段 2003 年留下的录音，一条没来得及播出的消息。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n场景和声音   /   Godot 4.7.2，程序建模与合成环境声\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
+    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n2003 年的寻人启事还在，广播站也留着当晚的值班簿。二十三年后，你沿着旧街，一家一家问过去。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n模型和场景   /   Blender、Godot 4.7.2。头、颈及双手使用 MakeHuman Community 的 CC0 核心数据\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第一、二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
     note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     note.focus_mode = Control.FOCUS_ALL
     var back := Button.new()
@@ -260,6 +266,12 @@ func _close() -> void:
     buttons[{"settings": 1, "listening": 2, "credits": 3}.get(previous, 0)].grab_focus()
 
 func _input(event: InputEvent) -> void:
+    if options.handle_fullscreen(event, get_window()):
+        get_viewport().set_input_as_handled()
+        return
+    if busy:
+        get_viewport().set_input_as_handled()
+        return
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_ESCAPE and stage != "menu":
             _close()
@@ -267,6 +279,14 @@ func _input(event: InputEvent) -> void:
         elif stage == "credits" and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
             _close()
             get_viewport().set_input_as_handled()
+
+func _second_bell() -> void:
+    if busy:
+        return
+    busy = true
+    if get_tree().change_scene_to_file("res://scenes/second_bell.tscn") != OK:
+        busy = false
+        push_error("Cannot open second bell chapter")
 
 func _start() -> void:
     if busy:
@@ -278,13 +298,25 @@ func _start() -> void:
         fade.tween_property(menu, "modulate:a", 0.0, 0.26)
         fade.tween_property(scene_art, "modulate", Color(0.09,0.13,0.16), 0.38)
         await fade.finished
+    var card: CanvasLayer
+    if is_instance_valid(ink_layer) and DisplayServer.get_name() != "headless" and RenderingServer.is_render_loop_enabled():
+        menu.hide()
+        card=Passage.present(self,"第一案   ·   广播里的人",true,not continuing)
+        await RenderingServer.frame_post_draw
     var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
     if error != OK:
+        if is_instance_valid(card):
+            card.queue_free()
         push_error("Cannot start investigation: " + str(error))
         busy = false
         sound.fading = false
+        menu.show()
         menu.modulate = Color.WHITE
         scene_art.modulate = Color.WHITE
+
+func _exit_tree() -> void:
+    if not busy:
+        preload("res://scripts/render_exit.gd").finish()
 
 func _journey_start() -> void:
     for i in 14:

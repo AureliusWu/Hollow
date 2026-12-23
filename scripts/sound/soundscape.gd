@@ -2,8 +2,14 @@ extends Node
 ## Two alternating music beds, one layer of rain and a real, positional radio.
 ## The 1804 melodies are rendered offline. Rain and the cassette foley are independent.
 const Landmarks = preload("res://scripts/landmarks.gd")
+const NearField = preload("res://scripts/sound/slice_emitter.gd")
 const CUES := {
+    "between_columns": preload("res://assets/sound/v51_between_the_columns.wav"),
+    "copy_at_closing": preload("res://assets/sound/carbon_copy_at_closing.wav"),
     "letter": preload("res://assets/sound/letter.ogg"),
+    "tins": preload("res://assets/sound/tins.ogg"),
+    "brass": preload("res://assets/sound/brass.ogg"),
+    "coil": preload("res://assets/sound/coil.ogg"),
     "darkroom": preload("res://assets/sound/darkroom.ogg"),
     "ferryman": preload("res://assets/sound/ferryman.ogg"),
     "classroom": preload("res://assets/sound/classroom.ogg"),
@@ -18,6 +24,7 @@ const AIR := "Hollow Air"
 const SILENT := -74.0
 var beds: Array[AudioStreamPlayer] = []
 var weather: Array[AudioStreamPlayer] = []
+var near_field := NearField.new()
 var speaker: AudioStreamPlayer3D
 var slot := 0
 var tune := ""
@@ -69,9 +76,11 @@ func _ready() -> void:
     speaker.max_distance = 32
     speaker.volume_db = -12
     add_child(speaker)
+    add_child(near_field)
     set_process(active)
 
 func reset() -> void:
+    near_field.select_zone("", false, false)
     seen.clear()
     replay_time = 0
     settled = false
@@ -80,6 +89,7 @@ func reset() -> void:
     cue("")
 
 func studio() -> void:
+    near_field.select_zone("", false, false)
     playing_in = "listening"
     cue("")
     for bed in beds:
@@ -89,6 +99,7 @@ func studio() -> void:
         layer.stream_paused = true
 
 func cover() -> void:
+    near_field.select_zone("", false, false)
     title_gap = 0.0
     playing_in = "title"
     open_air = true
@@ -102,9 +113,12 @@ func enter(area: String, eerie: bool, resolved: bool) -> void:
     open_air = area in ["street", "ferry"]
     playing_in = area
     settled = resolved
+    near_field.select_zone(area, resolved, active)
+    near_field.duck_to(duck)
     var next := ""
     if not resolved and not seen.has(area):
-        next = {"school": "classroom", "ferry": "ferryman", "studio": "darkroom"}.get(area, "")
+        next = {"school":"classroom","ferry":"ferryman","studio":"darkroom",
+            "shop":"tins","post":"brass","radio":"coil"}.get(area,"")
         if not next.is_empty():
             seen[area] = true
     if area == "street" and not resolved and not eerie and not seen.has("pa"):
@@ -117,9 +131,15 @@ func ending(outcome: String) -> void:
     if outcome == "":
         return
     settled = true
+    near_field.select_zone("", true, false)
     replay_time = 0
     speaker.stop()
     cue("after_rain" if outcome == "end_air" else "carbon")
+
+func ledger_opened() -> void:
+    if playing_in == "shop" and not settled and not seen.has("ledger_score"):
+        seen["ledger_score"] = true
+        cue("between_columns")
 
 func cue(key: String) -> void:
     if key == tune and (key.is_empty() or beds[slot].playing):
@@ -137,6 +157,7 @@ func cue(key: String) -> void:
 
 func listen(is_listening: bool, is_reading: bool) -> void:
     duck = -29.0 if is_listening else (-7.0 if is_reading else 0.0)
+    near_field.duck_to(duck)
     if speaker.playing:
         speaker.volume_db = -12.0 + duck
 
@@ -173,6 +194,8 @@ func _process(dt: float) -> void:
             rain.stream_paused = quiet
 
 func _exit_tree() -> void:
+    near_field.stop()
+    near_field.stream = null
     for player in beds + weather:
         player.stop()
         player.stream = null

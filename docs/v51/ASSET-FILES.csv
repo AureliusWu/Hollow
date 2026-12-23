@@ -1,0 +1,187 @@
+﻿source_path,category,bytes,dimensions_or_audio,sha256,direct_reference_files_not_proof_of_runtime_visibility
+assets/actors/chen.glb,mesh/model,5508032,,8ff21298a396b9586f4b64875c35514ea8c0bdd1a4da7bf1e0de7afce39e8eb2,scripts/people/palette.gd
+assets/actors/chen.glb.import,Godot import settings,1142,,7ce0bd22173f0516272d97879b3afcb7c6c612b5f8b94bddc9ea67276c6adc4b,
+assets/actors/wu.glb,mesh/model,5578764,,121a36da7dd6c27d0313a627a5a14c08276cc045a2e8d2aee02ef8140258b36a,scripts/people/palette.gd
+assets/actors/wu.glb.import,Godot import settings,1135,,2f5aba02f550c9b11fff5e116ca6c131f27d4e14ff8f5d41e63d45df27729fcc,
+assets/atelier/chen.png,image,2510306,,6e6dd5b07baadfa35c684d8bb3536e40f54a5b262426f0fa5392b31ec88d62dc,scripts/people/palette.gd
+assets/atelier/chen.png.import,Godot import settings,929,,aaa46b72df132e4739ea472fc4d1ffdf7233e547042d24852f54cfd5ad90e5b5,
+assets/atelier/chen_profile.png,image,2615345,,312ecc9fdb7820854e630238b76d1b404a6726f82322fe8e1b8e07b9e24cf352,scripts/people/palette.gd
+assets/atelier/chen_profile.png.import,Godot import settings,954,,bab581f517d16177a1c87663a6ef7dfef3b71a116ac13b1eb49f68d4b31bab4b,
+assets/atelier/hs_shop_ledger_form.webp,image,104672,1024x576,9a60a9d221edb2b06ee2cfcad2feb53149c7f9f5bc97816a3a0ed5fea77a2785,scripts/sets/shop_identity.gd
+assets/atelier/hs_shop_ledger_form.webp.import,Godot import settings,979,,6283c87fc3a037fad4ab97b1e7007b82f37644272cbb337728b72182e00da4e7,
+assets/atelier/hs_soda_tin_print.webp,image,94046,768x768,4938ef3e716c1bfc5d66dfb12824b2472bcdd387a44efd79193b81a5585131d6,scripts/sets/shop_identity.gd
+assets/atelier/hs_soda_tin_print.webp.import,Godot import settings,972,,a3d1e79618d6276dcf2678375838d766de77409932752f248190ef6e8dead3d3,
+assets/atelier/keepsakes.png,image,3752716,,3981ba35e66d0f15481f33f3a8c2f4764e0fd3a0cce6f0e207544760ac5ce24d,scripts/sets/town_details.gd
+assets/atelier/keepsakes.png.import,Godot import settings,944,,e67675b94149f7100e19da29755a318a54e555940d0edaf06eb85bac0a75658a,
+assets/atelier/lines.png,image,2978642,,e287163ce896a0cdbe5e8e6d7e484263ea80b849c75438a74566dba0fe5e5872,scripts/ui/evidence/snapshot.gd
+assets/atelier/lines.png.import,Godot import settings,932,,58168110d2093906a05df7d60c8823d8b5ab813356a7c3f4978d619f019abc92,
+assets/atelier/textiles.png,image,3634262,,aa8df9507435be7c7f42022cd90ab2aa50fcd59251d3c59b02241889c06142a0,scripts/people/palette.gd
+assets/atelier/textiles.png.import,Godot import settings,942,,ab8c7667931d9c3e31f8c427b611ea97b524954c661f938372f61f66d3ff2d3c,
+assets/atelier/wrappers.png,image,3866117,,66f550fd78cb052aea2c8479347225f4b639d5f1bf56226fb4bea2dfd3af948a,scripts/sets/grocer.gd
+assets/atelier/wrappers.png.import,Godot import settings,942,,721c757397f302a94f221c8b2ab448e6d83ee9f79f68caedf70d15fea8fdbb1d,
+assets/atelier/wu.png,image,2627377,,8de477cf10de47bc16e9cc9f5dad653c6ead11b3309638d43d7c3341f7fa6691,scripts/people/palette.gd
+assets/atelier/wu.png.import,Godot import settings,923,,c3e6c8c586a04744d1a5d233c665d7c0485ece38df7ac5f77d3d1e956313feda,
+assets/atelier/wu_profile.png,image,2501110,,ed40c4f673b8cbd43e70fcf72e5f3657f0100dee2fb7e93e1ccf65d88bce8b30,scripts/people/palette.gd
+assets/atelier/wu_profile.png.import,Godot import settings,948,,0e69b69a63f17f8c30343b1d0b7f083853bebee5e9ff6cf76f7fba70ba80e757,
+assets/fonts/HuaishengSans-OFL.txt,license / text,4388,,1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9,
+assets/fonts/HuaishengSans.ttf,font,2255348,,95b17caedfeaa5dca2afad48cd02fd6f7f32d8cac18606176d5597b5cfbb0940,scripts/ui/ink.gd
+assets/fonts/HuaishengSans.ttf.import,Godot import settings,777,,078f5b947f1d6e630a2a1b6f6dbd1408d7161af989a2d19ceedd9623e5e9c6c1,
+assets/fonts/HuaishengSerif-OFL.txt,license / text,4350,,5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6,
+assets/fonts/HuaishengSerif.ttf,font,3124220,,05dd07007d4c57513776678a4780afdf3ab1c41989d2d455462a452fef58430c,scripts/people/palette.gd; scripts/shrine_set.gd; scripts/town_set.gd; scripts/ui/ink.gd
+assets/fonts/HuaishengSerif.ttf.import,Godot import settings,779,,153c2faf4f69147f33e4946a676b4296e8e353c0d500a0101dbd0faef8e329a7,
+assets/fonts/README.md,source notes,1179,,41c6b8a9b7ada2fae6483ad660cc5c9392e72ea7c21afbee11bd01ad01295c30,
+assets/icon.svg,image,811,,ccdfda83fa89c0a28fe9c5f8fef25bd14c470640389fbf32ca45e22b9e46aec0,project.godot; scenes/export_materials.tscn
+assets/icon.svg.import,Godot import settings,1020,,58dea89c296e26805e52768fbd3acc217b44cb09035cfe46f341a3d0d0582a7c,
+assets/opening/broadcast.png,image,2449434,,07b995f39996a63806ab105f616a43fa31a903813dcd5c9a8dde74cef47be89d,project.godot
+assets/opening/broadcast.png.import,Godot import settings,945,,3a275031186bb2fd88970498076d4358fed2f3bae3532c53ee9c4dc3c48ecf88,
+assets/paintings/air.png,image,2671519,,443c4053d6b9c8cb86c5ffe1b8a8fa5f4f4e63aefbb02de23126e8030dd68878,
+assets/paintings/air.png.import,Godot import settings,929,,ff73a814aad36681b1bd2d0bd7f8e51b8e0089479ae421de2d6acab78b1226c5,
+assets/paintings/arrival.png,image,2446887,,244638f8eb6390f24fc47168d397baa5dedf97db1e29d0f2b93047aa31e81b12,
+assets/paintings/arrival.png.import,Godot import settings,941,,d1f59f43122d269f452d97c8c4e513bb551b924c4d3492392b8a5c0a02d16076,
+assets/paintings/artifacts.png,image,2673309,,2c24a4173ef8af86a4c19cc05a6d345e1f8dd2ea3f9482280cea098db5d94779,scripts/ui/evidence/snapshot.gd
+assets/paintings/artifacts.png.import,Godot import settings,946,,df892aba803b700a336f237f9f8bfd87123b40eb574e540f905e6093b63c8803,
+assets/paintings/dispatch.png,image,3014890,,d12e3f8ffa44f4482822d0c650ac37a2b39d54173a0fa4a3dfef74ac3dc6701d,scripts/ui/evidence/snapshot.gd
+assets/paintings/dispatch.png.import,Godot import settings,943,,88fa5580532592efe5cb0f66943ede2b84fdd596cbfa10e487bc883992c08f7b,
+assets/paintings/hollow.png,image,1121451,,d2119dce9154010f4f21e87385345abbf51d6447203c69147520f486f90cba88,scripts/title/title.gd
+assets/paintings/hollow.png.import,Godot import settings,938,,e9f76b5b37382712afcfd2d38ac0b33411559f75c0c562f519d336b8ae0dc798,
+assets/paintings/keeper.png,image,2750995,,4861f02aba99e5d12140f208c75c5a51d0880463a277b54c0ba0e807fc8e775d,
+assets/paintings/keeper.png.import,Godot import settings,938,,316d4632e4a629c7733709eb54a47081d85b0cd9e9d9001103e64579c7793df0,
+assets/paintings/monsoon.png,image,2876637,,8e3e3644e69bb84cc1fe2eb380ac565deb3b2c4a87315a16d466546a4bc2a6d0,scripts/sets/glazing.gd; scripts/title/title.gd
+assets/paintings/monsoon.png.import,Godot import settings,941,,4c0a0df4d13896388e5a5ffc0c1de5ca191b96a85b9aae12d5a8fd0706e4ddf2,
+assets/paintings/operator.png,image,2456962,,560dcb15de64bd10ec5a9867ea4b446878d4176665df05f57d71c75b0897024f,
+assets/paintings/operator.png.import,Godot import settings,943,,23cbd692c39764b0ed3d8a40081c78ff045ecca3229b683e849f9d3689a792ac,
+assets/paintings/paper.png,image,2458325,,5a720766326480405d7fc3ed0845f7d61bfaff2b749813a6a5fb673eb295ef9a,
+assets/paintings/paper.png.import,Godot import settings,935,,e795438a259d34922ac22cd4c1f576d6f63a9409b9c10075f75496e874837217,
+assets/paintings/quay.png,image,3090929,,88d244e62be2d300d927725a1b5643118cdc7093b03bb4b859196b9a5ad53509,scripts/darkroom/enlarger.gd; scripts/sets/photo_studio.gd
+assets/paintings/quay.png.import,Godot import settings,932,,c7c8eb46ecef668f45e20b1c2a48ddbb43a6293885e1d0fc9b01d20d54eef5b0,
+assets/paintings/remnants.png,image,2880102,,e5856595a3e064338f6656c5d06485d60355e00571d2139531dc4f25cd453983,scripts/ui/evidence/snapshot.gd
+assets/paintings/remnants.png.import,Godot import settings,943,,3c2f615f38675a2dc503f626d202cb6fc7e7d3aefc750818a0fec68f821f383b,
+assets/paintings/survey.png,image,3042881,,8b721c2e735b5b5d943cb6056e56e0b990e668368d13b16c9b3c2c93e84b8d7b,scripts/title/reel_face.gd; scripts/ui/evidence/snapshot.gd; scripts/ui/town_map.gd
+assets/paintings/survey.png.import,Godot import settings,938,,7883bfbcaf9085aab7bbe34feb2a89be8856a420d5986bfbdb71c121fd3b1627,
+assets/paintings/threshold.png,image,3199318,,208839f7cfba523a1ab370529b3c8eb48e95399765ff0fba200794619c05028c,scripts/darkroom/enlarger.gd; scripts/sets/photo_studio.gd
+assets/paintings/threshold.png.import,Godot import settings,947,,7bc235d634db8b610612548c3bbf5f4b9504e420a5c11a2cb57cbd0bd7ab6647,
+assets/paintings/traces.png,image,2780128,,8a0e039221695ae363bece53db861db12c6875a0d181f8003506faad593e6655,scripts/ui/evidence/snapshot.gd
+assets/paintings/traces.png.import,Godot import settings,938,,8813ea55bbfbc32488c50add2f189a76ff09f43f6c98d58a15fa819f855998d2,
+assets/second_bell/evidence.webp,image,144370,1024x683,857934bba574f432e5f1859d806a7417e961d98a2d47192b0b0f7d461194b34e,scripts/second_bell/case.gd
+assets/second_bell/evidence.webp.import,Godot import settings,949,,a704a74c77b480a198358a1e20ee8fba484dc195c825503ea08e2b183befca17,
+assets/second_bell/monitor_bell.wav,sound,388124,44100 Hz / 1 ch / 4.400 s,977a1fddc5660de91d2df575e7078e683e745e04aea548219ad96bf08b5690cd,
+assets/second_bell/monitor_bell.wav.import,Godot import settings,512,,d55444bd4d7316a3ebea7de0a83c3085eb3760787f72736b398aebbe0b6be7ea,
+assets/second_bell/second_bell_audio.json,metadata,1842,,da249787863ac80dcab11472f3fb063031d5efc181d47b928ac6b3993303e572,
+assets/second_bell/test_bell.wav,sound,211724,44100 Hz / 1 ch / 2.400 s,fc7a97054749beafa4260ce569af2a239eed9411121b6ca699018b25189fe5c4,
+assets/second_bell/test_bell.wav.import,Godot import settings,504,,4e77e7fbfc669339816cac2da2e7b5ff9517ac92c66a7ed5f70365c92b3a7ea5,
+assets/shaders/clouds.gdshader,shader,1275,,4251d71a2d4cc751f74c06dfa21ce5a7b2011f8582ae01c77c5f6ecdf9718a09,scripts/sets/atmosphere.gd; scenes/export_materials.tscn
+assets/shaders/clouds.gdshader.uid,Godot UID,20,,c1b7d5bf0d001a675924719d0c018150d204d3a6a674ef6ea36bc24b558cf545,
+assets/shaders/enamel.gdshader,shader,1138,,604f319579339fe06b5684fc92db37965bc08abac9fa8b53028d5750415abeb9,scripts/sets/line_hardware.gd; scenes/export_materials.tscn
+assets/shaders/enamel.gdshader.uid,Godot UID,20,,bcd61c8be9fd93cfdd4f5747cefb696743ccecbf459e2602ec481a7661d8c0b3,
+assets/shaders/eyes.gdshader,shader,1321,,55677b185425578691db52716c681f6fc891c1c03aa7b9d398b3c4f336377814,scripts/people/palette.gd; scenes/export_materials.tscn
+assets/shaders/eyes.gdshader.uid,Godot UID,20,,8404dcc096235ef3760a2d064effd3e668294d340e1cc02248c16bc807b10284,
+assets/shaders/film.gdshader,shader,860,,a6aa4d5849ae971067ebf473e8f54b24961b2e1cc78c8da580466b78b496cd9c,scripts/sets/atmosphere.gd; scripts/title/title.gd; scenes/export_materials.tscn
+assets/shaders/film.gdshader.uid,Godot UID,20,,6850f6ee6b608a6fc9eaf15f9a693ac92dbdfe7ce80e7fb59503308f551db6f1,
+assets/shaders/hands.gdshader,shader,2771,,0e1a510cd61d04fdaef6b627bbfc10fe050e8c764e29ec6f9ae51ad2d0a1b44c,scripts/people/palette.gd; scenes/export_materials.tscn
+assets/shaders/hands.gdshader.uid,Godot UID,20,,71fed6aceb3951019cef28dafc89bdaefd391a47678e4a2625fe1942c2762f27,
+assets/shaders/incense.gdshader,shader,498,,1bce766e331326a4552f74209ef94c1faebfd6f62797d1efec3825fe992f5ae6,scripts/sets/altar.gd; scenes/export_materials.tscn
+assets/shaders/incense.gdshader.uid,Godot UID,19,,1c598840bd0e98cdc1f96a22f52fcf9998a94f4dea5b41614db52838cb3015a2,
+assets/shaders/locks.gdshader,shader,1435,,73097dee9749f0cee5048f1b849a095e3c7b2ec401d4bd22bfce52eb00e96085,scripts/people/palette.gd; scenes/export_materials.tscn
+assets/shaders/locks.gdshader.uid,Godot UID,20,,3e81a5155b7c15a5a01f133eac38787ad0bb9079ea5b0600fcb32fe466474dba,
+assets/shaders/oblique.gdshader,shader,1110,,b03b33da18572ed5782504fad796648694d072b441e5b43503f8bbfd0680864e,scripts/sets/interiors.gd; scenes/export_materials.tscn
+assets/shaders/oblique.gdshader.uid,Godot UID,19,,1de98b367cb0cf15115c786ce24cba82b3f5e5d3a8c1074337451725a2b9c661,
+assets/shaders/print.gdshader,shader,761,,d7faefbc9b60d8efbc9c7baf876e41e468da2c793c4e2e86b36862ff55f3cc03,scripts/darkroom/enlarger.gd; scenes/export_materials.tscn
+assets/shaders/print.gdshader.uid,Godot UID,20,,19e69f689e3b071da0dd5c9afcaf3882a957d90b9c7b4aa93ef34ada5739e4a2,
+assets/shaders/rain_glass.gdshader,shader,1978,,7044f315dc8dbafeaba44e7ffd09873e2ab11917e7f45d83e649a7511372f945,scripts/sets/glazing.gd; scenes/export_materials.tscn
+assets/shaders/rain_glass.gdshader.uid,Godot UID,20,,2de6dd2d778053a853e97926237fdf6b3f06d005198d258fb788950e1220649e,
+assets/shaders/rainstreet.gdshader,shader,3150,,dad7f08abd13853a8f2b8491006cb6b986cd296aec30bc66ad2020c80d97fc9d,scripts/town_set.gd; scenes/export_materials.tscn
+assets/shaders/rainstreet.gdshader.uid,Godot UID,19,,ead3663e57146f581bb9c3e308ea76e8d66ccb6e6611cf3083bd86998da2bc03,
+assets/shaders/river.gdshader,shader,2717,,b84b1fad2d6e6f6c57804fd8ba8eab932a25cbb782a13a1b3f530f6fa50b3e5a,scripts/sets/ferry.gd; scenes/export_materials.tscn
+assets/shaders/river.gdshader.uid,Godot UID,20,,f02e77f06dbce5c1d64c8949f8514bd49aadf1b01bb79a7651e2e32c9cd17621,
+assets/shaders/sash.gdshader,shader,2637,,ee2511c2be6d27b5943f7c6a8827bf95a3fe87ae718ec146f1b82a4fe42cf68f,scripts/sets/veranda.gd; scenes/export_materials.tscn
+assets/shaders/sash.gdshader.uid,Godot UID,20,,7f0089d84d0e38641f1f63e8e632683da5ead14fcca917dc5a8ac4be4f0f7fdd,
+assets/shaders/skin.gdshader,shader,1707,,e1ca62af53df1ebbc280635e802af78ddb88f6ecd6262d5826084d301d0f7bde,scripts/people/palette.gd; scenes/export_materials.tscn
+assets/shaders/skin.gdshader.uid,Godot UID,20,,b814ad2c5ae20ae6f91085c8688c72cf3a8a4b2a7f152b8f178b09a3d6eddb74,
+assets/shaders/title_desk.gdshader,shader,1113,,b7c1f04ffc91da0829842e1b32243bc59dacc26dbe34065baa8792348d1a4664,scripts/title/desk.gd; scenes/export_materials.tscn
+assets/shaders/title_desk.gdshader.uid,Godot UID,20,,a3c41ad8a409f7ef625c303bf284bb65ff5d4356cb02a64ac8e1105f10111dd7,
+assets/shaders/weave.gdshader,shader,1307,,f6ad6f24637249bf6e9728f23911c9d31e4e8aaae1d252fea0ca9d6c5baa6a31,scripts/people/palette.gd; scenes/export_materials.tscn
+assets/shaders/weave.gdshader.uid,Godot UID,20,,0711a2c023184b0309baed0d37c86910a3bfa19cb5334bbd77dc35c3ece0cb27,
+assets/sound/after_rain.ogg,sound,1035554,,a611e930659778947c9c3cdd3ca4f7df56297aacb24388b5ce1ee326234e2798,scripts/sound/soundscape.gd
+assets/sound/after_rain.ogg.import,Godot import settings,399,,5eb46256d3900d3cee7a0780722dd894a98e9077b7e869073c9226a5ba3fb6c5,
+assets/sound/brass.ogg,sound,754275,,b13807037a291c6d59d007285b2e151fdca9ada3917f5447e9aa68d3cb35e50f,scripts/sound/soundscape.gd
+assets/sound/brass.ogg.import,Godot import settings,383,,e788a664a6faab80cd8ce460cb508a9623feaab00e03882a2ca16273e67f6955,
+assets/sound/carbon.ogg,sound,1165299,,6c03a9caa709b92a2913a70a693affbc6af9d41c8154fc09ad42104bf4778f09,scripts/sound/soundscape.gd
+assets/sound/carbon.ogg.import,Godot import settings,386,,1c1d9e67242602f68d6fa51d0c326a9be83715a5ed7e0b42bdfcee9fafc17924,
+assets/sound/carbon_copy_at_closing.wav,sound,1570004,44100 Hz / 1 ch / 17.800 s,ebf9f87f4ddf510d25e426cbf0674ca95f5e8e79310dd500ef3b7782f517e9e4,scripts/sound/soundscape.gd
+assets/sound/carbon_copy_at_closing.wav.import,Godot import settings,537,,3d742d376ab85145b37290e05d306c0d19ab735cb38cc04f9562f776bb3bf30b,
+assets/sound/classroom.ogg,sound,750982,,4355c2ec19bae13f829217b9ae85f0c77cf6529bf919c3feb189cf811cf8a710,scripts/sound/soundscape.gd
+assets/sound/classroom.ogg.import,Godot import settings,396,,8036d10acb5a4a99ce66fd26d33ca7fe42eec70fd6da2d231dfd5e7fc3ce0d6d,
+assets/sound/coil.ogg,sound,1008410,,6d7e987e0d3e375338c0329cecddb756a5a24fa3317a1f32ec57fe1e9f3e687b,scripts/sound/soundscape.gd
+assets/sound/coil.ogg.import,Godot import settings,381,,a2706bcd391223c64ac9c7d3d678ac3602cddaac817b4e8c9a62d25a2637c233,
+assets/sound/darkroom.ogg,sound,1190474,,6ef44a2a9795306db83bf4e1d4c0a8e84524e3e50c2ab5e3ac94212ad254de13,scripts/sound/soundscape.gd
+assets/sound/darkroom.ogg.import,Godot import settings,393,,94cd92cd8b6c54d3299f1ef9afcb924f9a331a8c4b0c2d43a9d2be3f2bda7e10,
+assets/sound/ferryman.ogg,sound,838319,,63dc6e076402b38ce5df6a8f85ebb46a6a3293408e1fd1c89aaed8af81c5c7ae,scripts/sound/soundscape.gd
+assets/sound/ferryman.ogg.import,Godot import settings,393,,65c1b27996601fee1664e6872be7ddd001ac69f51effed4ef3ec65bbc527d45f,
+assets/sound/gutters.ogg,sound,750125,,cd08b9981f8ef7106261bc976c7afb9cb2c7f55e71c6ae3ce66efac940d1359e,scripts/sound/soundscape.gd
+assets/sound/gutters.ogg.import,Godot import settings,390,,cc37d6e4d3c3894015feb96714376701d042c908484d127f463d11fc3ce5a944,
+assets/sound/letter.ogg,sound,1099087,,80a61f8a4dcc24b267a9ea5c27ef08b42ff8e5c374cfe731742a14971594094f,scripts/sound/soundscape.gd
+assets/sound/letter.ogg.import,Godot import settings,387,,76fe9da10d59f3226ff9e9d260ab47bd1f21ac5afd4331890877cf1f363ef11e,
+assets/sound/on_glass.ogg,sound,510947,,ca57964964b96f3c602b6d154809d3334ea8f94d3b744a6144bb7602593e7e48,scripts/sound/soundscape.gd
+assets/sound/on_glass.ogg.import,Godot import settings,393,,439700a46ae00a1a18897d9b689c0867343694aa5af0951cfc94253923c8ea80,
+assets/sound/press_stock.wav,sound,39734,44100 Hz / 1 ch / 0.450 s,b937486102b5522f0a0c12e9b4d734e7d5ae314ac26168bbe0a431a44dfa7b99,scripts/ambience.gd
+assets/sound/press_stock.wav.import,Godot import settings,503,,cb49a0bf0efd71f1af6d115342d838b8a54212953b6914e3fbb3aa810aab09a9,
+assets/sound/rooms/ferry.res,resource,107848,,2e3499d2983819c1ef17be1a57a8d5b4321c0e9c3bf7b5a34bd85fac995a4f50,
+assets/sound/rooms/post.res,resource,108015,,79433b82d3b2f9a640d5dab6b8be67ed81c7c7cfcd4bcd0073041dd0ecfd1af5,
+assets/sound/rooms/radio.res,resource,115497,,642a83e58e805b7e8b9f934285bf9598ca39cada5fc8bb6dc4171f14478cba41,
+assets/sound/rooms/school.res,resource,111333,,65adc4a405d2c2125efb189e46b4da294c32e2e6fa6507f1e4a5129f38fcf769,
+assets/sound/rooms/shop.res,resource,115783,,6d209d5b509435f6a3f51829c1838b7d76b72c74d1e6c23218f684f130266a19,
+assets/sound/rooms/shrine.res,resource,117448,,d6aa466d1c7efc46edc3c1702f5e00870755879b348845858303d7ad4f32f9e8,
+assets/sound/rooms/street.res,resource,112767,,33f3419dff25d5eb161e24e153606dedef9f9629eb2f0e86c948e920c58a7948,
+assets/sound/rooms/studio.res,resource,110097,,222e78764edd100b9b4628ec685a42de2750543a7a2d7922f43af3c454fc7397,
+assets/sound/signal.ogg,sound,112454,,6b61bbd228ccdb972761e9834903f3ab307a7c8b0d56af99e539351292923588,scripts/sound/soundscape.gd
+assets/sound/signal.ogg.import,Godot import settings,387,,2e51257aa8e335df7f4e3448d8a03409e72f384ef5e10e8cfce7d75fabcd56ee,
+assets/sound/sleeve_contact.wav,sound,26944,44100 Hz / 1 ch / 0.305 s,7ce87fc973ceb7360211dbaa10be8d8420fd9dd49e14bb31283f55be6e006035,scripts/ambience.gd
+assets/sound/sleeve_contact.wav.import,Godot import settings,512,,c6ee8eb58219b2eca8d1a15a4d682e0067d51f84dac508d4333e3f392e5ca996,
+assets/sound/tins.ogg,sound,657195,,7e9ba49d138d1b64f9afce68772318aa7157dcdc4b5246357d273f903e3dd281,scripts/sound/soundscape.gd
+assets/sound/tins.ogg.import,Godot import settings,381,,c1b30ac3521ff84d0724319cdfdb8b2d48d054ef749c17c4eda3f77d72074498,
+assets/sound/v51_between_the_columns.wav,sound,374444,24000 Hz / 1 ch / 7.800 s,2dcf4b600fc7901b332f205fb6278ce19e757005fdc75717512d50f8bedf6738,scripts/sound/soundscape.gd
+assets/sound/v51_between_the_columns.wav.import,Godot import settings,539,,d689c15f797139aec56110238ca003392bd246fea0bee501366878a5a75a73aa,
+assets/sound/v51_counter_fan.wav,sound,384044,24000 Hz / 1 ch / 8.000 s,af268d719ed5da1baeb45100d91afdce09d862bc9fcd5ebebad63db65b2c74ba,scripts/sound/slice_emitter.gd
+assets/sound/v51_counter_fan.wav.import,Godot import settings,516,,247b4f99ebf0c5de2f8029b1be244ce6987e19aaaacbf0ce6e1673073f1b97f6,
+assets/sound/v51_ledger_leaf.wav,sound,27404,24000 Hz / 1 ch / 0.570 s,c9adb4d954583c36aac678955fece1a3b875555d11557ece3ab6bd99c4995a1b,scripts/ambience.gd
+assets/sound/v51_ledger_leaf.wav.import,Godot import settings,516,,21bdae60ad491724af8a7d3d1efc962bbf3cdf46e597877dbf3fd2349ad8c0eb,
+assets/sound/v51_notice_canopy.wav,sound,340844,24000 Hz / 1 ch / 7.100 s,44e4ac9af114d01a1c7ef28da5899cc72b59cce332b5763ec47a4b981424f103,scripts/sound/slice_emitter.gd
+assets/sound/v51_notice_canopy.wav.import,Godot import settings,522,,264850e5de1ff16849aee991a1cc3b77ea2feda7344a7581fd838a9e2059667d,
+assets/surfaces/camphor.png,image,2703157,,836f454d212a922adc7bc5536878674d2e9ece4f65a14a05f1c766dd30cc65d0,scripts/people/palette.gd
+assets/surfaces/camphor.png.import,Godot import settings,940,,0fef23bd6b31c28950eb153952336460435383444257e821b587cb3981ec6b43,
+assets/surfaces/horizon.png,image,2433232,,7fa7e68bfbfd64e0a0c63c14b3228d4f73a78964164e214371ddce6335198ecd,scripts/sets/atmosphere.gd; scripts/sets/glazing.gd; scripts/sets/photo_studio.gd; scripts/sets/veranda.gd
+assets/surfaces/horizon.png.import,Godot import settings,939,,5df72fef719b45cde6679831e8315ad5cb9c251f4c63b204110ab7ac741a9f48,
+assets/surfaces/hs_bakelite_albedo.webp,image,71794,512x512,62b3a9fffddadd63eea8e4430869883775f3ab368604b04f0a415cf4d7c7f690,scripts/art5_surface_set.gd
+assets/surfaces/hs_bakelite_albedo.webp.import,Godot import settings,976,,2d08882f741d9ab1c5a29fa01b04d614937ff771d83251ce000a39d265627b60,
+assets/surfaces/hs_concrete_albedo.webp,image,477538,1024x1024,535a44a326f184380c14fdfddd5c9423452e8f29f14da0d6bd1e96f4e8fb15ce,scripts/art5_surface_set.gd
+assets/surfaces/hs_concrete_albedo.webp.import,Godot import settings,975,,4f0a9bf47e97e430244539589c3291abae890ae8691ba3893cfadc7293339419,
+assets/surfaces/hs_enamel_albedo.webp,image,66426,512x512,e4a34cba73e0bc00c7b4fa3d31c2a56d6c23366ad0e8c203a3595c9f78042090,scripts/art5_surface_set.gd; scripts/sets/line_hardware.gd; scripts/ui/lines/equipment.gd
+assets/surfaces/hs_enamel_albedo.webp.import,Godot import settings,969,,88bd15888965eff5917c6bf555cd17e16dfbe6cc1c9631d014c571e8193cf34b,
+assets/surfaces/hs_flagstone_albedo.webp,image,318856,1024x1024,6d3aeb85e68c9f70880b7f16898aeee099347a464a02f9d759c8ebb8e53acb66,scripts/town_set.gd
+assets/surfaces/hs_flagstone_albedo.webp.import,Godot import settings,979,,a558e74d13f37553d0b1b564f625280e4feaee7a28ad3dacbc2e8f28275f693d,
+assets/surfaces/hs_handmended_canvas_albedo.webp,image,206268,768x768,a31c42eba691f5dc3c463dce2a8616f41eb5e4f17dae1202117eadc0e49101a0,scripts/sets/period_props.gd; scripts/sets/shop_identity.gd
+assets/surfaces/hs_handmended_canvas_albedo.webp.import,Godot import settings,1003,,669c3fb8ca4766a24f026bc0926cc8eb0ed151ebfb5c422e29bd937681a7cdea,
+assets/surfaces/hs_paper_albedo.webp,image,91096,512x512,326c39018d285b54b7647de9bdf0d6b2e9e9078d009765d99c92128e97c26507,scripts/art5_surface_set.gd; scripts/sets/interiors.gd; scripts/ui/lines/punch.gd
+assets/surfaces/hs_paper_albedo.webp.import,Godot import settings,966,,84bf0ebc6935485a97c9ba3c483128734c80b9994c840cdc8199baac1e142e33,
+assets/surfaces/hs_roof_clay_albedo.webp,image,142470,768x768,10f22d5b1c50252165ff87f745cdac712ad2174d496e60fb751ce850b3b0bc00,scripts/art5_surface_set.gd
+assets/surfaces/hs_roof_clay_albedo.webp.import,Godot import settings,979,,38369b6480636aaae78752c1c3b1a91446b4d049c282c6549d14790bda3a981b,
+assets/surfaces/hs_steel_albedo.webp,image,69312,512x512,2c4f0aa89e15cff18de134ef60a6541a073a96e0005c5d650efc25103d229ad0,scripts/art5_surface_set.gd
+assets/surfaces/hs_steel_albedo.webp.import,Godot import settings,967,,b8882437258c8bddd12285338e2d36b359f5bbc27b2e1f4a9d6c085cb23383a9,
+assets/surfaces/hs_timber_albedo.webp,image,289620,1024x1024,4df708d2b4b552d30ad3ab45859c460cd99fc31ae7bae32d98807a1a51101c3f,scripts/art5_surface_set.gd; scripts/sets/launch.gd
+assets/surfaces/hs_timber_albedo.webp.import,Godot import settings,969,,871cd396c5066b964c166a333a1d3bca01f5a91a1d4c06e61e1c4248e85748bf,
+assets/surfaces/hs_wallprints.webp,image,691490,1254x1254,22764594f7f6983bb45f6baa934da031fe339fe9ad6c149c1b2625c7c8c77c62,scripts/sets/interiors.gd
+assets/surfaces/hs_wallprints.webp.import,Godot import settings,961,,dee66f56965a96749c942ea77b0eabc0ec86218b6425c51a9d233c430f12428b,
+assets/surfaces/lime.png,image,3610548,,7987c10e29524246ea0ab4266101ff3bca2fee03597621d40474704fa0979522,scripts/people/palette.gd; scripts/sets/interiors.gd
+assets/surfaces/lime.png.import,Godot import settings,931,,ee0e7a8dffc4abd38e62ac581ece82b1ce44a143b51a9aa6654ad4c31490a73f,
+assets/surfaces/post_wainscot_albedo.webp,image,34734,768x768,e84cfe4697bee415516fceb5c17c1cf42294370be716940253ca75979d8cc55f,scripts/sets/post_office.gd
+assets/surfaces/post_wainscot_albedo.webp.import,Godot import settings,982,,18ada6d1cf311675f45bd993068505b0b29a3b00d7ea099cfa35b3ce713217cc,
+assets/surfaces/shrine_lacquer_albedo.webp,image,13052,768x768,2ce0ad14ec74e2b1d9c6110e44d3648abc26674cb1aa6f98be5ddc1e8cc85267,scripts/radio_finishes.gd
+assets/surfaces/shrine_lacquer_albedo.webp.import,Godot import settings,985,,aafdfacb3a64534b4a374d9ebeb9a0c057012790309eae5b44577e59ffa20eaf,
+assets/surfaces/slate.png,image,3092230,,f9358fd67d42f0db5bd53362aa4135856aea3280e625751e97644fb38c912511,
+assets/surfaces/slate.png.import,Godot import settings,934,,ff375751b6db2a26efccb10cf5f6dd0e88614198cee09480d7addab29bf93a0e,
+assets/surfaces/soda.png,image,3547521,,3700560a36824238eb612649a6d812068743f55256db729135bf1c5951e731ff,scripts/sets/old_street.gd
+assets/surfaces/soda.png.import,Godot import settings,931,,252f445edaf84acc969a6682a72e22ea8a97d11919697f3392340ef4a011c2d4,
+assets/surfaces/town_limewash_albedo.webp,image,83416,768x768,905d688e6cf59e91203c8bb349c5bb43cb0a2c0a28a9b0efe487d3f7e6d69798,scripts/radio_finishes.gd
+assets/surfaces/town_limewash_albedo.webp.import,Godot import settings,982,,1439822cdbc8b4bd695bcd28a6cb9d6ebe2ba3caed911d9cbbd026aa3b70c5a9,
+assets/surfaces/wallprints.png,image,3389594,,df1374ef9c9fc86eec8913f250593994cb156fe03c772b8cef67b739d58a25ae,
+assets/surfaces/wallprints.png.import,Godot import settings,949,,cb109470642a001ae58461d94929fe8f5b80ad9eeadf257043b43fe239959a9b,

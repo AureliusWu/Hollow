@@ -2,7 +2,8 @@ extends RefCounted
 ## First proper exterior visual slice for Huai Sheng (fictional 2003 county town).
 ## Layer 2 carries the paving plane, excluded from its own reflection.
 const P = preload("res://scripts/sets/prop.gd")
-const SLATE = preload("res://assets/surfaces/slate.png")
+const Veranda = preload("res://scripts/sets/veranda.gd")
+const SLATE = preload("res://assets/surfaces/hs_flagstone_albedo.webp")
 const WET_ROAD = preload("res://assets/shaders/rainstreet.gdshader")
 const Finish = preload("res://scripts/radio_finishes.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
@@ -12,12 +13,12 @@ const BROWN := Color(0.40, 0.30, 0.23)
 const CREAM := Color(0.63, 0.61, 0.51)
 const STEEL := Color(0.29, 0.34, 0.34)
 
-static func build(scene: Node3D, haunted: bool) -> void:
+static func build(scene: Node3D, haunted: bool, all_lit := false) -> void:
     var root := Node3D.new()
     root.name = "TownSet"
     scene.add_child(root)
     _street(root, haunted)
-    _houses(root)
+    _houses(root, haunted, all_lit)
     _storefronts(root)
     _notice(root)
     _phone(root)
@@ -74,21 +75,21 @@ static func _street(root: Node3D, haunted: bool) -> void:
         _box(root, Vector3(2.2, 0.067, -0.19 + float(i) * 0.09),
             Vector3(0.67, 0.006, 0.018), GUTTER, "steel")
 
-static func _houses(root: Node3D) -> void:
-    _house(root, -1, 4.0, 12.0, 6.2, Color(0.56, 0.52, 0.43),
+static func _houses(root: Node3D, night: bool, all_lit: bool) -> void:
+    _house(root, night, all_lit, -1, 4.0, 12.0, 6.2, Color(0.56, 0.52, 0.43),
         Color(0.29, 0.32, 0.29), "shop")
-    _house(root, 1, 15.4, 9.6, 6.6, Color(0.50, 0.56, 0.51),
+    _house(root, night, all_lit, 1, 15.4, 9.6, 6.6, Color(0.50, 0.56, 0.51),
         Color(0.27, 0.30, 0.30), "school")
-    _house(root, 1, -8.4, 12.7, 7.2, Color(0.46, 0.52, 0.49),
+    _house(root, night, all_lit, 1, -8.4, 12.7, 7.2, Color(0.46, 0.52, 0.49),
         Color(0.26, 0.31, 0.30), "radio")
-    _house(root, -1, -15.8, 11.4, 5.4, Color(0.53, 0.50, 0.43),
+    _house(root, night, all_lit, -1, -15.8, 11.4, 5.4, Color(0.53, 0.50, 0.43),
         Color(0.31, 0.30, 0.28), "home")
-    _house(root, 1, -24.7, 13.7, 5.9, Color(0.47, 0.47, 0.41),
+    _house(root, night, all_lit, 1, -24.7, 13.7, 5.9, Color(0.47, 0.47, 0.41),
         Color(0.25, 0.29, 0.28), "home")
-    _house(root, -1, 20.8, 9.1, 5.0, Color(0.48, 0.51, 0.44),
+    _house(root, night, all_lit, -1, 20.8, 9.1, 5.0, Color(0.48, 0.51, 0.44),
         Color(0.28, 0.31, 0.30), "home")
 
-static func _house(root: Node3D, side: int, center_z: float, length: float,
+static func _house(root: Node3D, night: bool, all_lit: bool, side: int, center_z: float, length: float,
     height: float, plaster: Color, roof: Color, role: String) -> void:
     var s: float = float(side)
     var front_x: float = s * 5.34
@@ -115,7 +116,7 @@ static func _house(root: Node3D, side: int, center_z: float, length: float,
             var z: float = center_z + (-0.33 + float(i) * 0.33) * length
             if floor_index == 0 and (i == 1 or (role == "shop" and i == 2)):
                 continue
-            _window(root, front_x - s * 0.21, y, z, role, side)
+            _window(root, front_x - s * 0.21, y, z, role, side, night, all_lit or i != (0 if role == "shop" else 1))
     # Painted hairline cracks, vents and water damage, in depth instead of flat noise.
     for i in range(11):
         var z: float = center_z - length * 0.45 + float(i) * length / 10.0
@@ -135,12 +136,16 @@ static func _house(root: Node3D, side: int, center_z: float, length: float,
             Vector3(0.07, 0.27, 0.52), Color(0.76, 0.68, 0.50), "paper")
 
 static func _window(root: Node3D, x: float, y: float, z: float,
-    role: String, side: int) -> void:
+    role: String, side: int, night: bool, occupied: bool) -> void:
     var s: float = float(side)
     _box(root, Vector3(x, y, z), Vector3(0.17, 1.42, 1.18),
         Color(0.28, 0.35, 0.33), "wood")
-    _box(root, Vector3(x - s * 0.085, y, z), Vector3(0.065, 1.18, 0.99),
-        Color(0.12, 0.22, 0.23), "glass")
+    if y > 3.8:
+        Veranda.glass(root, Vector3(x - s * 0.110, y, z), Vector2(0.99, 1.18),
+            -s * PI * .5, occupied and not night, night, absf(z) + 1.2)
+    else:
+        _box(root, Vector3(x - s * 0.085, y, z), Vector3(0.065, 1.18, 0.99),
+            Color(0.12, 0.22, 0.23), "glass")
     _box(root, Vector3(x - s * 0.15, y, z), Vector3(0.065, 1.25, 0.05),
         Color(0.63, 0.56, 0.42), "wood")
     _box(root, Vector3(x - s * 0.15, y + 0.07, z), Vector3(0.065, 0.055, 1.06),
@@ -148,6 +153,8 @@ static func _window(root: Node3D, x: float, y: float, z: float,
     _box(root, Vector3(x - s * 0.20, y - 0.74, z),
         Vector3(0.34, 0.115, 1.47), Color(0.45, 0.42, 0.34), "concrete")
     # Curtain strips and old burgundy shutters: unevenly open, no neon.
+    if role != "radio" and y > 3.8:
+        return
     if role != "radio":
         _box(root, Vector3(x - s * 0.13, y, z - 0.34),
             Vector3(0.035, 1.10, 0.26),
@@ -162,7 +169,7 @@ static func _storefronts(root: Node3D) -> void:
     _awning(root, 1, Landmarks.SCHOOL_DOOR.z, 3.6, Color(0.33, 0.42, 0.36))
     # Shopfront: tapered awning, metal shutters, hand-painted signs and stacked crates.
     _entrance(root, -1, 4.0, GREEN, "吉祥小卖部\n副食·冷饮")
-    _awning(root, -1, 4.0, 5.0, Color(0.25, 0.41, 0.36))
+    preload("res://scripts/sets/shop_identity.gd").awning(root)
     for i in range(11):
         _box(root, Vector3(-5.10, 1.23, 0.52 + float(i) * 0.62),
             Vector3(0.045, 2.19, 0.018),
@@ -174,6 +181,7 @@ static func _storefronts(root: Node3D) -> void:
             "wood")
     _text(root, "汽水 / 糖果 / 日用百货", Vector3(-4.97, 2.18, 6.65),
         22, Color(0.84, 0.78, 0.61), true, PI * 0.5)
+    preload("res://scripts/sets/shop_identity.gd").frontage(root)
     # Public broadcast building: period-correct glazed doors and defunct speaker.
     _entrance(root, 1, -8.0, Color(0.23, 0.34, 0.33), "县有线广播站\n值班室")
     _awning(root, 1, -8.0, 5.0, Color(0.34, 0.42, 0.41))
@@ -203,9 +211,13 @@ static func _entrance(root: Node3D, side: int, z: float,
             Vector3(0.13, 2.48, 0.13), Color(0.57, 0.51, 0.38), "wood")
     # Mount the nameboard on the awning's front lip. A facade label at y=2.81
     # lost its first line behind the valance from ordinary street approaches.
-    _box(root, Vector3(s * 4.03, 2.84, z), Vector3(0.10, 0.56, 2.80), shade, "wood")
-    _text(root, words, Vector3(s * 3.965, 2.84, z),
-        29, Color(0.83, 0.72, 0.52), true, -s * PI * 0.5)
+    _box(root, Vector3(s * 4.03, 2.84, z), Vector3(0.10, 0.56, 2.80), shade, "sign_enamel" if side > 0 else "wood")
+    var lines := words.split("\n",false,1)
+    var face := Vector3(s * 3.965,2.84,z)
+    var turn := -s * PI * 0.5
+    P.text(root,face+Vector3.UP*0.097,lines[0].strip_edges(),0.21,Color("efd5a0"),turn)
+    if lines.size()>1:
+        P.text(root,face-Vector3.UP*0.137,lines[1].strip_edges(),0.112,Color("d5cbab"),turn,false)
 
 static func _awning(root: Node3D, side: int, z: float, width: float, color: Color) -> void:
     var s: float = float(side)
@@ -246,7 +258,7 @@ static func _phone(root: Node3D) -> void:
         Color(0.38, 0.47, 0.42), "bakelite")
     _box(root, Vector3(4.49, 1.76, 16.4), Vector3(0.03, 0.29, 0.43),
         Color(0.17, 0.24, 0.25), "glass")
-    _box(root, Vector3(4.49, 2.46, 16.4), Vector3(0.05, 0.30, 0.94), GREEN, "steel")
+    _box(root, Vector3(4.49, 2.46, 16.4), Vector3(0.05, 0.30, 0.94), GREEN, "sign_enamel")
     _text(root, "公用电话", Vector3(4.45, 2.46, 16.4),
         23, Color(0.80, 0.77, 0.58), true, -PI * 0.5)
     for i in range(9):
@@ -260,20 +272,21 @@ static func _phone(root: Node3D) -> void:
         Color(0.31, 0.33, 0.29), "steel")
 
 static func _utility(root: Node3D) -> void:
-    for z in [19.7, 1.0, -17.0, -30.0]:
+    var poles := [19.7, 1.0, -17.0, -30.0]
+    for z in poles:
         var at := Vector3(4.90, 0, z)
         _cylinder(root, at + Vector3(0, 3.7, 0), 0.11, 7.4,
             Color(0.27, 0.28, 0.25), "wood")
-        _box(root, at + Vector3(0, 6.75, 0), Vector3(0.17, 0.20, 2.65),
+        _box(root, at + Vector3(0, 6.75, 0), Vector3(2.65, 0.20, 0.17),
             Color(0.45, 0.40, 0.32), "wood")
-        for dz in [-1.04, -0.30, 0.42, 1.04]:
-            _cylinder(root, at + Vector3(0, 6.90, dz), 0.075, 0.29,
+        for dx in [-1.04, -0.30, 0.42, 1.04]:
+            _cylinder(root, at + Vector3(dx, 6.90, 0), 0.075, 0.29,
                 Color(0.70, 0.65, 0.51), "bakelite")
     # Sagging overhead lines run along the road. No more floating horizontal box strips.
-    for z in [19.7, 1.0, -17.0]:
-        for lane in [-1.02, -0.25, 0.45]:
-            var p0 := Vector3(4.90, 6.93, z + lane)
-            var p1 := Vector3(4.90, 6.93, z - 18.5 + lane)
+    for span in poles.size()-1:
+        for lane in [-1.04, -0.30, 0.42]:
+            var p0 := Vector3(4.90 + lane, 6.98, poles[span])
+            var p1 := Vector3(4.90 + lane, 6.98, poles[span+1])
             for segment in range(8):
                 var t0: float = float(segment) / 8.0
                 var t1: float = float(segment + 1) / 8.0
@@ -281,6 +294,9 @@ static func _utility(root: Node3D) -> void:
                 var b: Vector3 = p0.lerp(p1, t1) + Vector3(0, -0.65 * sin(PI * t1), 0)
                 _beam(root, a, b, 0.020, GUTTER, "steel")
     # A small telephone cable crossing creates a strong readable overhead silhouette.
+    for side in [-1.,1.]:
+        _beam(root,Vector3(4.95*side,2.9,-4.2),Vector3(4.95*side,6.52,-4.2),.077,STEEL,"steel")
+        _beam(root,Vector3(4.95*side,3.7,-4.2),Vector3(5.74*side,3.7,-4.2),.065,STEEL,"steel")
     for i in range(9):
         var t0: float = float(i) / 9.0
         var t1: float = float(i + 1) / 9.0
@@ -289,30 +305,7 @@ static func _utility(root: Node3D) -> void:
         _beam(root, a, b, 0.022, GUTTER, "steel")
 
 static func _shrine_gateway(root: Node3D) -> void:
-    # Narrowing street perspective, old masonry entry and timber gate on axis.
-    _box(root, Vector3(0, 2.90, -32.2), Vector3(10.8, 5.80, 1.28),
-        Color(0.42, 0.41, 0.35), "plaster", true)
-    _box(root, Landmarks.SHRINE_DOOR + Vector3(0, 0, -0.11), Vector3(2.77, 2.89, 0.09),
-        Color(0.22, 0.17, 0.15), "wood")
-    for x in [-1.54, 1.54]:
-        _box(root, Vector3(x, 1.44, -31.25), Vector3(0.22, 3.10, 0.18),
-            Color(0.39, 0.29, 0.20), "wood")
-    _box(root, Vector3(0, 3.07, -31.25), Vector3(3.34, 0.22, 0.21),
-        Color(0.42, 0.29, 0.20), "wood")
-    _box(root, Vector3(0, 5.86, -32.2), Vector3(11.9, 0.32, 1.66),
-        Color(0.23, 0.26, 0.26), "concrete")
-    _box(root, Vector3(0, 3.91, -31.28), Vector3(2.26, 0.58, 0.13),
-        Color(0.30, 0.24, 0.20), "wood")
-    _text(root, "怀 声 祠", Vector3(0, 3.91, -31.12), 35,
-        Color(0.78, 0.64, 0.47), true)
-    # Painted red door couplets, fictional folkloric prohibition.
-    for x in [-1.90, 1.90]:
-        _box(root, Vector3(x, 2.12, -31.38), Vector3(0.62, 2.51, 0.07),
-            Color(0.46, 0.19, 0.16), "paper")
-    _text(root, "勿 应 \n夜 名", Vector3(-1.90, 2.16, -31.22), 25,
-        Color(0.83, 0.73, 0.51), true)
-    _text(root, "封 声 \n静 听", Vector3(1.90, 2.16, -31.22), 25,
-        Color(0.83, 0.73, 0.51), true)
+    preload("res://scripts/sets/shrine_front.gd").build(root)
 
 static func _boundaries(root: Node3D) -> void:
     # Finish the walkable slice with visible walls and a roadworks barrier.
@@ -328,7 +321,7 @@ static func _boundaries(root: Node3D) -> void:
         _box(root, Vector3(float(x) * 1.85, 0.62, 26.79), Vector3(0.65, 0.66, 0.04),
             Color(0.64, 0.56, 0.36), "wood")
     _box(root, Vector3(0, 1.34, 26.78), Vector3(3.6, 0.45, 0.06), GREEN, "wood")
-    _text(root, "前方修路 · 请绕行", Vector3(0, 1.34, 26.73), 30,
+    _text(root, "前方修路 · 此路不通", Vector3(0, 1.34, 26.73), 30,
         Color(0.82, 0.74, 0.54), true, PI)
 
 static func _street_lighting(root: Node3D, haunted: bool) -> void:

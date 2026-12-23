@@ -3,7 +3,7 @@ extends Control
 const Ink = preload("res://scripts/ui/ink.gd")
 const Sources = preload("res://scripts/case/exhibits.gd")
 const STOCK = preload("res://assets/paintings/survey.png")
-const ATLAS = [preload("res://assets/paintings/artifacts.png"),preload("res://assets/paintings/traces.png"),preload("res://assets/paintings/dispatch.png"),preload("res://assets/paintings/remnants.png")]
+const ATLAS = [preload("res://assets/paintings/artifacts.png"),preload("res://assets/paintings/traces.png"),preload("res://assets/paintings/dispatch.png"),preload("res://assets/paintings/remnants.png"),preload("res://assets/atelier/lines.png")]
 const PEN := Color("243735")
 const STAMP := Color("994633")
 const SMOKE := Color("686851")

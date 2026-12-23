@@ -1,0 +1,13 @@
+{
+  "ENDINGS": "c9bf9067fa13daf40dc59429c44db63cd0888d5930f0f0165730e2ccc365d906",
+  "MATCH": "faab955872795a9700082c84e20b6ee0dc75ae33e5b1fe2ed9e551c0a7629f25",
+  "REQUIREMENTS": "891c6eaeb770ed55ff4d171fc2b2c7918fca24492e6162d184cbcb57b13cbb7e",
+  "TRACK_OFFSET": "4410708f0ad896ccfc921bb1b01047f185ed3b71ee53fc9ef46790750bb75273",
+  "assets_git_tree": "dbbc38013618ba0f3b2e61d547fecd9a0b205287",
+  "ids": "84d0a78da6aad2d20d1e8af2b57a88d3c63756b21cf725f1cff1dd00dbb12220",
+  "physical": "cc41cba887317c6c85bd160ef24638ee4f0784df5ff9689ff8230363602990c7",
+  "scripts/darkroom/roll.gd": "ea8a3312df7e599e721aac293f25ede692ca683f38f0d1443c9df0452e658a53",
+  "scripts/lines/circuit.gd": "2b62826184b426720100c1f402705d551f1c6e77797f76124bfd69161d07ee84",
+  "scripts/save_store.gd": "46988238e42ef0b0b14efba1496bab24d7d77a0d76e9230d6eb599119fbe1535",
+  "scripts/second_bell/record.gd": "2e307fcf75e3e95a9d60cb63ba6e216944ad64454986b9fb08688dac4257dd45"
+}

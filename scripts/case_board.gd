@@ -22,7 +22,7 @@ static func timeline(found: Dictionary) -> String:
     lines.append("21:10 · 林小禾被报失踪【寻人启事】" if found.has("poster") else "待调查 · 镇口的失踪记录")
     if found.has("ferry_receipt"):
         lines.append("21:26 · 017 号学生在东岸卫生院接诊【回执】")
-    lines.append("21:47 · 内线录到与小禾一样的声音【磁带】" if found.has("tape") else "待调查 · 广播站的内线录音")
+    lines.append("21:47 · 内线录到一个很像小禾的声音【磁带】" if found.has("tape") else "待调查 · 广播站的内线录音")
     lines.append("22:16 · 寻人启事向全镇播出【值班记录】" if found.has("log") else "待调查 · 全镇播报的时间")
     if found.has("return_track"):
         lines.append("22:31 · 家属要求撤寻【磁带 B 面】")

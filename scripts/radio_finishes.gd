@@ -1,7 +1,8 @@
 extends RefCounted
 ## Shared PBR library with painted surface colour and deterministic relief.
-const CAMPHOR = preload("res://assets/surfaces/camphor.png")
-const LIME = preload("res://assets/surfaces/lime.png")
+const TOWN_LIMEWASH = preload("res://assets/surfaces/town_limewash_albedo.webp")
+const SHRINE_LACQUER = preload("res://assets/surfaces/shrine_lacquer_albedo.webp")
+const Art = preload("res://scripts/art5_surface_set.gd")
 static var cache: Dictionary = {}
 static var texture_cache: Dictionary = {}
 
@@ -30,21 +31,38 @@ static func get_finish(kind: String, tint: Color) -> StandardMaterial3D:
         cache[key] = mat
         return mat
 
+    # Archive paintings, clue glyphs, facial identity and authored lighting are not re-tinted.
+    if kind in ["plaster", "shrine_lacquer"]:
+        mat.texture_repeat = true
+        mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+        if kind == "plaster":
+            mat.albedo_texture = TOWN_LIMEWASH
+            mat.albedo_color = tint.lightened(0.15)
+            mat.uv1_world_triplanar = true
+            mat.uv1_scale = Vector3.ONE / 1.5
+            mat.roughness = 0.90
+            mat.metallic_specular = 0.22
+        else:
+            mat.albedo_texture = SHRINE_LACQUER
+            mat.albedo_color = tint
+            mat.uv1_world_triplanar = false
+            mat.uv1_scale = Vector3.ONE
+            mat.roughness = 0.71
+            mat.metallic_specular = 0.34
+        cache[key] = mat
+        return mat
+
+    if Art.configure(mat, kind, tint):
+        cache[key] = mat
+        return mat
+
     # Grain depends on the surface type, never on tint. Share the three GPU maps
     # across differently coloured materials instead of repainting/uploading them.
     var maps: Dictionary = _textures(kind)
     mat.albedo_texture = maps["albedo"]
-    if kind in ["plaster", "concrete"]:
-        mat.albedo_texture = LIME
-        mat.albedo_color = tint.lightened(0.07)
-        mat.uv1_scale = Vector3.ONE * (0.25 if kind == "plaster" else 0.38)
-    if kind == "wood":
-        mat.albedo_texture = CAMPHOR
-        mat.albedo_color = tint.lightened(0.048)
-        mat.uv1_scale = Vector3(0.74,0.98,0.91)
     mat.roughness_texture = maps["roughness"]
     mat.normal_enabled = true
-    mat.normal_scale = 0.45 if kind == "plaster" else 0.20
+    mat.normal_scale = 0.20
     mat.normal_texture = maps["normal"]
     mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     cache[key] = mat

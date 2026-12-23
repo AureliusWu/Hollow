@@ -143,21 +143,29 @@ func _run() -> void:
                 return
     game._go_to("shop")
     var ledger: Node3D = game.world.get_node("ShopSet/OpenLedger")
-    var paper_top: float = ledger.global_position.y
-    for mesh in ledger.get_children():
-        if mesh is MeshInstance3D and mesh.mesh is BoxMesh:
-            paper_top = maxf(paper_top, mesh.global_position.y + mesh.mesh.size.y * 0.5)
-    var caption_found: bool = false
-    for label in game.world.find_children("*", "Label3D", true, false):
-        if label.text.contains("赊账簿"):
-            caption_found = true
-            if label.global_position.y <= paper_top + 0.001:
-                _fail("Ledger caption is buried in the paper or decorative lines")
-                return
-    if not caption_found:
-        _fail("Ledger caption missing")
+    # The printed glyphs now live on the curved page itself. Check the actual
+    # rendered surface in board-local coordinates so tilted geometry stays meaningful.
+    var board := ledger.get_node_or_null("SlopedWritingBoard") as Node3D
+    var sheet := ledger.get_node_or_null("SlopedWritingBoard/CurvedPrintedFolio") as MeshInstance3D
+    if not board or not sheet or not sheet.mesh is ArrayMesh or sheet.mesh.get_surface_count()!=1:
+        _fail("Open ledger printed sheet missing")
         return
-    print("FREE_ROAM_OK: " + str(checked) + " approach/resize/FOV cases; lifecycle; collisions; open clue aisle; mounted prop text; ledger caption depth")
+    var print_material := sheet.material_override as StandardMaterial3D
+    if not print_material or not print_material.albedo_texture or not print_material.albedo_texture.resource_path.ends_with("hs_shop_ledger_form.webp"):
+        _fail("Open ledger printed caption lost its authored form texture")
+        return
+    var paper_top := -INF
+    for other in board.get_children():
+        if other is MeshInstance3D and other.mesh is BoxMesh and other.mesh.size.x > 0.20:
+            paper_top=maxf(paper_top,other.position.y+other.mesh.size.y*.5)
+    var page_vertices:PackedVector3Array=sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+    var min_y:=INF
+    for vertex in page_vertices:
+        min_y=minf(min_y,(sheet.transform*vertex).y)
+    if page_vertices.size()<20 or paper_top==-INF or min_y-paper_top<0.0005:
+        _fail("Printed page intersects the paper stack or lost its curvature")
+        return
+    print("FREE_ROAM_OK: " + str(checked) + " approach/resize/FOV cases; lifecycle; collisions; open clue aisle; mounted prop text; bound ledger print above its paper stack")
     game.queue_free()
     await process_frame
     quit(0)
@@ -166,10 +174,18 @@ func _head_rect(witness: Node3D, eye: Camera3D) -> Rect2:
     var head: Node3D = witness.get_node("HeadPivot")
     var lo := Vector2(INF, INF)
     var hi := Vector2(-INF, -INF)
-    for x in [-0.23, 0.23]:
-        for y in [-0.02, 0.49]:
-            for z in [-0.34, 0.24]:
-                var point: Vector2 = eye.unproject_position(head.global_transform * Vector3(x, y, z))
-                lo = lo.min(point)
-                hi = hi.max(point)
+    # Project imported geometry, including the bun, glasses and hairpin. The
+    # pivot is at the jaw hinge. Visage also contains the neck below the chin.
+    for child: MeshInstance3D in head.find_children("*","MeshInstance3D",true,false):
+        var bounds := child.get_aabb()
+        for i in 8:
+            var corner := bounds.get_endpoint(i)
+            if child.name == "Visage":
+                corner.y = maxf(corner.y, 0.0)
+            var world := child.global_transform * corner
+            if eye.is_position_behind(world):
+                return Rect2(Vector2(-1,-1), Vector2(10,10))
+            var point := eye.unproject_position(world)
+            lo = lo.min(point)
+            hi = hi.max(point)
     return Rect2(lo, hi - lo)

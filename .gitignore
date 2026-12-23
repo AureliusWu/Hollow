@@ -9,6 +9,9 @@ Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
+# Local asset tools
+__pycache__/
+*.py[cod]
 # Builds / exports
 build/
 dist/

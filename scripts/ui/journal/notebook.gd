@@ -1,5 +1,7 @@
 extends RefCounted
 ## Journal pages, map and inquiry views. Progress and answers belong to the case.
+const Slip = preload("res://scripts/ui/journal/field_slip.gd")
+const Notes = preload("res://scripts/case/opening_notes.gd")
 const CaseBoard = preload("res://scripts/case_board.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const ReturnFile = preload("res://scripts/case/return_file.gd")
@@ -20,6 +22,17 @@ func journal() -> void:
     timeline.scale_text = game.options.values.text
     timeline.verified = game.finished
     game.folio.add_side(timeline)
+    var main_lead := ReturnFile.goal(game.collected,game.finished)
+    var words := preload("res://scripts/case/investigation_brief.gd").main(game.collected,game.finished,game.current_zone,main_lead)
+    var note := Notes.page(game.collected,game.finished)
+    var first_read: PanelContainer
+    if not note.is_empty():
+        first_read=Slip.place(stack,note,game.options.body_size())
+        # The slip already separates what we know and what remains open.
+        # Leave the route line visible; its source is the live case, not the map pin.
+        game._add_text(stack,words.get_slice("\n",1) if words.contains("\n") else words,52)
+    else:
+        game._add_text(stack,words,52)
     game._add_text(stack, "关键证据 " + str(game._required_found()) + " / 4  ·  已记录 " + str(game.collected.size()) + " 条线索", 30)
     game.continuation.journal_actions(stack)
     if game._ready_to_deduce():
@@ -28,9 +41,12 @@ func journal() -> void:
         game._add_text(stack, "还需调查：" + CaseBoard.missing(game.collected), 58)
     game._add_button(stack, "证据关联板", game._inquiry_board)
     game.darkroom.journal(stack)
+    game.lines.notes.journal(stack)
     game._add_button(stack, "调查线索 · 下一步去哪里", game._inquiry_leads)
     game._add_button(stack, "回看调查卷宗", game._dossier)
     game._add_button(stack, "原件夹 · 翻看实物", game.archive.catalog)
+    if game.collected.has("radio_testimony") or game.collected.has("shop_testimony"):
+        game._add_button(stack,"人物档案 · 走访手记",people)
     if game.finished:
         game._add_button(stack, "重排四份记录", game.reconstruction.begin)
     game._add_button(stack, "查看证据摘录", game._journal_evidence)
@@ -48,6 +64,32 @@ func journal() -> void:
     )
     game._add_button(stack, "怀声镇地图  ·  M", game._town_map)
     game._add_button(stack, "返回调查", game._close_modal)
+    if is_instance_valid(first_read):
+        # Start at the actual top of this reading page immediately. Deferring
+        # the reposition can steal focus just as a keyboard player presses Tab.
+        game.folio.reading=first_read
+        first_read.grab_focus()
+        game.folio.scroll.scroll_vertical=0
+
+func people() -> void:
+    var stack: VBoxContainer = game._begin_modal("人物档案 · 走访手记")
+    game._add_text(stack,"我照着记忆画下他们的样子。纸上总容易把没看清的地方补齐。证词还得跟实物对着看。",52)
+    for person in ["npc_shop","npc_radio"]:
+        var id := "shop_testimony" if person=="npc_shop" else "radio_testimony"
+        if game.collected.has(id):
+            var who := "01  吴婶  /  吉祥小卖部" if person=="npc_shop" else "02  陈站长  /  旧广播站"
+            game._add_button(stack,who,portrait.bind(person,id))
+    game._add_button(stack,"返回时间线",journal)
+
+func portrait(person: String,id: String) -> void:
+    if not game.collected.has(id):
+        return
+    var shop := person=="npc_shop"
+    var stack: VBoxContainer = game._begin_modal("吴婶 · 围裙边的线头" if shop else "陈站长 · 胸袋里的钢笔",false,false,person)
+    game._add_text(stack,"她把围裙上卷起的线头理平，又把账簿往怀里收了收。她替丈夫守着这本账，却不肯替他认人。" if shop else "衣袋里露着一小截铜笔夹。那晚他写下了两个钟点，写得比别处都重。",57)
+    game._add_text(stack,"摘录  /  "+str(EVIDENCE[id]["name"])+"\n"+str(EVIDENCE[id]["text"]),56)
+    game._add_button(stack,"返回人物档案",people)
+    game._add_button(stack,"回到调查笔记",journal)
 
 func journal_evidence() -> void:
     var stack: VBoxContainer = game._begin_modal("调查笔记 · 证据摘录")
@@ -87,12 +129,16 @@ func town_map() -> void:
     chart.destination.connect(game._track_location)
     stack.add_child(chart)
     var task: Dictionary = game.tracked_goal()
-    game._add_text(stack, str(task.get("detail", "结案后仍可继续走访和关联证据。")))
+    var here: String = "旧街，图上三角为你的朝向" if game.current_zone == "street" else str(ReturnFile.ZONES.get(game.current_zone,"旧街"))+"，空心圆标在本屋入口"
+    var mode: String = "自选地点" if not game.map_pin.is_empty() else "调查目标"
+    game._add_text(stack,"当前位置  /  "+here+"。")
+    game._add_text(stack,mode+"  /  "+str(task.get("detail","当前无标记，可自由走访。")))
     game._add_button(stack, "收起地图  ·  M", game._close_modal)
     if not game.map_pin.is_empty():
         game._add_button(stack, "清除标记 · 恢复主线指路", game._track_location.bind(""))
     game._add_button(stack, "选择走访地点", game._choose_route)
     game._add_button(stack, "查阅笔记  ·  J", game._journal)
+    chart.grab_focus.call_deferred()
 
 func choose_route() -> void:
     var stack: VBoxContainer = game._begin_modal("走访标记")

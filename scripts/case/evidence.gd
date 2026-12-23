@@ -1,5 +1,6 @@
 extends RefCounted
 ## Stable save IDs. Keep first-hand records distinct from witness testimony.
+const Circuit = preload("res://scripts/lines/circuit.gd")
 const Roll = preload("res://scripts/darkroom/roll.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
 const ReturnFile = preload("res://scripts/case/return_file.gd")
@@ -74,7 +75,7 @@ const ENTRIES := {
     "notice_testimony": {"name": Inquiry.FOLLOWUPS["npc_radio"][1]["label"], "text": Inquiry.FOLLOWUPS["npc_radio"][1]["text"]},
     "ledger_crosscheck": {
         "name": "账本与证词的互证",
-        "text": "7 月 20 日账本确实记下了“林小禾”，但吴婶没有目击本人；写下名字的人只听见卷帘门外有人自报姓名。记录证明有人报出了名字，不能证明失踪者已回来。声音、名字与本人，必须分别核对。"
+        "text": Inquiry.THREADS["identity"]["text"]
     },
     "ferry_manifest": ReturnFile.CASE_RECORDS["ferry_manifest"],
     "ferry_receipt": ReturnFile.CASE_RECORDS["ferry_receipt"],
@@ -91,5 +92,14 @@ const ENTRIES := {
     "patch_link": Roll.RECORDS["patch_link"],
     "hand_link": Roll.RECORDS["hand_link"],
     "coat_route": Roll.RECORDS["coat_route"],
-    "coat_account": Roll.RECORDS["coat_account"]
+    "coat_account": Roll.RECORDS["coat_account"],
+    "wire_order": Circuit.RECORDS["wire_order"],
+    "wire_tag": Circuit.RECORDS["wire_tag"],
+    "wire_shop": Circuit.RECORDS["wire_shop"],
+    "wire_radio": Circuit.RECORDS["wire_radio"],
+    "wire_strip": Circuit.RECORDS["wire_strip"],
+    "wire_patch": Circuit.RECORDS["wire_patch"],
+    "wire_limit": Circuit.RECORDS["wire_limit"],
+    "wire_home": Circuit.RECORDS["wire_home"],
+    "wire_desk": Circuit.RECORDS["wire_desk"]
 }

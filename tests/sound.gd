@@ -28,7 +28,7 @@ func _run() -> void:
         _check(track.get_length()>10 and not track.loop, "one-shot performance " + str(entry[0]))
         _check(not seen.has(track), "repeated audio file")
         seen[track]=true
-    _check(total>375.0 and total<376.0, "length changed %.3f"%total)
+    _check(total>538.1 and total<538.5, "length changed %.3f"%total)
     Score.mix(config.values)
     root.add_child(mixer)
     mixer.cover()
@@ -41,13 +41,29 @@ func _run() -> void:
     mixer.listen(false,true)
     _check(mixer.duck > -12.0 and mixer.duck < 0.0,"reading level")
     mixer.listen(false,false)
-    for area in ["school","studio","ferry"]:
+    for area in ["school","studio","ferry","post","shop","radio"]:
         mixer.enter(area,false,false)
-        _check(mixer.tune=={"school":"classroom","studio":"darkroom","ferry":"ferryman"}[area],"cue "+area)
+        _check(mixer.tune=={"school":"classroom","studio":"darkroom","ferry":"ferryman","post":"brass","shop":"tins","radio":"coil"}[area],"cue "+area)
         _check(mixer.open_air == (area=="ferry"), "weather "+area)
         mixer.enter("street",true,false)
         mixer.enter(area,false,false)
         _check(mixer.tune=="","cue retriggered on backtracking")
+    var clips := []
+    for bits in preload("res://scripts/lines/circuit.gd").CALLS:
+        var bell := preload("res://scripts/sound/relay.gd").render(bits)
+        var duration: float = .129+.103*bits.size()
+        for bit in bits:
+            duration+=.342 if bit else .139
+        _check(absf(bell.get_length()-duration)<.002,"relay duration")
+        _check(not clips.has(bell.data) and bell.mix_rate==16000,"distinct unpitched contacts")
+        clips.append(bell.data)
+        var offset:=0.
+        for bit in bits:
+            var activity:=0
+            for sample in 350:
+                activity+=absi(bell.data.decode_s16((roundi(offset*16000)+sample)*2))
+            _check(activity>40000,"silent relay")
+            offset+=.103+(.342 if bit else .139)
     mixer.ending("end_air")
     _check(mixer.tune=="after_rain","air ending")
     mixer.ending("end_paper")

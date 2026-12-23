@@ -1,0 +1,76 @@
+{
+  "schema": "hollow-second-bell-audio-1",
+  "units": "ms; intervals [start,end)",
+  "files": {
+    "test_bell": {
+      "evidence": "eaves_shop",
+      "recorded_time": "17:58",
+      "duration_ms": 2400,
+      "cues": [
+        [
+          0,
+          200,
+          "檐下试音记录 · 17:58",
+          "纸面钟记"
+        ],
+        [
+          200,
+          1350,
+          "［店门号筒：短铃一响，尾音散去。］",
+          "一个上升标记、一条渐细尾线"
+        ],
+        [
+          1350,
+          2400,
+          "檐下试音记录 · 到此为止。",
+          "留白"
+        ]
+      ],
+      "rate_hz": 44100,
+      "channels": 1,
+      "pcm_bits": 16,
+      "frames": 105840,
+      "loop": false,
+      "peak_dbfs": -8.7,
+      "rms_dbfs": -24.03,
+      "attack_to_prior_rms_db": 57.7,
+      "bytes": 211724,
+      "sha256": "fc7a97054749beafa4260ce569af2a239eed9411121b6ca699018b25189fe5c4"
+    },
+    "monitor_bell": {
+      "evidence": "eaves_monitor",
+      "recorded_time": "18:00",
+      "duration_ms": 4400,
+      "cues": [
+        [
+          0,
+          230,
+          "室内监听带 · 18:00",
+          "纸面钟记"
+        ],
+        [
+          230,
+          1350,
+          "［监听带：一声铃，带底轻响。］",
+          "单个标记及渐细尾线"
+        ],
+        [
+          1350,
+          4400,
+          "［同期逐字稿 · 无配音］招领：蓝布套钥匙一串。",
+          "逐字稿保持可读"
+        ]
+      ],
+      "rate_hz": 44100,
+      "channels": 1,
+      "pcm_bits": 16,
+      "frames": 194040,
+      "loop": false,
+      "peak_dbfs": -7.8,
+      "rms_dbfs": -27.53,
+      "attack_to_prior_rms_db": 51.3,
+      "bytes": 388124,
+      "sha256": "977a1fddc5660de91d2df575e7078e683e745e04aea548219ad96bf08b5690cd"
+    }
+  }
+}

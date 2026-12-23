@@ -27,6 +27,8 @@ func interview(person: String) -> void:
     var actor: Node3D = game.world.get_node_or_null("Witness_" + person)
     if actor != null:
         game.conversation_stage.reduced_motion = game.options.values.motion == 1
+        game.conversation_stage.depth = game.options.values.quality > 0
+        game.conversation_stage.medium_shot = game.options.values.portraits == 1
         game.conversation_stage.begin(actor, game.eye)
     var witness: Dictionary = Interviews.PEOPLE[person]
     var stack: VBoxContainer = game._begin_modal(str(witness.get("short_name", witness["name"])), true)
@@ -36,9 +38,9 @@ func interview(person: String) -> void:
         var id: String = str(topic["id"])
         var question: String = str(topic["label"])
         if person == "npc_shop" and id == "ledger" and not game.collected.has("ledger"):
-            question = "问：失踪以后，还有人来赊账吗？"
+            question = "问：小禾出事以后，店里来过什么人？"
         elif person == "npc_radio" and id == "tape" and not game.collected.has("tape"):
-            question = "问：那晚最早的声音从哪里来？"
+            question = "问：那晚你先听见了什么？"
         game._add_button(stack, question, game._interview_topic.bind(person, id))
     for item in Inquiry.FOLLOWUPS.get(person, []):
         if Inquiry.has_all(game.collected, item["requires"]):
@@ -47,6 +49,7 @@ func interview(person: String) -> void:
                 label += " · 已记录"
             game._add_button(stack, label, game._present_evidence.bind(person, str(item["id"])))
     game.darkroom.interview(stack,person)
+    game.lines.interview(stack,person)
     game._add_button(stack, "结束问话", game._close_modal)
 
 func interview_topic(person: String, topic_id: String) -> void:

@@ -1,5 +1,5 @@
 extends AudioStreamPlayer
-## The same seven imported performances used by the town, in listening order.
+## The same ten imported performances used by the town, in listening order.
 const Ambience = preload("res://scripts/sound/soundscape.gd")
 const TRACKS := [
     ["信箱里的夏天", "茉莉花   /   钢琴、拨弦", Ambience.CUES.letter],
@@ -7,6 +7,9 @@ const TRACKS := [
     ["空课桌", "中国流行曲 · 第二首   /   八音盒", Ambience.CUES.classroom],
     ["红灯下的两张相纸", "中国流行曲 · 第二首   /   吹管、玻璃", Ambience.CUES.darkroom],
     ["三号船", "中国流行曲 · 第二首   /   拨弦", Ambience.CUES.ferryman],
+    ["柜边的灯", "中国流行曲 · 第一首   /   拨弦、毡琴", Ambience.CUES.tins],
+    ["檐下的回铃", "中国流行曲 · 第一首   /   簧片、毡琴", Ambience.CUES.brass],
+    ["空着的一栏", "中国流行曲 · 第一首   /   风箱、毡琴", Ambience.CUES.coil],
     ["雨停以前", "茉莉花   /   拨弦、吹管", Ambience.CUES.after_rain],
     ["复写纸", "茉莉花   /   钢琴、玻璃", Ambience.CUES.carbon]
 ]

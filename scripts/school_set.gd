@@ -2,6 +2,7 @@ extends RefCounted
 const Glazing = preload("res://scripts/sets/glazing.gd")
 ## Six desks flank the original aisle. Keep the register and exercise book
 ## reachable from their old positions, with their own physical reading stands.
+const Seat = preload("res://scripts/sets/seat.gd")
 const P = preload("res://scripts/sets/prop.gd")
 const Plants = preload("res://scripts/sets/greenery.gd")
 const Fan = preload("res://scripts/sets/ceiling_fan.gd")
@@ -16,9 +17,17 @@ static func build(scene: Node3D, haunted: bool, still := false) -> void:
     var root := P.group(scene, "SchoolSet", Vector3.ZERO)
     _room(root, haunted, still)
     _blackboard(root, haunted)
+    var desk_positions: Array[Vector3] = []
     for z in [-1.6, 0.8, 3.0]:
         for x in [-2.8, 2.8]:
-            _desk(root, Vector3(x, 0, z))
+            desk_positions.append(Vector3(x,0,z))
+    var desk_template := Node3D.new()
+    _desk(desk_template)
+    preload("res://scripts/sets/static_rows.gd").desks(root,desk_template,desk_positions)
+    # The south-east stool carries a satchel; it stays solid but is not an affordance.
+    for child in root.get_children():
+        if child is StaticBody3D and child.has_meta(Seat.TAG) and child.position.is_equal_approx(Vector3(2.8,.44,3.9)):
+            child.remove_meta(Seat.TAG)
     _lectern(root)
     _book(root, "RollBook", L.SCHOOL_REGISTER, "校务交接簿\n20:43  离校", Color("783728"))
     _book(root, "PracticeBook", L.SCHOOL_NOTEBOOK, "林小禾的\n练声簿", Color("234f52"))
@@ -103,8 +112,7 @@ static func _blackboard(root: Node3D, haunted: bool) -> void:
     Plants.planter(root,Vector3(4.68,0,-5.24),0.91,34)
     P.solid(root,Vector3(4.68,0.28,-5.24),Vector3(0.57,0.56,0.57))
 
-static func _desk(root: Node3D, at: Vector3) -> void:
-    var desk := P.group(root,"",at)
+static func _desk(desk: Node3D) -> void:
     P.box(desk,Vector3(0,0.78,0),Vector3(1.35,0.1,0.85),WOOD,"wood",true)
     P.box(desk,Vector3(0,0.525,0),Vector3(1.19,0.048,0.69),EDGE)
     P.box(desk,Vector3(0,0.63,-0.32),Vector3(1.19,0.21,0.04),WOOD)
@@ -115,7 +123,9 @@ static func _desk(root: Node3D, at: Vector3) -> void:
             P.box(desk,Vector3(dx,0.37,dz),Vector3(0.094,0.74,0.095),WOOD)
             P.box(desk,Vector3(dx*0.73,0.205,0.9+dz*0.45),Vector3(0.075,0.41,0.074),EDGE)
         P.box(desk,Vector3(dx,0.51,0),Vector3(0.11,0.06,0.65),WOOD)
-    P.box(desk,Vector3(0,0.44,0.9),Vector3(1.0,0.1,0.40),WOOD,"wood",true)
+    P.box(desk,Vector3(0,0.44,0.9),Vector3(1.0,0.1,0.40),WOOD,"wood")
+    var stool := P.solid(desk,Vector3(0,.44,.90),Vector3(1.0,.1,.40))
+    Seat.mark(stool,"坐在课桌后的木凳上",Vector3(0,.05,0),Vector3.FORWARD,Vector3.RIGHT,0.0,false)
     P.box(desk,Vector3(0,0.15,0.90),Vector3(0.81,0.06,0.065),EDGE)
 
 static func _lectern(root: Node3D) -> void:

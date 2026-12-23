@@ -4,6 +4,10 @@ const Ink = preload("res://scripts/ui/ink.gd")
 const L = preload("res://scripts/landmarks.gd")
 const Case = preload("res://scripts/case/return_file.gd")
 signal destination(key: String)
+# Stable walking order, from the entrance towards the shrine.
+# Left/right browse. Tab and vertical arrows remain available for leaving the chart.
+const WALK_ORDER := ["phone_whisper","school","poster","raincoat","post","shop","studio","ferry","radio","shrine"]
+var key_mark := "poster"
 var hit_rects := {}
 var hovered := ""
 var zone := ""
@@ -12,6 +16,7 @@ var yaw := 0.0
 var task := {}
 var collected := {}
 const VISITS := {
+    "post": ["wire_order","wire_strip","wire_patch","wire_limit"],
     "studio": ["lab_envelope", "quay_print", "threshold_print", "patch_link", "hand_link", "coat_route"],
     "shop": ["ledger", "calendar", "shop_testimony", "shop_door_account", "calendar_testimony", "coat_account"],
     "school": ["school_register", "school_notebook"],
@@ -26,6 +31,14 @@ func setup(game: Node) -> void:
     yaw = game.player.rotation.y
     collected = game.collected
     task = game.tracked_goal()
+    key_mark = zone if zone in WALK_ORDER else "poster"
+    if str(task.get("zone","")) in WALK_ORDER:
+        key_mark = str(task.zone)
+    elif task.get("zone","") == "street":
+        var places := {L.STREET_POSTER:"poster",L.RAINCOAT:"raincoat",L.PUBLIC_PHONE:"phone_whisper"}
+        key_mark = str(places.get(task.get("at"),key_mark))
+    focus_entered.connect(queue_redraw)
+    focus_exited.connect(queue_redraw)
     var set_size := func():
         custom_minimum_size = Vector2(0, clampf(game.get_viewport().get_visible_rect().size.y - 114, 238, 405))
         queue_redraw()
@@ -43,6 +56,17 @@ func _hover(key: String) -> void:
     queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and has_focus():
+        if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+            key_mark = WALK_ORDER[posmod(WALK_ORDER.find(key_mark) + (1 if event.keycode == KEY_RIGHT else -1),WALK_ORDER.size())]
+            _hover("")
+            queue_redraw()
+            accept_event()
+            return
+        if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+            accept_event()
+            destination.emit(key_mark)
+            return
     if not event is InputEventMouse:
         return
     var key := ""
@@ -86,10 +110,13 @@ func _draw() -> void:
         if top:
             x = middle - 75
         var box_y := p.y
-        if key == "studio":
-            box_y += 7 if mini else 6
-        elif key == "radio":
-            box_y -= 4 if mini else 0
+        if key in ["radio","studio","post","school"]:
+            # The two new neighbouring doors share one arcade. Allocate four
+            # distinct labels and connect each to its exact endpoint.
+            var row := ["radio","studio","post","school"].find(key)
+            var available := size.y-(63 if mini else 90)
+            var dy := minf(48.,available/4.45) if not mini else minf(32.,available/4.55)
+            box_y=size.y-(77 if mini else 95)-(3-row)*dy
         elif key == "shop":
             box_y -= 4 if mini else 2
         var at := Rect2(x, box_y - (14 if mini else (28 if top else 21)), 150, 28 if mini else 41)
@@ -104,10 +131,10 @@ func _draw() -> void:
         draw_rect(at, color if next or current else Color("f0ddb7"))
         draw_rect(at, color, false, 1.2)
         var pen := Ink.PAPER if current or next else ink
-        draw_string(Ink.TITLE, at.position + Vector2(9, 20 if mini else 26), Case.ZONES[key], 0, -1, 17, pen)
+        draw_string(Ink.TITLE, at.position + Vector2(9, 20 if mini else 26), "邮政所" if key=="post" else Case.ZONES[key], 0, -1, 17, pen)
         draw_string(Ink.BODY, at.position + Vector2(109, 20 if mini else 25), "%d/%d" % [count, VISITS[key].size()], 0, -1, 14, pen)
         if not top:
-            var start := Vector2(at.position.x if right else at.end.x, p.y)
+            var start := Vector2(at.position.x if right else at.end.x, at.get_center().y)
             draw_line(start, p, color, 1.5)
             draw_circle(p, 4.0, color, true, -1, true)
     for item in [[L.STREET_POSTER, "告示栏", "poster"], [L.PUBLIC_PHONE, "公用电话", "phone_whisper"], [L.RAINCOAT, "雨衣", "raincoat"]]:
@@ -128,12 +155,22 @@ func _draw() -> void:
         draw_string(Ink.BODY, at.position+Vector2(6,17), item[1] + (" · 已查" if collected.has(item[2]) else ""), 0, -1, 15, tint)
     if hit_rects.has(hovered):
         draw_rect(hit_rects[hovered].grow(2.0),red,false,2.0)
+    if has_focus() and hit_rects.has(key_mark):
+        var box: Rect2 = hit_rects[key_mark]
+        draw_rect(box.grow(2), Color("203735"),false,2)
+        draw_rect(box.grow(4), Color("f7ebc8"),false,1)
     var here := _point(player_at if zone == "street" else Case.DOORS[zone])
     if zone != "street":
         here += Vector2(0, 21) if zone == "shrine" else Vector2(14, 0) * signf(middle - here.x)
-    var dir := Vector2.UP.rotated(-yaw if zone == "street" else 0.0)
     draw_circle(here, 11, Color("fcf4d5"), true, -1, true)
-    draw_colored_polygon(PackedVector2Array([here + dir * 10, here - dir * 7 + dir.orthogonal() * 7, here - dir * 4, here - dir * 7 - dir.orthogonal() * 7]), blue)
+    if zone == "street":
+        var dir := Vector2.UP.rotated(-yaw)
+        draw_colored_polygon(PackedVector2Array([here + dir * 10, here - dir * 7 + dir.orthogonal() * 7, here - dir * 4, here - dir * 7 - dir.orthogonal() * 7]), blue)
+    else:
+        # This sheet is the street, not a stitched-up floorplan. Indoor yaw is
+        # unrelated to geographic north. Show the entrance, not a false heading.
+        draw_circle(here,7,blue,false,2.2,true)
+        draw_circle(here,2.5,blue,true,-1,true)
     var legend := Vector2(middle, size.y - (11 if mini else 16))
     draw_rect(Rect2(legend.x-161,legend.y-17,322,22),Color("f9e7c9e3"))
-    draw_string(Ink.BODY, legend-Vector2(160,0), "青色   你的位置       朱红   目标       点地名指路", HORIZONTAL_ALIGNMENT_CENTER, 320, 14, ink)
+    draw_string(Ink.BODY, legend-Vector2(160,0), ("街上 ▲" if zone == "street" else "所在入口 ◎") + "    目标 朱红    ← → 选点 · Enter 标记", HORIZONTAL_ALIGNMENT_CENTER, 320, 14, ink)

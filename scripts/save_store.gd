@@ -2,8 +2,9 @@ extends RefCounted
 ## Validated staging with rollback and a last-known-good investigation backup.
 ## The .pending file is never considered committed when loading.
 const ReturnFile = preload("res://scripts/case/return_file.gd")
-const CURRENT := "user://case01-v2.json"
-const PREVIOUS := "user://case01-v1.json"
+const CURRENT := "user://case01-v3.json"
+const PREVIOUS := "user://case01-v2.json"
+const FIRST := "user://case01-v1.json"
 const LEGACY := "user://case01-save.json"
 const COPIES := ["", ".rollback", ".previous", ".previous.rollback"]
 var evidence_ids: Array
@@ -53,17 +54,25 @@ func _read(path: String) -> Dictionary:
 
 # Versioned chains are read-only sources. An explicit restart or a damaged
 # newer record always takes precedence over resuming an obsolete investigation.
-static func read_path(current: String = CURRENT, legacy: String = PREVIOUS, oldest: String = "") -> String:
-    var candidates := [current, legacy]
-    if oldest != "":
-        candidates.append(oldest)
-    elif current == CURRENT and legacy == PREVIOUS:
-        candidates.append(LEGACY)
+static func read_path(current: String = CURRENT, previous: String = PREVIOUS, first: String = "", legacy: String = "") -> String:
+    var candidates := [current,previous]
+    if first!="":
+        candidates.append(first)
+        if legacy!="":
+            candidates.append(legacy)
+    elif current==CURRENT and previous==PREVIOUS:
+        candidates.append_array([FIRST,LEGACY])
     for path in candidates:
         for suffix in COPIES:
             if FileAccess.file_exists(path + suffix):
                 return path
     return current
+
+static func has_record_files(path: String) -> bool:
+    for suffix in COPIES:
+        if FileAccess.file_exists(path + suffix):
+            return true
+    return false
 
 func load_record(path: String) -> Dictionary:
     recovered = false
@@ -129,6 +138,32 @@ func _promote(stage: String, target: String) -> bool:
         _remove(rollback)
     return true
 
+# No committed copy could be read. Before replacing a slot, preserve every
+# surviving file outside the playable chain, including old interrupted rotations.
+# Copy (never move) so a failed archive leaves the live names and bytes intact.
+func _archive_unreadable_chain(path: String) -> bool:
+    for suffix in COPIES:
+        var source: String = path + suffix
+        if not FileAccess.file_exists(source):
+            continue
+        var digest := FileAccess.get_sha256(source)
+        if digest.is_empty():
+            last_error = "无法读取旧记录，未覆盖原文件"
+            return false
+        var archive := source + ".damaged-" + digest
+        if not FileAccess.file_exists(archive):
+            var stage := archive + ".pending-" + str(OS.get_process_id())
+            var copied := DirAccess.copy_absolute(ProjectSettings.globalize_path(source), ProjectSettings.globalize_path(stage))
+            if copied != OK or FileAccess.get_sha256(stage) != digest or _rename(stage, archive) != OK:
+                if FileAccess.file_exists(stage):
+                    _remove(stage)
+                last_error = "旧记录未能备份，未覆盖原文件"
+                return false
+        if FileAccess.get_sha256(archive) != digest:
+            last_error = "旧记录的保全副本校验失败，未覆盖原文件"
+            return false
+    return true
+
 func write_record(path: String, value: Dictionary) -> bool:
     last_error = ""
     var expected: Dictionary = _normalize(value)
@@ -143,6 +178,9 @@ func write_record(path: String, value: Dictionary) -> bool:
     if not _stage(stage, JSON.stringify(expected), expected):
         return false
     var prior: Dictionary = load_record(path)
+    if prior.is_empty() and not _archive_unreadable_chain(path):
+        _remove(stage)
+        return false
     if not prior.is_empty() and prior["path"] != path + ".previous":
         var backup: String = path + ".previous"
         if not _stage(backup + ".pending", prior["bytes"], prior["data"]) or not _promote(backup + ".pending", backup):

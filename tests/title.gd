@@ -29,7 +29,7 @@ func _test() -> void:
     _check(root.gui_get_focus_owner() == title.buttons[1], "focus after closing settings")
     await _key(KEY_TAB)
     await _key(KEY_ENTER)
-    _check(title.stage == "listening" and title.listening.rows.size() == 7, "seven score tracks")
+    _check(title.stage == "listening" and title.listening.rows.size() == 10, "ten score tracks")
     var deck = title.listening.player
     _check(deck.current == 0 and title.sound.tune == "", "title layer must stop")
     await _key(KEY_SPACE)
@@ -45,7 +45,7 @@ func _test() -> void:
     _check(not deck.paused, "resume deck")
     await _capture("06_listen")
     _check(title.listening.rows[-1].get_global_rect().end.y <= root.size.y, "playlist overflow")
-    for i in 7:
+    for i in title.listening.rows.size():
         title.listening.rows[i].pressed.emit()
         _check(deck.current == i and deck.stream.get_length()>1, "selected track %d" % i)
     deck._on_finished()

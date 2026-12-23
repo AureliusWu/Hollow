@@ -1,5 +1,6 @@
 extends RefCounted
 ## A street shop with a red-lit working end and a separate cool viewing table.
+const Seat = preload("res://scripts/sets/seat.gd")
 const P = preload("res://scripts/sets/prop.gd")
 const Print = preload("res://scripts/sets/print.gd")
 const L = preload("res://scripts/landmarks.gd")
@@ -222,7 +223,10 @@ static func _portraits(room: Node3D) -> void:
         Print.hang(rail,photo,Vector3(x,2.22,0.213),Vector2(1.91,0.65 if i!=1 else 1.07),0,0.16)
     var bench := _bench(room,Vector3(4.03,0,1.73),1.05,3.35,0.58)
     for j in 2:
-        P.box(bench,Vector3(0,0.633,-0.79+j*1.57),Vector3(0.90,0.14,1.43),Color("44332c"),"fabric")
+        var at := Vector3(0,.633,-.79+j*1.57)
+        P.box(bench,at,Vector3(.90,.14,1.43),Color("44332c"),"fabric")
+        var cushion:=P.solid(bench,at,Vector3(.90,.14,1.43))
+        Seat.mark(cushion,"坐在照相馆的等候坐垫上",Vector3(-.06,.07,0),Vector3.LEFT,Vector3.BACK,.38)
     P.solid(room,Vector3(3.9,0.52,-0.28),Vector3(0.59,1.04,0.53))
     P.box(room,Vector3(3.9,0.54,-0.28),Vector3(0.57,1.08,0.52),OAK)
     _camera(room,Vector3(3.9,1.114,-0.28),-0.86)

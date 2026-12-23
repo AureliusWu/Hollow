@@ -11,6 +11,21 @@ const STEEL := Color("636660")
 const BRASS := Color("c79b51")
 static var lamps: Dictionary = {}
 static var blocks: Dictionary = {}
+# Cache topology only: transforms, collision and materials stay per-instance.
+# A FIFO limit lets procedural, continually changing dimensions be forgotten.
+const CURVE_CAPACITY := 512
+static var curves: Dictionary = {}
+static var curve_slots: Array = []
+static var curve_slot := 0
+
+static func _remember_curve(key: Array, shape: PrimitiveMesh) -> void:
+    if curve_slots.size() < CURVE_CAPACITY:
+        curve_slots.append(key)
+    else:
+        curves.erase(curve_slots[curve_slot])
+        curve_slots[curve_slot] = key
+        curve_slot = (curve_slot + 1) % CURVE_CAPACITY
+    curves[key] = shape
 
 static func block(extent: Vector3) -> BoxMesh:
     if not blocks.has(extent):
@@ -57,12 +72,17 @@ static func box(parent: Node3D, at: Vector3, extent: Vector3, tint: Color, kind 
     return item
 
 static func cylinder(parent: Node3D, at: Vector3, r: float, h: float, tint: Color, kind := "brass", top := -1.0, sides := 20) -> MeshInstance3D:
-    var mesh := CylinderMesh.new()
-    mesh.bottom_radius = r
-    mesh.top_radius = top if top >= 0 else r
-    mesh.height = h
-    mesh.radial_segments = sides
-    mesh.rings = 1
+    var upper := top if top >= 0 else r
+    var key := [0, r, upper, h, sides]
+    var mesh: CylinderMesh = curves.get(key)
+    if mesh == null:
+        mesh = CylinderMesh.new()
+        mesh.bottom_radius = r
+        mesh.top_radius = upper
+        mesh.height = h
+        mesh.radial_segments = sides
+        mesh.rings = 1
+        _remember_curve(key, mesh)
     return obj(parent, at, mesh, tint, kind)
 
 static func line(parent: Node3D, a: Vector3, b: Vector3, r: float, color: Color, kind := "steel", end_r := -1.0, sides := 10) -> MeshInstance3D:
@@ -71,21 +91,29 @@ static func line(parent: Node3D, a: Vector3, b: Vector3, r: float, color: Color,
     return node
 
 static func globe(parent: Node3D, at: Vector3, size: Vector3, tint: Color, kind := "bakelite", sides := 24) -> MeshInstance3D:
-    var shape := SphereMesh.new()
-    shape.radius = 0.5
-    shape.height = 1.0
-    shape.radial_segments = sides
-    shape.rings = sides / 2
+    var key := [1, sides]
+    var shape: SphereMesh = curves.get(key)
+    if shape == null:
+        shape = SphereMesh.new()
+        shape.radius = 0.5
+        shape.height = 1.0
+        shape.radial_segments = sides
+        shape.rings = sides / 2
+        _remember_curve(key, shape)
     var node := obj(parent, at, shape, tint, kind)
     node.scale = size
     return node
 
 static func ring(parent: Node3D, at: Vector3, r: float, radius: float, tint: Color, kind := "steel") -> MeshInstance3D:
-    var mesh := TorusMesh.new()
-    mesh.inner_radius = r - radius
-    mesh.outer_radius = r + radius
-    mesh.rings = 36
-    mesh.ring_segments = 8
+    var key := [2, r, radius]
+    var mesh: TorusMesh = curves.get(key)
+    if mesh == null:
+        mesh = TorusMesh.new()
+        mesh.inner_radius = r - radius
+        mesh.outer_radius = r + radius
+        mesh.rings = 36
+        mesh.ring_segments = 8
+        _remember_curve(key, mesh)
     return obj(parent, at, mesh, tint, kind)
 
 static func text(parent: Node3D, at: Vector3, words: String, height: float, tint := IVORY, spin := 0.0, title := true) -> Label3D:

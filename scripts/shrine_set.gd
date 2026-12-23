@@ -31,6 +31,7 @@ static func build(scene: Node3D, haunted: bool, still := false, sealed := false)
     _altar(root)
     _reading_desk(root)
     Altar.new().furnish(root,haunted,still,sealed)
+    preload("res://scripts/sets/town_details.gd").shrine(root)
     # High lattice window; the cool spill and warm candle light stay local.
     _box(root, Vector3(-5.78, 2.55, -0.3), Vector3(0.06, 1.4, 2.2), Color(0.12, 0.23, 0.25), "glass")
     for z in [-1.3, -0.8, -0.3, 0.2, 0.7]:

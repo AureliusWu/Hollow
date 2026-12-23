@@ -13,6 +13,7 @@ var led: MeshInstance3D
 func build(parent: Node3D, resolution: String, reduced: bool) -> void:
     name = "Transport"
     parent.add_child(self)
+    position = preload("res://scripts/landmarks.gd").CONSOLE_OFFSET
     still = reduced
     for x in [1.48,2.23]:
         var reel := P.group(self,"",Vector3(x,2.02,-2.184))
@@ -44,23 +45,13 @@ func build(parent: Node3D, resolution: String, reduced: bool) -> void:
         pivot.rotation.z=0.85
         needles.append(pivot)
     _microphone(resolution)
-    _binders()
+    _binders(parent)
     P.light(self,Vector3(1.62,2.18,-1.71),Color("ffcb78"),0.41,2.1).light_specular = 0.16
     P.light(self,Vector3(-1.87,2.16,-1.80),Color("5bd8cb"),0.22,1.70).light_specular = 0.12
 
 func _microphone(resolution: String) -> void:
-    var stand := P.group(self,"Talkback",Vector3(1.02,1.421,-2.025))
-    P.cylinder(stand,Vector3.UP*0.036,0.122,0.072,P.BLACK,"bakelite",0.104)
-    P.line(stand,Vector3.UP*0.056,Vector3(0,0.55,-0.04),0.021,P.STEEL)
-    P.line(stand,Vector3(0,0.55,-0.04),Vector3(-0.049,0.748,0.025),0.021,P.BLACK)
-    var mike := P.group(stand,"",Vector3(-0.06,0.876,0.045))
-    mike.rotation.x=0.22
-    P.globe(mike,Vector3.ZERO,Vector3(0.194,0.338,0.16),Color("8b938a"),"steel")
-    for k in range(-3,4):
-        var radius := 0.093*sqrt(1-pow(k*0.037/0.165,2))
-        P.ring(mike,Vector3(0,k*0.037,0),radius,0.009,P.BLACK,"bakelite").scale.z=0.85
-    P.box(mike,Vector3(0,0,0.083),Vector3(0.019,0.254,0.012),P.BRASS,"brass")
-    var label := P.group(self,"OnAir",Vector3(-0.06,3.16,-2.96))
+    preload("res://scripts/sets/console.gd").microphone(self,Vector3(1.016,1.421,-2.025))
+    var label := P.group(self,"OnAir",Vector3(-0.06,3.16,-2.96)-position)
     for s in [-1.0,1.0]:
         P.line(label,Vector3(s*0.538,0.178,0),Vector3(s*0.538,0.54,0),0.013,P.BLACK)
     P.box(label,Vector3.ZERO,Vector3(1.42,0.38,0.135),P.BLACK,"bakelite")
@@ -69,13 +60,13 @@ func _microphone(resolution: String) -> void:
     var words := "更 正 已 播" if resolution=="end_air" else ("已 断 线" if resolution=="end_paper" else "请 保 持 安 静")
     P.text(label,Vector3(0,0,0.093),words,0.149,P.IVORY)
 
-func _binders() -> void:
+func _binders(parent: Node3D) -> void:
     for i in 4:
         for k in 6:
             var pos := Vector3(4.07+0.17*k,0.45+0.49*i+0.23,-2.657)
-            P.box(self,pos,Vector3(0.089,0.251,0.009),P.IVORY,"paper")
-            P.box(self,pos+Vector3(0,0.079,0.007),Vector3(0.088,0.029,0.009),P.RED if i==2 else P.TEAL,"paper")
-            P.text(self,pos+Vector3(0,-0.025,0.012),"%02d" % (i*6+k+1),0.047,P.BLACK,0,false).rotation.z=PI/2
+            P.box(parent,pos,Vector3(0.089,0.251,0.009),P.IVORY,"paper")
+            P.box(parent,pos+Vector3(0,0.079,0.007),Vector3(0.088,0.029,0.009),P.RED if i==2 else P.TEAL,"paper")
+            P.text(parent,pos+Vector3(0,-0.025,0.012),"%02d" % (i*6+k+1),0.047,P.BLACK,0,false).rotation.z=PI/2
 
 func _process(delta: float) -> void:
     if still:

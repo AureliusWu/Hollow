@@ -1,0 +1,3 @@
+﻿旧梦乡：广播里的人｜5.1 调查对白候选（仅本机）
+完整解压后双击 Play.cmd；使用已有 Godot 4.7.2 Standard，不是独立 EXE。
+候选使用独立的 Hollow-Narrative-RC 进度，不自动迁移旧档。WASD 走动，E 交谈或读原件，J 看案卷，M 看地图，H 可选引导，Esc 暂停。

@@ -59,7 +59,8 @@ func _run() -> void:
     var store = Store.new(Game.EVIDENCE.keys(), Game.REQUIRED)
     var legacy := BASE + "/legacy.json"
     var previous := BASE + "/one.json"
-    _check(Store.CURRENT == "user://case01-v2.json" and Store.PREVIOUS == "user://case01-v1.json" and Store.LEGACY == "user://case01-save.json", "distinct migration paths")
+    var two := BASE + "/two.json"
+    _check(Store.CURRENT == "user://case01-v3.json" and Store.PREVIOUS == "user://case01-v2.json" and Store.FIRST == "user://case01-v1.json" and Store.LEGACY == "user://case01-save.json", "distinct migration paths")
     _clean(BASE)
     _check(store.write_record(legacy, BEFORE), "Write isolated legacy fixture")
     var original := FileAccess.get_file_as_string(legacy)
@@ -71,10 +72,27 @@ func _run() -> void:
     _check(Store.read_path(SAVE,previous,legacy) == previous and store.load_record(previous).get("data")==AFTER and store.recovered,"recognize v1 backup without a primary")
     DirAccess.rename_absolute(ProjectSettings.globalize_path(previous+".previous"), ProjectSettings.globalize_path(previous))
     var migrated := {"found":["poster","ledger","log","lab_envelope","quay_print"],"finished":false,"zone":"studio"}
-    _check(store.write_record(SAVE,migrated) and store.load_record(SAVE).get("data")==migrated, "v2 studio and contact sheet")
-    _check(Store.read_path(SAVE,previous,legacy)==SAVE,"v2 wins")
+    _check(Store.read_path(SAVE,two,previous,legacy)==previous,"v1 can skip v2")
+    _check(store.write_record(two,migrated) and store.load_record(two).get("data")==migrated,"v2 studio and contact sheet")
+    var bytes_two := FileAccess.get_file_as_bytes(two)
+    _check(Store.read_path(SAVE,two,previous,legacy)==two,"v2 over earlier versions")
+    DirAccess.rename_absolute(ProjectSettings.globalize_path(two),ProjectSettings.globalize_path(two+".previous"))
+    _check(Store.read_path(SAVE,two,previous,legacy)==two and store.load_record(two).data==migrated and store.recovered,"fallback v2 backup")
+    DirAccess.rename_absolute(ProjectSettings.globalize_path(two+".previous"),ProjectSettings.globalize_path(two))
+    var lines: Dictionary=migrated.duplicate(true)
+    lines.found.append_array(["wire_tag","wire_shop","wire_order","wire_strip","wire_radio"])
+    lines.zone="post"
+    _check(store.write_record(SAVE,lines) and store.load_record(SAVE).get("data")==lines,"v3 interruption at the punching desk")
+    _check(Store.read_path(SAVE,two,previous,legacy)==SAVE,"v3 wins")
+    lines.found.append_array(["wire_patch","wire_limit","wire_desk"])
+    _check(store.write_record(SAVE,lines) and store.load_record(SAVE).get("data")==lines,"handover round trip")
+    _write(SAVE,"[damaged")
+    _check(store.load_record(SAVE).data.found.has("wire_strip") and store.recovered and Store.read_path(SAVE,two,previous,legacy)==SAVE,"v3 backup outranks v2")
+    _check(FileAccess.get_file_as_bytes(two)==bytes_two,"2.0 unchanged")
     _check(FileAccess.get_file_as_string(previous) == one_bytes and FileAccess.get_file_as_string(legacy)==original,"read-only old slots")
     _clean(SAVE)
+    _check(Store.read_path(SAVE,two,previous,legacy)==SAVE,"v3 backup without primary wins")
+    _clean(SAVE+".previous")
     _check(Store.read_path(SAVE, legacy) == legacy, "Read old progression only before first current save")
     _check(store.write_record(SAVE, AFTER) and Store.read_path(SAVE, legacy) == SAVE, "Current saves win")
     _check(FileAccess.get_file_as_string(legacy) == original, "v0 file remains byte-for-byte unchanged")
@@ -174,6 +192,54 @@ func _run() -> void:
         _check(image != null and not image.is_empty() and image.save_png(capture) == OK, "Rendered Windows EXE recovery screenshot")
     game.queue_free()
     await get_tree().process_frame
+    # A bad primary AND bad backups: leaving before play must never replace the originals.
+    _seed(store)
+    _write(SAVE, "historical bad bytes")
+    _write(SAVE + ".previous", "also not a playable backup")
+    var bad_bytes := FileAccess.get_file_as_bytes(SAVE)
+    var old_bad_bytes := FileAccess.get_file_as_bytes(SAVE + ".previous")
+    var quarantine := SAVE + ".damaged-" + FileAccess.get_sha256(SAVE)
+    var old_quarantine := SAVE + ".previous.damaged-" + FileAccess.get_sha256(SAVE + ".previous")
+    game = load("res://scenes/main.tscn").instantiate()
+    game.save_path = SAVE
+    get_tree().root.add_child(game)
+    await get_tree().process_frame
+    game._menu()
+    var offers_retry := false
+    for button in game.modal.find_children("*", "Button", true, false):
+        if button.text == "重试保存当前调查":
+            offers_retry = true
+    _check(not offers_retry, "A load warning never offers to retry writing nonexistent progress")
+    # The real title and quit handlers share this gate. Exercise it without
+    # quitting the QA process or opening the player's real title/save directory.
+    _check(game._save_before_leaving(), "Leaving with no attempted writes needs no retry")
+    _check(FileAccess.get_file_as_bytes(SAVE) == bad_bytes and FileAccess.get_file_as_bytes(SAVE + ".previous") == old_bad_bytes, "Leaving without progress keeps every original byte in place")
+    game.queue_free()
+    await get_tree().process_frame
+    game = load("res://scenes/main.tscn").instantiate()
+    game.save_path = SAVE
+    get_tree().root.add_child(game)
+    await get_tree().process_frame
+    # A conflicting archive must fail closed; never overwrite it or the live slot.
+    _write(quarantine, "do not overwrite this file")
+    game._investigate("poster")
+    _check(not game.save_error.is_empty() and game.collected.has("poster"), "New clue retained in memory when original cannot be archived")
+    _check(FileAccess.get_file_as_bytes(SAVE) == bad_bytes and FileAccess.get_file_as_string(quarantine) == "do not overwrite this file", "Conflicting archive and original both retained")
+    _clean(quarantine)
+    game._retry_save()
+    _check(game.save_error.is_empty() and store.load_record(SAVE).get("data") == {"found":["poster"], "finished":false}, "First genuinely new clue persists on retry")
+    _check(FileAccess.file_exists(quarantine) and FileAccess.get_file_as_bytes(quarantine) == bad_bytes, "Original damaged primary retained byte-for-byte outside the playable chain")
+    _check(FileAccess.file_exists(old_quarantine) and FileAccess.get_file_as_bytes(old_quarantine) == old_bad_bytes, "Damaged previous retained even after later backup rotation")
+    game.queue_free()
+    await get_tree().process_frame
+    var orphan := BASE + "/orphan.json"
+    _write(orphan + ".rollback", "damaged rollback without primary")
+    var orphan_game := Game.new()
+    orphan_game.save_path = orphan
+    orphan_game._load_save()
+    _check(not orphan_game.load_warning.is_empty() and orphan_game.save_error.is_empty(), "Warn on an unreadable backup-only slot without offering a write retry")
+    _check(orphan_game._save_before_leaving() and not FileAccess.file_exists(orphan), "Leaving an unreadable backup-only slot does not invent a new primary")
+    orphan_game.free()
     _clean(BASE)
     if failed:
         get_tree().quit(1)

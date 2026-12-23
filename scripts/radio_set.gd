@@ -1,7 +1,8 @@
 extends RefCounted
 const Glazing = preload("res://scripts/sets/glazing.gd")
 ## A deliberately art-directed 2003 county broadcast room, built from original geometry.
-## Independent production slice: replace modular procedural meshes with authored GLB/PBR assets later.
+const Seat = preload("res://scripts/sets/seat.gd")
+const P = preload("res://scripts/sets/prop.gd")
 const Finish = preload("res://scripts/radio_finishes.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 
@@ -11,8 +12,10 @@ static func build(scene: Node3D, haunted: bool, still := false) -> void:
     scene.add_child(root)
     _architecture(root)
     _wall_story(root, haunted, still)
-    _control_desk(root, haunted)
-    _equipment(root)
+    var equipment := P.group(root,"Console",Landmarks.CONSOLE_OFFSET)
+    _control_desk(equipment, haunted)
+    _equipment(equipment)
+    _rack(root)
     _filing_corner(root)
     _lighting(root, haunted)
 
@@ -97,10 +100,7 @@ static func _wall_story(root: Node3D, haunted: bool, still: bool) -> void:
     _text(root, "内线 21:47", Vector3(-4.90, 2.74, -5.52), 21, Color(0.87, 0.72, 0.48))
     _box(root, Vector3(4.70, 2.43, -5.73), Vector3(1.35, 1.56, 0.10),
         Color(0.25, 0.30, 0.26), "wood")
-    _box(root, Vector3(4.70, 2.48, -5.61), Vector3(1.07, 1.32, 0.035),
-        Color(0.72, 0.67, 0.51), "paper")
-    _text(root, "停 播 通 知\n2003.7.18", Landmarks.RADIO_NOTICE, 23,
-        Color(0.28, 0.31, 0.29), true)
+    preload("res://scripts/sets/wall_notice.gd").build(root, Landmarks.RADIO_NOTICE)
     # Physical clock with a face and brass hands, not a large billboard.
     _disk(root, Vector3(3.92, 3.28, -5.60), 0.29, 0.07, Color(0.28, 0.29, 0.26), "wood")
     _disk(root, Vector3(3.92, 3.28, -5.52), 0.23, 0.025, Color(0.83, 0.77, 0.60), "paper")
@@ -117,9 +117,9 @@ static func _wall_story(root: Node3D, haunted: bool, still: bool) -> void:
         _box(root, Vector3(-5.51, 1.78 + float(i) * 0.16, 1.32),
             Vector3(0.09, 0.047, 2.51), Color(0.43, 0.46, 0.42), "steel")
     # Frayed cable trunking and switch plate.
-    _box(root, Vector3(5.70, 1.67, -1.3), Vector3(0.12, 0.09, 5.0),
+    _box(root, Vector3(5.70, 1.08, -.35), Vector3(0.12, 0.064, 7.14),
         Color(0.25, 0.30, 0.27), "steel")
-    _box(root, Vector3(5.55, 1.5, 2.0), Vector3(0.13, 0.32, 0.27),
+    _box(root, Vector3(5.65, 1.37, 3.19), Vector3(0.13, 0.32, 0.27),
         Color(0.58, 0.55, 0.45), "bakelite")
     if haunted:
         _text(root, "21:47 线路仍在占用", Vector3(0, 2.68, -5.48), 27,
@@ -131,14 +131,14 @@ static func _wall_story(root: Node3D, haunted: bool, still: bool) -> void:
 static func _control_desk(root: Node3D, haunted: bool) -> void:
     var mahogany := Color(0.40, 0.28, 0.20)
     # Desk front is broken into framed panels, with leg room and glossy worn edges.
-    _box(root, Vector3(0, 0.70, -2.76), Vector3(5.45, 1.32, 0.32),
+    _box(root, Vector3(0, 0.91, -2.76), Vector3(5.45, 0.90, 0.32),
         mahogany, "wood", true)
     _box(root, Vector3(0, 1.36, -2.49), Vector3(5.85, 0.12, 1.47),
         Color(0.52, 0.36, 0.23), "wood", true)
     for x in [-2.18, -0.73, 0.73, 2.18]:
-        _box(root, Vector3(x, 0.68, -2.55), Vector3(1.23, 1.0, 0.045),
+        _box(root, Vector3(x, 0.91, -2.55), Vector3(1.23, 0.76, 0.045),
             Color(0.33, 0.23, 0.17), "wood")
-        _box(root, Vector3(x, 0.67, -2.50), Vector3(1.09, 0.88, 0.01),
+        _box(root, Vector3(x, 0.91, -2.50), Vector3(1.09, 0.68, 0.01),
             Color(0.39, 0.27, 0.19), "wood")
     _box(root, Vector3(0, 1.44, -1.76), Vector3(5.85, 0.055, 0.075),
         Color(0.66, 0.49, 0.31), "wood")
@@ -148,10 +148,7 @@ static func _control_desk(root: Node3D, haunted: bool) -> void:
     for i in range(5):
         _box(root, Vector3(-1.10 + float(i) * 0.29, 1.453, -1.89),
             Vector3(0.20, 0.01, 0.032), Color(0.61, 0.65, 0.58), "steel")
-    _box(root, Landmarks.RADIO_LOG + Vector3(0, -0.022, 0), Vector3(0.98, 0.015, 0.38),
-        Color(0.84, 0.75, 0.56), "paper")
-    _text(root, "值 班 记 录", Landmarks.RADIO_LOG + Vector3(0, -0.01, 0), 19,
-        Color(0.32, 0.35, 0.31), true, -PI * 0.5)
+    preload("res://scripts/sets/duty_register.gd").build(root, Landmarks.RADIO_LOG - Landmarks.CONSOLE_OFFSET)
     # Realistic scale radio mixer with several strips, rails, knobs and faders.
     _box(root, Vector3(0.0, 1.61, -2.55), Vector3(1.85, 0.32, 0.70),
         Color(0.23, 0.26, 0.25), "bakelite")
@@ -172,7 +169,7 @@ static func _control_desk(root: Node3D, haunted: bool) -> void:
             Color(0.18, 0.20, 0.18), "steel")
     # Equipment has visible legs and an analogue power board.
     for x in [-2.67, 2.67]:
-        _box(root, Vector3(x, 0.44, -2.1), Vector3(0.18, 0.76, 0.62),
+        _box(root, Vector3(x, 0.91, -2.1), Vector3(0.18, 0.93, 0.62),
             Color(0.24, 0.22, 0.19), "wood")
     for i in range(6):
         _box(root, Vector3(-2.48 + i * 0.16, 1.32, -1.70),
@@ -212,9 +209,11 @@ static func _equipment(root: Node3D) -> void:
     _box(root, Vector3(1.86, 1.63, -2.18), Vector3(0.72, 0.15, 0.07),
         Color(0.21, 0.23, 0.22), "bakelite")
     for i in range(5):
-        _box(root, Landmarks.RADIO_TAPE + Vector3(-0.29 + float(i) * 0.145, -0.04, -0.02),
+        _box(root, Landmarks.RADIO_TAPE - Landmarks.CONSOLE_OFFSET + Vector3(-0.29 + float(i) * 0.145, -0.04, -0.02),
             Vector3(0.09, 0.065, 0.025),
             Color(0.77, 0.59, 0.37) if i == 2 else Color(0.70, 0.72, 0.67), "bakelite")
+
+static func _rack(root: Node3D) -> void:
     # Full-height side rack: cassette binders, analogue meters, original paper labels.
     _box(root, Vector3(4.52, 1.23, -3.25), Vector3(1.28, 2.46, 1.07),
         Color(0.33, 0.34, 0.31), "steel", true)
@@ -251,12 +250,16 @@ static func _filing_corner(root: Node3D) -> void:
             Color(0.76 - i * 0.04, 0.69 - i * 0.03, 0.53 - i * 0.02), "paper")
     _box(root, Vector3(-4.25, 1.68, 1.95), Vector3(0.37, 0.13, 0.24),
         Color(0.38, 0.43, 0.40), "steel")
-    # Operator chair behind console; player cannot walk into it.
-    _box(root, Vector3(2.60, 0.80, -4.02), Vector3(0.67, 0.17, 0.69),
-        Color(0.26, 0.30, 0.29), "fabric", true)
-    _box(root, Vector3(2.60, 1.27, -4.38), Vector3(0.70, 1.1, 0.14),
-        Color(0.25, 0.29, 0.28), "fabric", true)
-    _cylinder(root, Vector3(2.60, 0.37, -4.02), 0.08, 0.73,
+    # Mark the cushion and back of the same chair, not the whole operator console.
+    var label := "坐在值机员的椅子上"
+    var at := Vector3(2.60,.49,-4.02)
+    var back := Vector3(2.60,.90,-4.38)
+    var top := at+Vector3(0,.065,.055)
+    _box(root,at,Vector3(.67,.13,.69),Color(.26,.30,.29),"fabric")
+    Seat.mark(P.solid(root,at,Vector3(.67,.13,.69)),label,top-at,Vector3.BACK)
+    _box(root,back,Vector3(.70,.84,.14),Color(.25,.29,.28),"fabric")
+    Seat.mark(P.solid(root,back,Vector3(.70,.84,.14)),label,top-back,Vector3.BACK)
+    _cylinder(root, Vector3(2.60, 0.22, -4.02), 0.08, 0.44,
         Color(0.30, 0.34, 0.32), "steel")
 
 static func _lighting(root: Node3D, haunted: bool) -> void:
@@ -268,7 +271,7 @@ static func _lighting(root: Node3D, haunted: bool) -> void:
             Color(0.80, 0.88, 0.76), "glass")
     _light(root, Vector3(-1.8, 3.48, -0.98),
         Color(0.72, 0.88, 0.85), 1.9, 8.2, true)
-    _light(root, Vector3(2.3, 2.98, -2.24),
+    _light(root, Vector3(1.97, 2.78, -2.24),
         Color(0.96, 0.64, 0.39) if not haunted else Color(0.86, 0.26, 0.23),
         1.85, 6.7, true)
     _box(root, Vector3(2.40, 3.50, -2.38), Vector3(0.53, 0.15, 0.52),

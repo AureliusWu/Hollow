@@ -98,7 +98,7 @@ func _read(id: String) -> void:
 
 func interview_action(stack: Control, person: String) -> void:
     if person == "npc_radio" and _allowed("withdrawal_note"):
-        var words := "出示回执 · 那一晚，有人来撤寻吗？"
+        var words := "出示回执 · 那晚东岸来过电话吗？"
         if game.collected.has("withdrawal_note"):
             words += " · 已记录"
         game._add_button(stack, words, show_receipt)
@@ -182,12 +182,12 @@ func journal_actions(stack: Control) -> void:
 func reconcile(feedback := "") -> void:
     if not _allowed("return_verified"):
         return
-    var stack: Control = game._begin_modal("复核  /  谁回了家")
+    var stack: Control = game._begin_modal("复核  /  那晚，小禾在哪儿")
     game.page = "review"
     if feedback != "":
         var warning: Label = game._add_text(stack, feedback)
         warning.add_theme_color_override("font_color", Ink.DANGER)
-    game._add_text(stack, "20:43  ·  学校登记林小禾离校，证号 017\n21:02  ·  救护三号开往东岸\n21:26  ·  东岸卫生院接诊，同一证号\n22:31  ·  家属和老师核对回执，要求撤寻\n\n哪一个判断可以写上更正单？")
+    game._add_text(stack, "20:43  ·  学校登记林小禾离校，证号 017\n21:02  ·  救护三号开往东岸\n21:26  ·  东岸卫生院接诊，同一证号\n22:31  ·  东岸来电：孩子找到了，老师也在，请撤寻\n\n要给当晚找过孩子的人回个话，哪一句有凭据？")
     for i in Case.ANSWERS.size():
         game._add_button(stack, Case.ANSWERS[i], verify.bind(i))
     game._add_button(stack, "再看一遍证据", game._journal_evidence)
@@ -196,7 +196,7 @@ func verify(choice: int) -> void:
     if game.page != "review" or not _allowed("return_verified"):
         return
     if choice != 2:
-        reconcile("账上的名字和磁带里的人声都无法证明人在场。看看几份记录里反复出现的编号。")
+        reconcile("账上有小禾的名字，可光看账上这一行，认得出门外的人吗？再看看十七日的接诊回执。" if choice == 0 else "内线录到了声音，没录下说话的人在哪儿。再对对校册和接诊回执上的号码。")
         return
     if _record("return_verified"):
         _read("return_verified")
@@ -206,12 +206,12 @@ func choose_ending() -> void:
     if not _allowed("end_paper"):
         return
     if game.current_zone != "radio":
-        game._message("尚未落款的更正稿", "最后一道工序留在旧广播站。带上回执，回到控制台右侧的磁带机。")
+        game._message("尚未落款的更正稿", "更正稿还在广播站。带上回执，去控制台右边的磁带机。")
         return
     proposed_ending = ""
     var stack: Control = game._begin_modal("更正稿  /  落款前")
     game.page = "decision"
-    game._add_text(stack, "全镇只听到过寻人启事的前半截。\n\n机房里还剩一只话筒，一张没用过的复写纸。你想让他们怎样知道孩子当晚的下落？")
+    game._add_text(stack, "当晚，广播站播了寻人启事。那通报平安的电话到了，撤寻稿却夹在值班簿封底，没播。\n\n话筒在手边，桌上还有张复写纸。怎么把这个消息告诉当年找过她的人？")
     game._add_button(stack, "写在告示背面  ·  拔掉返送线", propose.bind("end_paper"))
     game._add_button(stack, "打开话筒  ·  不念姓名，只播一次", propose.bind("end_air"))
     game._add_button(stack, "先收起底稿，继续走访", game._close_modal)
@@ -231,9 +231,7 @@ func commit() -> void:
     var id := proposed_ending
     if game.page != "confirm_ending" or game.current_zone != "radio" or id not in Case.ENDINGS or not _allowed(id):
         return
-    game.collected[id] = true
-    if not game._save():
-        game.collected.erase(id)
+    if not game._commit_decision(id):
         game._message("落款未保存", "结案方式尚未写入。请保留当前调查，修复存档目录后再回录音机前决定。")
         return
     proposed_ending = ""
@@ -243,7 +241,7 @@ func commit() -> void:
     game.ambience.effect("drawer" if id == "end_paper" else "transmit")
     epilogue()
     if id == "end_air":
-        game.options.speak("七月十七日晚寻找的孩子，当晚已经找到。谢谢各位。都回家吧。")
+        game.options.speak("七月十七日，广播里找的那个孩子，当晚就找到了。劳烦大家找了那么久。都回家吧。")
 
 func epilogue() -> void:
     var id := Case.ending(game.collected)

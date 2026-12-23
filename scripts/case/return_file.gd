@@ -1,6 +1,7 @@
 extends RefCounted
 ## The return slip is a second chain of proof. "finished" retains its legacy
 ## meaning: the four-clue timeline, not the decision about correcting the record.
+const Circuit = preload("res://scripts/lines/circuit.gd")
 const Roll = preload("res://scripts/darkroom/roll.gd")
 const L = preload("res://scripts/landmarks.gd")
 const Inquiry = preload("res://scripts/inquiry.gd")
@@ -10,8 +11,8 @@ const MATCH := [1, 2, 0]
 const TRACK_OFFSET := 3
 const ANSWERS := [
     "A. 赊账那天，小禾本人回到了镇上",
-    "B. 内线录音足以证明当时小禾仍在镇里",
-    "C. 学校、渡口和撤寻记录互证，她当夜已与家人会合",
+    "B. 内线录音里是小禾，那晚她还在镇上",
+    "C. 学校发的证号对上了。小禾当晚在东岸见到了家人",
 ]
 const ENDINGS := ["end_paper", "end_air"]
 const REQUIREMENTS := {
@@ -24,11 +25,11 @@ const REQUIREMENTS := {
     "last_letter": ["broadcast_crosscheck", "ledger_crosscheck", "voice_boundary", "notice_crosscheck", "ritual_boundary"]
 }
 const ZONES := {"street": "怀声镇", "shop": "吉祥小卖部", "radio": "旧广播站",
-    "school": "怀声镇小学", "shrine": "怀声祠", "ferry": "河埠候船室", "studio": "红星照相馆"}
+    "school": "怀声镇小学", "shrine": "怀声祠", "ferry": "河埠候船室", "studio": "红星照相馆", "post": "邮政所线务间"}
 const DOORS := {"shop": L.SHOP_DOOR, "radio": L.RADIO_DOOR, "school": L.SCHOOL_DOOR,
-    "shrine": L.SHRINE_DOOR, "ferry": L.FERRY_DOOR, "studio": L.STUDIO_DOOR}
+    "shrine": L.SHRINE_DOOR, "ferry": L.FERRY_DOOR, "studio": L.STUDIO_DOOR, "post": L.POST_DOOR}
 const EXITS := {"shop": L.SHOP_EXIT, "radio": L.RADIO_EXIT, "school": L.SCHOOL_EXIT,
-    "shrine": L.SHRINE_EXIT, "ferry": L.FERRY_EXIT, "studio": L.STUDIO_EXIT}
+    "shrine": L.SHRINE_EXIT, "ferry": L.FERRY_EXIT, "studio": L.STUDIO_EXIT, "post": L.POST_EXIT}
 const CASE_RECORDS := {
     "ferry_manifest": {
         "name": "渡口夜航登记",
@@ -48,15 +49,15 @@ const CASE_RECORDS := {
     },
     "return_verified": {
         "name": "核实 · 当晚的去向",
-        "text": "学校登记、救护渡船、接诊回执、家属和老师签署的撤寻底稿彼此吻合。林小禾当夜已在东岸与家人会合。\n\n镇上只听见寻人广播，没听到更正。那晚是谁替她说话，三天后又是谁在门外赊账，现有材料仍无法确认。"
+        "text": "校册上，小禾的证号是 017。东岸卫生院的接诊回执也是 017。再听 B 面：她妈妈说，三号船把孩子送到了，老师也在。十七日那晚，小禾已经和家人在一起。\n\n广播站留着撤寻稿，一直没播。录音里那个像她的声音，还有三天后在门外赊账的人，都还认不准。"
     },
     "end_air": {
         "name": "结案 · 最后一次开麦",
-        "text": "你压住送话键，没有念出她的姓名。\n\n“七月十七日晚寻找的孩子，当晚已经找到。谢谢各位。都回家吧。”\n\n镇上一扇接一扇地亮了灯。你松开手，耳机里传来最后一句话。还是你的声音，却比你早了一拍。\n\n『我已经在家了。』"
+        "text": "你压住送话键，没有念出她的姓名。\n\n“七月十七日，广播里找的那个孩子，当晚就找到了。劳烦大家找了那么久。都回家吧。”\n\n镇上一扇接一扇地亮了灯。手刚松开，耳机里有人接了一句。你认得自己的嗓音。可你还没开口。\n\n『我已经在家了。』"
     },
     "end_paper": {
         "name": "结案 · 一张更正",
-        "text": "你拔下返送线，把更正写在寻人启事的背面。\n\n“孩子当晚已与家人团聚。此后如有人借她的名字敲门，请先问清来意。”\n\n雨停时，纸背上多了一行蓝色的复写字。你用拇指擦了擦，指腹沾了墨。\n\n『这一次，是我自己回来的。』"
+        "text": "你拔下返送线，把更正写在寻人启事的背面。\n\n“启事上找的孩子，七月十七日当晚就找到了。家人在东岸卫生院见到了她。谢谢帮忙找过她的街坊。”\n\n雨停时，纸背上多了一行蓝色的复写字。你用拇指擦了擦，指腹沾了墨。\n\n『这一次，是我自己回来的。』"
     },
     "last_letter": {
         "name": "余音 · 二十三年的回信",
@@ -96,7 +97,7 @@ static func validate_ids(ids: Array, timeline: bool) -> Array:
             result.erase(id)
         else:
             valid[id] = true
-    return Roll.validate(result)
+    return Circuit.validate(Roll.validate(result))
 
 static func _task(zone: String, at: Vector3, title: String, detail: String) -> Dictionary:
     return {"zone": zone, "at": at, "name": title, "detail": detail}
@@ -149,6 +150,10 @@ static func chapter(found: Dictionary, timeline: bool) -> String:
 
 static func epilogue_notes(found: Dictionary) -> String:
     var lines: Array[String] = []
+    if found.has("wire_home"):
+        lines.append("小卖部的玻璃罐旁多了张纸条。听到回铃的人，请记得去给等船的人捎个信。")
+    elif found.has("wire_desk"):
+        lines.append("试线副联留在控制台边。广播站的最后一笔值班记录，写的是值班员自己的名字。")
     if found.has("coat_account"):
         lines.append("第二天，门口那件雨衣翻过来晾了。白布签缝在外面，每个路过的人都读得到。")
     if found.has("identity_check") or found.has("ledger_crosscheck"):

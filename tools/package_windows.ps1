@@ -8,7 +8,15 @@ $source = Join-Path (Get-Location) 'build/package'
 $binary = Get-Item -LiteralPath (Join-Path $source 'Game2.exe')
 if ($binary.VersionInfo.ProductVersion -ne "$version.0") { throw 'Export does not match project.godot' }
 if (-not (Test-Path -LiteralPath (Join-Path $source 'Game2.pck'))) { throw 'Missing PCK' }
-& $Godot --headless --path . --script res://tools/licenses.gd | Out-Host
+& (Join-Path $PSScriptRoot 'verify_bake.ps1') -Path (Join-Path $source 'Game2.pck')
+# Credit the engine in the actual build, including the optional MSVC template.
+$log = Join-Path (Get-Location) 'build/runtime-version.txt'
+$info = Start-Process -FilePath $binary.FullName -ArgumentList '--headless','--version' -WorkingDirectory $source -WindowStyle Hidden -PassThru -RedirectStandardOutput $log
+if (-not $info.WaitForExit(30000)) { $info.Kill(); throw 'Engine version probe timed out' }
+$info.WaitForExit()
+$runtime = (Get-Content -Raw -LiteralPath $log).Trim()
+if ($info.ExitCode -or $runtime -notmatch '^4\.7\.2\.stable\.(official|hollow\.msvc)(\.[0-9a-f]+)?$') { throw "Unexpected runtime $runtime" }
+& $Godot --headless --path . --script res://tools/licenses.gd -- "--runtime=$runtime" | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Engine license export failed' }
 $folder = "Hollow-$version-Windows-x64"
 $staging = Join-Path (Get-Location) "dist/$folder"

@@ -5,19 +5,30 @@ const Options = preload("res://scripts/options/player_options.gd")
 # Both the title and the investigation menu use this same keyboard-operable page.
 static func build(parent: VBoxContainer, options: Options, change: Callable, done: Callable, focus: String = "window") -> Button:
     var selected: Button
-    for key in Options.DEFAULTS:
-        var row := Button.new()
-        var voice_missing: bool = key == "voice" and options.voice_id.is_empty()
-        var value := str(Options.VALUES[key][options.values[key]])
-        row.text = str(Options.LABELS[key]) + "    /    " + ("未检测到系统中文语音" if voice_missing else value)
-        row.name = "Option_" + key
-        Ink.button(row, options.body_size() - 1)
-        row.disabled = voice_missing
-        row.pressed.connect(change.bind(key, 1))
-        row.gui_input.connect(_horizontal.bind(row, change, key))
-        parent.add_child(row)
-        if focus == key and not voice_missing:
-            selected = row
+    # Shared register headings at the title and in the field. Keep display
+    # options first so Down/Tab still takes a keyboard player to quality.
+    var sections := [
+        ["01  /  画面与阅读",["window","quality","text","contrast","portraits"]],
+        ["02  /  行走与镜头",["sensitivity","fov","motion"]],
+        ["03  /  监听与字幕",["volume","ambient","music","voice"]]
+    ]
+    for section in sections:
+        var heading := Ink.label(parent,str(section[0]),maxi(14,options.body_size()-2),Ink.GOLD,true)
+        heading.name = "RegisterHeading" + str(section[0]).left(2)
+        heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        for key in section[1]:
+            var row := Button.new()
+            var voice_missing: bool = key == "voice" and options.voice_id.is_empty()
+            var value := str(Options.VALUES[key][options.values[key]])
+            row.text = str(Options.LABELS[key]) + "    /    " + ("未检测到系统中文语音" if voice_missing else value)
+            row.name = "Option_" + key
+            Ink.button(row, options.body_size() - 1)
+            row.disabled = voice_missing
+            row.pressed.connect(change.bind(key, 1))
+            row.gui_input.connect(_horizontal.bind(row, change, key))
+            parent.add_child(row)
+            if focus == key and not voice_missing:
+                selected = row
     var back := Button.new()
     back.text = "完成设置"
     Ink.button(back, options.body_size())

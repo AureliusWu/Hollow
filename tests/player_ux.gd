@@ -52,7 +52,7 @@ func _run() -> void:
         _fail("Deduction action is still buried after evidence archive")
         return
     game.call("_answer", "A")
-    if game.finished or not _buttons(game.modal).has("B. 声音早已出现，广播只是将它传到了镇上"):
+    if game.finished or not _buttons(game.modal).has("B. 值班室先录到声音，后来街上才播寻人启事"):
         _fail("Wrong deduction did not retain actionable answer choices")
         return
     for zone in ["street", "shop", "radio", "shrine"]:

@@ -7,7 +7,7 @@ import numpy as np
 import scipy.signal as sig
 import soundfile as sf
 
-from old_airs import events, JASMINE, AIR_II
+from old_airs import events, JASMINE, AIR_I, AIR_II
 
 HZ = 44100
 TAU = 2 * np.pi
@@ -21,6 +21,11 @@ CUES = {
     "ferryman": (AIR_II, 21, 30, 52, [("silk", -12, .92), ("reed", -12, .24)], 4.8),
     "signal": (JASMINE, 0, 4, 71, [("box", 0, .8), ("silk", -12, .48)], 1.3),
     "after_rain": (JASMINE, 0, 14, 65, [("silk", -12, .68), ("reed", 0, .46), ("piano", -24, .5)], 5.1),
+    # One 31-bar air across three locations. Only printed pitches in unison
+    # and octave doublings. Do not add a bass line, percussion or a cadence.
+    "tins": (AIR_I, 0, 9, 55, [("silk", -24, .61), ("felt", -12, .62)], 2.7),
+    "brass": (AIR_I, 9, 19, 51, [("tine", -12, .74), ("felt", -24, .56)], 3.6),
+    "coil": (AIR_I, 19, 31, 48, [("bellows", -24, .69), ("felt", -12, .42)], 3.8),
     "carbon": (JASMINE, 0, 14, 47, [("piano", -12, .85), ("glass", 0, .18)], 4.8),
 }
 
@@ -43,7 +48,20 @@ def note(timbre, midi, duration, weight, rng):
     frequency = 440 * 2 ** ((midi - 69) / 12)
     t = time(min(6.5, duration + (1.25 if timbre == "reed" else 3.65)))
     jitter = rng.uniform(-.00085, .00085)
-    if timbre == "reed":
+    if timbre == "bellows":
+        # A small free-reed instrument. One detuned reed bank, opening under
+        # growing air pressure, and a quiet non-pitched key release.
+        breath = noise(rng, len(t), (700, 3700))
+        attack = (1 - np.exp(-t * 15.0))**1.68
+        pitch = 1 + jitter + .00082 * np.sin(TAU * 3.77 * t) - .0045 * np.exp(-t * 19.0)
+        phase = TAU * frequency * np.cumsum(pitch) / HZ
+        y = np.zeros_like(t)
+        for ix, amp in enumerate((.81, .33, .24, .065, .14, .034, .05), 1):
+            y += amp * (.59*np.sin(ix*phase)+.41*np.sin(ix*phase*1.00239+.19*ix))
+        y += .021 * breath
+        y *= attack * (.75+.25*np.exp(-t*1.47)) * np.exp(-10.3*np.maximum(0,t-duration*.872))
+        y += .018 * breath * np.exp(-108*np.abs(t-duration*.94))
+    elif timbre == "reed":
         # Air onset, shallow vibrato and a soft drop-off at the end of a breath.
         breath = noise(rng, len(t), (1100, 6500))
         onset = 1 - np.exp(-t * 13)
@@ -65,6 +83,16 @@ def note(timbre, midi, duration, weight, rng):
             strengths = [.78, .5, .44, .33, .25, .12, .036, .012, .013, .035, .038, .023, .014]
             stiffness, attack, damp, release = .00009, 750, 1.63, 1.34
             phase += TAU * frequency * (.00066 * (1 - np.exp(-t * 14)))
+        elif timbre == "tine":
+            # A hammer and a cantilever. A drifting, rapidly damped high partial
+            # keeps these notes distinct from the in-world armature / bell sound.
+            ratios = np.array([1., 1.001, 2., 3., 4.07, 5.94, 6.21, 10.11])
+            strengths = [.84, .195, .148, .053, .012, .018, .043, .011]
+            stiffness, attack, damp, release = .000028, 123., .84, 1.62
+        elif timbre == "felt":
+            ratios = np.array([1., .9984, 2., 3., 4., 5., 6., 7., 8.])
+            strengths = [.75, .25, .42, .185, .044, .025, .011, .016, .009]
+            stiffness, attack, damp, release = .000095, 63., 1.48, 2.46
         elif timbre == "box":
             ratios = np.array([1., 2.004, 3.05, 5.22, 6.24, 9.4, 11.7])
             strengths = [.84, .16, .04, .036, .089, .038, .009]
@@ -158,6 +186,12 @@ def perform(name, spec):
                 dynamic = .30
             if name == "after_rain" and kind == "reed":
                 dynamic = .035 if bar < 2 else (.5 if bar < 4 else 1)
+            if name=="tins" and kind=="silk":
+                dynamic = .29 if bar in [1,5] else .87
+            if name=="brass" and kind=="felt":
+                dynamic = .39+.54*np.sin(np.pi*local/len(pulses))**2
+            if name=="coil" and kind=="bellows":
+                dynamic = (.28 if bar < 23 else .63 if bar < 26 else .86)
             if name == "carbon" and kind == "glass":
                 dynamic = .25 if bar < 4 else 1
             if not dynamic:
@@ -168,12 +202,14 @@ def perform(name, spec):
             count = min(len(sound), len(mix)-pos)
             mix[pos:pos+count] += gain*sound[:count,None]*np.sqrt([1-pan,1+pan])
     mix = space(mix, decay, rng)
-    if name in ["letter", "signal", "darkroom", "classroom"]:
+    if name in ["letter", "signal", "darkroom", "classroom", "coil"]:
         rate = .00024 if name != "signal" else .0008
         t = np.arange(len(mix))/HZ
         wobble = rate * (np.sin(TAU*.54*t) + .086*np.sin(TAU*3.5*t))
         for ch in range(2):
             mix[:,ch] = np.interp(t+wobble, t, mix[:,ch])
+    if name == "coil":
+        mix = filt(mix, (88,3980), "bandpass", 2)
     if name == "signal":
         mix = filt(np.tanh(mix.mean(axis=1)*1.4), (423,3450), "bandpass", 3)
     return mix

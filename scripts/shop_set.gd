@@ -2,6 +2,7 @@ extends RefCounted
 const Glazing = preload("res://scripts/sets/glazing.gd")
 ## Original 2003 corner shop. Modular transitional geometry, no borrowed brands/assets.
 const P = preload("res://scripts/sets/prop.gd")
+const Goods = preload("res://scripts/sets/grocer.gd")
 const Fan = preload("res://scripts/sets/ceiling_fan.gd")
 const Landmarks = preload("res://scripts/landmarks.gd")
 const Geometry = preload("res://scripts/town_set.gd")
@@ -25,11 +26,14 @@ static func _room(root: Node3D, haunted: bool, still: bool) -> void:
     _box(root, Vector3(0, -0.23, 0), Vector3(12, 0.46, 12),
         Color(0.40, 0.41, 0.34), "concrete", true)
     # Modest, worn cream/green floor, with the clear central aisle left open.
-    for row in range(12):
-        for col in range(12):
-            var shade: Color = Color(0.54, 0.52, 0.41) if (row + col) % 2 == 0 else Color(0.38, 0.43, 0.36)
-            _box(root, Vector3(-5.5 + col, 0.012, -5.5 + row),
-                Vector3(0.97, 0.024, 0.97), shade, "concrete")
+    var tiles := [[], []]
+    for row in 12:
+        for col in 12:
+            tiles[(row+col)%2].append(Transform3D(Basis.IDENTITY, Vector3(-5.5+col, .012, -5.5+row)))
+    var tile_mesh := P.block(Vector3(.97,.024,.97))
+    var shades := [Color(.54,.52,.41), Color(.38,.43,.36)]
+    for i in 2:
+        preload("res://scripts/sets/static_rows.gd").draw(root,"FloorTiles"+str(i),tile_mesh,P.Finish.get_finish("concrete",shades[i]),tiles[i])
     for z in [-6.0, 6.0]:
         _box(root, Vector3(0, 1.7, z), Vector3(12, 3.4, 0.32),
             Color(0.64, 0.61, 0.48), "plaster", true)
@@ -72,19 +76,8 @@ static func _counter(root: Node3D) -> void:
         _box(root, Vector3(x, 0.29, -1.66), Vector3(1.0, 0.055, 0.05), PAPER, "wood")
     _box(root, Vector3(-1.9, 0.16, -1.44), Vector3(3.1, 0.055, 0.055), PAPER, "brass")
     # The actual open ledger is at the investigation point, on the near countertop.
-    var ledger := Node3D.new()
-    ledger.name = "OpenLedger"
-    ledger.position = Landmarks.SHOP_LEDGER
-    root.add_child(ledger)
-    _box(ledger, Vector3(0, -0.015, 0), Vector3(0.61, 0.045, 0.40),
-        Color(0.31, 0.25, 0.18), "wood")
-    _box(ledger, Vector3(0, 0.014, 0), Vector3(0.56, 0.014, 0.36), PAPER, "paper")
-    _box(ledger, Vector3(0, 0.027, 0), Vector3(0.012, 0.006, 0.35), WOOD, "paper")
-    for row in range(6):
-        _box(ledger, Vector3(0.03, 0.027, -0.13 + row * 0.048),
-            Vector3(0.46, 0.005, 0.006), Color(0.39, 0.43, 0.37), "paper")
-    _text(root, "七 月\n赊账簿", Landmarks.SHOP_LEDGER + Vector3(0, 0.035, 0), 16,
-        Color(0.29, 0.27, 0.22), 0.0, -PI * 0.5)
+    preload("res://scripts/sets/shop_identity.gd").ledger(root)
+    preload("res://scripts/sets/shop_identity.gd").task_lamp(root)
     # Mechanical scale, enamel cup, cash drawer and a modest tabletop radio.
     _box(root, Vector3(-2.95, 1.28, -2.42), Vector3(0.52, 0.27, 0.46), GREEN, "steel")
     Geometry._cylinder(root, Vector3(-2.95, 1.45, -2.42), 0.30, 0.055, PAPER, "steel")
@@ -95,7 +88,11 @@ static func _counter(root: Node3D) -> void:
         _box(root, Vector3(-1.76 + i * 0.065, 1.35, -2.61), Vector3(0.025, 0.25, 0.012),
             Color(0.18, 0.20, 0.17), "steel")
 
-static func _stock(root: Node3D) -> void:
+static func _stock(root: Node3D, draw_batch: Callable = Callable()) -> void:
+    if not draw_batch.is_valid():
+        draw_batch = preload("res://scripts/sets/static_rows.gd").draw
+    var shelf_bottles := [[], []]
+    var cooler_bottles := [[], []]
     # Low back-wall shelving; bins and products have distinct recognisable silhouettes.
     for section in range(3):
         var cx: float = -1.75 + section * 2.12
@@ -119,11 +116,12 @@ static func _stock(root: Node3D) -> void:
             for i in range(5):
                 var x: float = cx - 0.72 + i * 0.36
                 if row == 0:
-                    _bottle(root, Vector3(x, y + 0.19, -4.98), i + section)
+                    shelf_bottles[(i + section) % 2].append(Vector3(x, y + 0.19, -4.98))
                 else:
                     _dry_goods(root,Vector3(x,y+0.034,-4.98),section*10+row*5+i)
             _text(root, "汽水 五角" if row == 0 else ("饼干 / 糖果" if row == 1 else "日用百货"),
                 Vector3(cx, y - 0.07, -4.69), 15, PAPER)
+    _bottle_rack(root, shelf_bottles, "ShelfBottles", false, draw_batch)
     # Short side rack, fridge, crates: no central aisle obstruction.
     _box(root, Vector3(4.80, 1.05, -1.80), Vector3(1.20, 2.10, 0.95),
         Color(0.53, 0.61, 0.53), "steel", true)
@@ -132,7 +130,8 @@ static func _stock(root: Node3D) -> void:
     for y in [0.55, 1.05, 1.55]:
         _box(root, Vector3(4.80, y, -1.26), Vector3(1.0, 0.04, 0.025), PAPER, "steel")
         for i in range(3):
-            _bottle(root, Vector3(4.48 + i * 0.30, y + 0.16, -1.20), i)
+            cooler_bottles[i % 2].append(Vector3(4.48 + i * 0.30, y + 0.16, -1.20))
+    _bottle_rack(root, cooler_bottles, "CoolerBottles", true, draw_batch)
     _cooler(root)
     for i in range(3):
         _box(root, Vector3(4.7, 0.29 + i * 0.56, 1.50), Vector3(1.02, 0.53, 0.83), WOOD, "wood", true)
@@ -144,9 +143,30 @@ static func _stock(root: Node3D) -> void:
         _box(root, Vector3(2.6 + i * 0.75, 0.35, 4.7), Vector3(0.67, 0.70, 0.63),
             Color(0.58, 0.47, 0.31), "paper", true)
 
-static func _bottle(root: Node3D, at: Vector3, variant: int) -> void:
+# Keep shelf and cooler batches separate so they can be culled independently.
+# Geometry/material are taken from the same authored seven-piece bottle.
+static func _bottle_rack(root: Node3D, palettes: Array, label: String, lettered: bool, draw_batch: Callable) -> void:
+    for variant in palettes.size():
+        var origins: Array = palettes[variant]
+        if origins.is_empty():
+            continue
+        var template := Node3D.new()
+        _bottle_parts(template, variant)
+        for i in template.get_child_count():
+            var piece := template.get_child(i) as MeshInstance3D
+            var poses: Array[Transform3D] = []
+            for origin: Vector3 in origins:
+                var pose := piece.transform
+                pose.origin += origin
+                poses.append(pose)
+            draw_batch.call(root, label+str(variant)+"Part"+str(i), piece.mesh, piece.material_override, poses)
+        template.free()
+        if lettered:
+            for origin: Vector3 in origins:
+                P.text(root,origin+Vector3(0,-0.014,0.083),"橘" if variant%2 else "柠",0.048,P.IVORY)
+
+static func _bottle_parts(bottle: Node3D, variant: int) -> void:
     var shade := Color("215c40") if variant % 2 == 0 else Color("aa4e21")
-    var bottle := P.group(root,"",at)
     P.cylinder(bottle,Vector3.ZERO,0.079,0.237,shade,"glass",0.077,14)
     P.cylinder(bottle,Vector3(0,0.154,0),0.077,0.074,shade,"glass",0.029,14)
     P.cylinder(bottle,Vector3(0,0.223,0),0.029,0.068,shade,"glass")
@@ -154,8 +174,6 @@ static func _bottle(root: Node3D, at: Vector3, variant: int) -> void:
     P.cylinder(bottle,Vector3(0,-0.014,0),0.081,0.115,Color("e2cf9a"),"paper", -1, 14)
     P.cylinder(bottle,Vector3(0,-0.014,0),0.082,0.066,P.RED if variant%2 else P.TEAL,"paper", -1, 14)
     P.cylinder(bottle,Vector3(0,-0.128,0),0.081,0.023,shade,"glass",-1,14)
-    if at.x > 4.0:
-        P.text(bottle,Vector3(0,-0.014,0.083),"橘" if variant%2 else "柠",0.048,P.IVORY)
 
 static func _dry_goods(root: Node3D, at: Vector3, index: int) -> void:
     var tints := [Color("b05732"),Color("297173"),Color("969044"),Color("a23625"),Color("cc8e3f")]
@@ -171,11 +189,14 @@ static func _dry_goods(root: Node3D, at: Vector3, index: int) -> void:
         return
     var h := 0.32 + (index%3)*0.061
     P.box(stock,Vector3(0,h*0.5,0),Vector3(0.26,h,0.207),tag,"paper")
-    P.box(stock,Vector3(0,h*0.53,0.109),Vector3(0.206,0.134,0.009),P.IVORY,"paper")
-    for y in [h-0.04,0.04]:
-        P.box(stock,Vector3(0,y,0.107),Vector3(0.254,0.015,0.011),P.IVORY,"paper")
-    var label: String = ["桃酥","冰糖","饼干","奶糖","瓜子"][index%5]
-    P.text(stock,Vector3(0,h*0.53,0.116),label,0.064,P.BLACK)
+    if index%10>=5:
+        Goods.carton(stock,Vector3(0,h*.5,.105),index%4,Vector2(.256,h-.023))
+    else:
+        P.box(stock,Vector3(0,h*.53,.109),Vector3(.206,.134,.009),P.IVORY,"paper")
+        for y in [h-.04,.04]:
+            P.box(stock,Vector3(0,y,.107),Vector3(.254,.015,.011),P.IVORY,"paper")
+        var label: String = ["桃酥","冰糖","饼干","奶糖","瓜子"][index%5]
+        P.text(stock,Vector3(0,h*.53,.116),label,.064,P.BLACK)
 
 static func _cooler(root: Node3D) -> void:
     var ice := P.group(root,"ColdDrinks",Vector3(4.80,0,-1.055))
@@ -218,13 +239,8 @@ static func _small_goods(root: Node3D) -> void:
         P.cylinder(root,Vector3(-1.321,y,-2.603),0.041,0.039,P.IVORY,"bakelite").rotation.x=PI/2
     P.line(root,Vector3(-1.801,1.558,-2.77),Vector3(-2.036,2.092,-2.77),0.009,P.STEEL,"steel",0.005)
     P.globe(root,Vector3(-2.036,2.092,-2.77),Vector3.ONE*0.022,P.RED)
-    for i in 2:
-        var jar := P.group(root,"",Vector3(-3.41+i*0.29,1.151,-1.86))
-        P.cylinder(jar,Vector3(0,0.147,0),0.126,0.294,Color("b56125") if i==0 else Color("368075"),"glass")
-        P.cylinder(jar,Vector3(0,0.319,0),0.125,0.05,P.RED,"bakelite")
-        P.cylinder(jar,Vector3(0,0.356,0),0.038,0.033,P.RED,"bakelite")
-        P.box(jar,Vector3(0,0.15,0.118),Vector3(0.175,0.112,0.028),P.IVORY,"paper")
-        P.text(jar,Vector3(0,0.15,0.139),"橘糖" if i==0 else "薄荷",0.056,P.BLACK)
+    Goods.jars(root)
+    Goods.shade(root)
     P.box(root,Vector3(-1.82,0.72,-1.63),Vector3(1.21,0.335,0.039),P.IVORY,"paper")
     P.text(root,Vector3(-1.82,0.72,-1.598),"凭 本 结 账",0.157,P.RED)
 

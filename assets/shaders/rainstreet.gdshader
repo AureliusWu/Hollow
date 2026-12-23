@@ -29,7 +29,7 @@ void vertex(){
 }
 void fragment() {
     vec2 xz = p.xz;
-    vec2 uv = xz / vec2(3.5,3.6);
+    vec2 uv = xz / vec2(2.1);
     vec3 sample_color = texture(stone,uv).rgb;
     float brightness = sample_color.g;
     float gradient_x = texture(stone,uv+vec2(0.0016,0.0)).g-brightness;
@@ -46,9 +46,16 @@ void fragment() {
     vec2 slope = vec2(-gradient_x,gradient_y) * 1.72 + vec2(fine-0.5,warmth-0.5)*0.066;
     slope = slope * (1.0-pool*0.93) + ripple*pool;
     float glancing = 1.0-clamp(dot(NORMAL,VIEW),0.0,1.0);
-    ALBEDO = sample_color * vec3(0.61,0.74,0.81) * (0.78+0.32*warmth) * (1.0-0.53*pool);
+    // Preserve the dry stone grain and fine recessed joints through the rain reflection.
+    // The new original albedo has a much shallower 1–50% luma range than v5's slate.
+    // Threshold in a display-referred space to keep the same cutoff across renderers.
+    float pigment = OUTPUT_IS_SRGB ? brightness : pow(max(brightness,0.0001),1.0/2.2);
+    float joint = 1.0-smoothstep(0.475,0.557,pigment);
+    float stone_value = 0.76 * mix(1.0,0.59,joint);
+    ALBEDO = sample_color * stone_value * vec3(0.61,0.74,0.81) * (0.78+0.32*warmth) * (1.0-0.53*pool);
     SPECULAR = 0.46 + pool*0.37;
-    ROUGHNESS = mix(0.58-0.12*fine,0.15+0.06*warmth,pool);
+    ROUGHNESS = mix(0.65-0.12*fine,0.19+0.06*warmth,pool);
+    ROUGHNESS = mix(ROUGHNESS,0.72,joint*0.36);
     NORMAL_MAP = vec3(vec2(0.5)+slope,1.0);
     if (has_mirror) {
         vec2 q = vec2(SCREEN_UV.x,1.0-SCREEN_UV.y);
@@ -58,7 +65,7 @@ void fragment() {
         vec3 bounce = texture(reflected,q).rgb*0.56;
         bounce += texture(reflected,q+vec2(0.0,d)).rgb*0.22;
         bounce += texture(reflected,q-vec2(0.0,d)).rgb*0.22;
-        EMISSION = bounce * mix(0.022,0.54,pool) * (0.29 + glancing*0.78);
+        EMISSION = bounce * (1.0-0.45*joint) * mix(0.019,0.48,pool) * (0.29 + glancing*0.78);
         SPECULAR *= 0.64;
     }
 }

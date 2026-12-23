@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      msvc:
+        description: Compile Godot 4.7.2 for Windows using MSVC before producing the installable builds
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,6 +86,17 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' /tmp/godot-school.log; then exit 1; fi
           grep -q 'SCHOOL_OK:' /tmp/godot-school.log
 
+      - name: Baked room tone and paired line hardware regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          for check in room_beds line_grip_regression; do
+            timeout 120s Godot_v4.7.2-stable_linux.x86_64 --headless --audio-driver Dummy --path . --script "res://tests/$check.gd" 2>&1 | tee "/tmp/hollow-$check.log"
+            if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "/tmp/hollow-$check.log"; then exit 1; fi
+          done
+          grep -q 'ROOM_BEDS_OK:' /tmp/hollow-room_beds.log
+          grep -q 'failed=0' /tmp/hollow-line_grip_regression.log
+
       - name: Safe persistence and restart filesystem regression
         shell: bash
         run: |
@@ -101,7 +117,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in release title capture_studio darkroom exhibits fieldcraft sound; do
+          for test in release title capture_studio darkroom exhibits fieldcraft sound lines_logic callback post_office continuity places; do
             log="/tmp/godot-$test.log"
             timeout 150s Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script "res://tests/$test.gd" 2>&1 | tee "$log"
             if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "$log"; then exit 1; fi
@@ -113,6 +129,25 @@ jobs:
           grep -q 'ARCHIVE_OK:' /tmp/godot-exhibits.log
           grep -q 'FIELDCRAFT_OK:' /tmp/godot-fieldcraft.log
           grep -q 'AUDIO_OK:' /tmp/godot-sound.log
+          grep -q 'LINES_LOGIC_OK:' /tmp/godot-lines_logic.log
+          grep -q 'POST_OFFICE_OK:' /tmp/godot-post_office.log
+          grep -q 'CALLBACK_OK:' /tmp/godot-callback.log
+          grep -q 'CONTINUITY_OK:' /tmp/godot-continuity.log
+          grep -q 'PLACES_OK:' /tmp/godot-places.log
+          Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script res://tools/build_palette.gd -- --check 2>&1 | tee /tmp/godot-export-materials.log
+          if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' /tmp/godot-export-materials.log; then exit 1; fi
+          grep -q 'PALETTE_OK:' /tmp/godot-export-materials.log
+
+      - name: Chapter one narrative and independent side case
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/playtest/narrative_sources.py
+          for suite in narrative_route second_bell_record second_bell_copy; do
+            log="/tmp/hollow-$suite.log"
+            timeout 120s Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script "res://tests/$suite.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "$log"; then exit 1; fi
+          done
 
       - name: Preserve failed test diagnostics
         if: failure()
@@ -123,9 +158,33 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  windows-template:
+    if: github.event_name == 'workflow_dispatch' && inputs.msvc
+    runs-on: windows-2022
+    timeout-minutes: 135
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Build the pinned Windows template using Visual C++
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./tools/msvc_template.ps1 -Workspace "$env:RUNNER_TEMP/hollow-msvc" -Jobs 4
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Hollow-Godot-MSVC
+          path: ${{ runner.temp }}/hollow-msvc/windows-msvc.exe
+          if-no-files-found: error
+          retention-days: 7
+
   windows-build:
-    needs: [smoke]
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    needs: [smoke, windows-template]
+    if: >-
+      !cancelled() && needs.smoke.result == 'success' &&
+      (needs.windows-template.result == 'success' || needs.windows-template.result == 'skipped') &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -133,7 +192,14 @@ jobs:
       - uses: ./.github/actions/setup-godot
         with:
           windows-templates: 'true'
+      - uses: actions/download-artifact@v7
+        if: inputs.msvc
+        with:
+          name: Hollow-Godot-MSVC
+          path: build/toolchain
       - name: Import and export Windows x64
+        env:
+          MSVC: ${{ inputs.msvc }}
         shell: bash
         run: |
           set -euo pipefail
@@ -142,7 +208,18 @@ jobs:
             exit 1
           fi
           mkdir -p build
-          Godot_v4.7.2-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/Game2.exe 2>&1 | tee /tmp/build-export.log
+          preset='Windows Desktop'
+          if [[ "$MSVC" == 'true' ]]; then
+            test -s build/toolchain/windows-msvc.exe
+            preset='Windows Desktop MSVC'
+          fi
+          # A dummy renderer silently skips the engine's Vulkan shader cache.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers libvulkan1
+          timeout 800s xvfb-run -a -s '-screen 0 1280x720x24' \
+            Godot_v4.7.2-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method forward_plus \
+            --rendering-driver vulkan --export-release "$preset" build/Game2.exe 2>&1 | tee /tmp/build-export.log
+          grep -aFq '.godot/shader_cache/SceneForwardClusteredShaderRD/' build/Game2.pck
           if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' /tmp/build-export.log; then
             exit 1
           fi
@@ -157,7 +234,10 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: Game2-Windows-x64
-          path: build/
+          path: |
+            build/Game2.exe
+            build/Game2.pck
+            build/*.txt
           if-no-files-found: error
           retention-days: 14
       - name: Preserve failed export diagnostics
@@ -171,6 +251,7 @@ jobs:
 
   windows-acceptance:
     needs: [windows-build]
+    if: "!cancelled() && needs.windows-build.result == 'success'"
     runs-on: windows-latest
     timeout-minutes: 20
     steps:

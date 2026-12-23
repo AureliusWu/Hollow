@@ -36,7 +36,7 @@ func options(focus: String = "window") -> void:
 
 func controls() -> void:
     var stack: VBoxContainer = game._begin_modal("操作与方位提示")
-    game._add_text(stack, "WASD 移动 · 鼠标转向 · Shift 快走\n按住右键近看 · 左键或 E / F 调查眼前的物件\nJ 调查笔记 · M 地图 · H 开关方位提示\nF1 隐藏或恢复界面 · F12 截图\nEsc 关闭面板或打开调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n地图上可以点地名或用键盘选走访目标。标记只负责指路，收录记录后自动切回主线。", 240)
+    game._add_text(stack, "WASD 移动 · 鼠标转向 · Shift 快走 · 空格跳跃\nAlt + Enter 切换全屏或恢复窗口\n按住右键近看 · 左键或 E / F 调查眼前的物件\n对准空座按 E 入座，坐着按 E 或空格起身\nJ 调查笔记 · M 地图 · H 开关方位提示\nF1 隐藏或恢复界面 · F12 截图\nEsc 关闭面板或打开调查菜单\n\n对话和笔记可以用鼠标滚轮翻页，也可以用 Tab / 方向键逐条阅读证据、选择选项，Enter 确认。\n\n地图上可以点地名或用键盘选走访目标。右上角小地图会随走访更新。标记只负责指路，收录记录后自动切回主线。", 280)
     game._add_button(stack, "关闭方位提示" if game.guidance_enabled else "开启方位提示", game._toggle_guidance)
     game._add_button(stack, "返回菜单", game._menu)
 
