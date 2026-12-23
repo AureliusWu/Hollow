@@ -77,25 +77,25 @@ cull_mode = 2
 [sub_resource type="StandardMaterial3D" id="m19"]
 albedo_texture = ExtResource("sample")
 cull_mode = 2
-uv1_triplanar = true
+texture_filter = 5
+texture_repeat = false
 
 [sub_resource type="StandardMaterial3D" id="m20"]
 albedo_texture = ExtResource("sample")
 cull_mode = 2
+texture_filter = 5
 vertex_color_use_as_albedo = true
 
 [sub_resource type="StandardMaterial3D" id="m21"]
 albedo_texture = ExtResource("sample")
-emission_enabled = true
-emission_texture = ExtResource("sample")
-texture_filter = 5
+cull_mode = 2
+uv1_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="m22"]
 albedo_texture = ExtResource("sample")
-normal_enabled = true
-normal_texture = ExtResource("sample")
-roughness_texture = ExtResource("sample")
-uv1_triplanar = true
+emission_enabled = true
+emission_texture = ExtResource("sample")
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="m23"]
 albedo_texture = ExtResource("sample")
@@ -103,87 +103,106 @@ normal_enabled = true
 normal_texture = ExtResource("sample")
 roughness_texture = ExtResource("sample")
 uv1_triplanar = true
-uv1_world_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="m24"]
-albedo_texture_msdf = true
-cull_mode = 2
-shading_mode = 0
-texture_repeat = false
-transparency = 1
-vertex_color_is_srgb = true
-vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("sample")
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="m25"]
+albedo_texture = ExtResource("sample")
+texture_filter = 5
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m26"]
+albedo_texture = ExtResource("sample")
+texture_filter = 5
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m27"]
+albedo_texture = ExtResource("sample")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m28"]
 albedo_texture_msdf = true
+cull_mode = 2
 shading_mode = 0
 texture_repeat = false
 transparency = 1
 vertex_color_is_srgb = true
 vertex_color_use_as_albedo = true
 
-[sub_resource type="StandardMaterial3D" id="m26"]
-billboard_mode = 1
-shading_mode = 0
-transparency = 1
-
-[sub_resource type="StandardMaterial3D" id="m27"]
-billboard_mode = 2
-shading_mode = 0
-transparency = 1
-
-[sub_resource type="StandardMaterial3D" id="m28"]
-cull_mode = 2
-
 [sub_resource type="StandardMaterial3D" id="m29"]
-cull_mode = 2
-rim_enabled = true
+albedo_texture_msdf = true
+shading_mode = 0
+texture_repeat = false
+transparency = 1
 vertex_color_is_srgb = true
 vertex_color_use_as_albedo = true
 
 [sub_resource type="StandardMaterial3D" id="m30"]
-cull_mode = 2
+billboard_mode = 1
 shading_mode = 0
-texture_repeat = false
 transparency = 1
-vertex_color_is_srgb = true
-vertex_color_use_as_albedo = true
 
 [sub_resource type="StandardMaterial3D" id="m31"]
-cull_mode = 2
+billboard_mode = 2
+shading_mode = 0
 transparency = 1
 
 [sub_resource type="StandardMaterial3D" id="m32"]
 cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="m33"]
+cull_mode = 2
+rim_enabled = true
 vertex_color_is_srgb = true
 vertex_color_use_as_albedo = true
 
-[sub_resource type="StandardMaterial3D" id="m33"]
-emission_enabled = true
-
 [sub_resource type="StandardMaterial3D" id="m34"]
-emission_enabled = true
-uv1_triplanar = true
-
-[sub_resource type="StandardMaterial3D" id="m35"]
-rim_enabled = true
-transparency = 1
-
-[sub_resource type="StandardMaterial3D" id="m36"]
+cull_mode = 2
 shading_mode = 0
 texture_repeat = false
 transparency = 1
 vertex_color_is_srgb = true
 vertex_color_use_as_albedo = true
 
-[sub_resource type="StandardMaterial3D" id="m37"]
+[sub_resource type="StandardMaterial3D" id="m35"]
+cull_mode = 2
 transparency = 1
 
-[sub_resource type="StandardMaterial3D" id="m38"]
+[sub_resource type="StandardMaterial3D" id="m36"]
+cull_mode = 2
 vertex_color_is_srgb = true
 vertex_color_use_as_albedo = true
 
+[sub_resource type="StandardMaterial3D" id="m37"]
+emission_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="m38"]
+emission_enabled = true
+uv1_triplanar = true
+
 [sub_resource type="StandardMaterial3D" id="m39"]
+rim_enabled = true
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="m40"]
+shading_mode = 0
+texture_repeat = false
+transparency = 1
+vertex_color_is_srgb = true
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="m41"]
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="m42"]
+vertex_color_is_srgb = true
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="m43"]
 vertex_color_use_as_albedo = true
 
 [node name="ExportMaterials" type="Node3D"]
@@ -226,3 +245,7 @@ metadata/variant_36 = SubResource("m36")
 metadata/variant_37 = SubResource("m37")
 metadata/variant_38 = SubResource("m38")
 metadata/variant_39 = SubResource("m39")
+metadata/variant_40 = SubResource("m40")
+metadata/variant_41 = SubResource("m41")
+metadata/variant_42 = SubResource("m42")
+metadata/variant_43 = SubResource("m43")
