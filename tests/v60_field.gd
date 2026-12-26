@@ -7,6 +7,85 @@ var folder:=""
 var view_count:=0
 var fail:=0
 
+# Inspect the actual draw calls, not a second copy of the field widths. No
+# assertions about local machine fonts: both typefaces ship in the package.
+class ProofSheet extends "res://scripts/ui/street/original.gd":
+    var overflow:=[]
+    var words:=""
+    func _draw() -> void:
+        overflow.clear()
+        words=""
+        super()
+    func _type(x: float,y: float,s: String,points: int,color: Color,text_width := -1.,title := false) -> void:
+        var face: Font=Ink.TITLE if title else Ink.BODY
+        var span:=face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
+        var allowance:=text_width if text_width>0. else 374.-x
+        if span>allowance+.5 or x<10 or y-points<6 or y+points*.35>444:
+            overflow.append("%s (%d available, %d requested)"%[s,allowance,span])
+        words+=s
+        super(x,y,s,points,color,text_width,title)
+
+func proof_pages() -> void:
+    var paper:=ProofSheet.new()
+    paper.setup("seat.letter",false,false,false)
+    paper.size=Vector2(392,460)
+    paper.position=(Vector2(root.size)-paper.size)*.5
+    root.add_child(paper)
+    var leafs:=C.PAPERS.keys()
+    leafs.append("ledger")
+    var figures:={}
+    var faces:=0
+    for id in leafs:
+        if id in preload("res://scripts/ui/street/field_notes.gd").PHYSICAL: continue
+        paper.item=id
+        for reverse in [false,true]:
+            paper.back=reverse
+            paper.queue_redraw()
+            await process_frame
+            await RenderingServer.frame_post_draw
+            faces+=1
+            if paper.words.is_empty() or not paper.overflow.is_empty():
+                printerr("PAPER ",id," back=",reverse," ",paper.overflow)
+                fail+=1
+            if id in ["seat.letter","seat.sketch"]:
+                var frame_data:=root.get_texture().get_image().get_region(Rect2i(Vector2i(paper.position),Vector2i(paper.size))).get_data()
+                var fingerprint:=hash(frame_data)
+                var transcript: String=C.PAPERS[id][4 if reverse else 2]
+                if figures.has(fingerprint) or not paper.words.contains(transcript.get_slice("」",0).trim_prefix("「")):
+                    printerr("PAPER repeated face or missing text ",id," ",reverse," ",paper.words)
+                    fail+=1
+                figures[fingerprint]=true
+    if figures.size()!=4 or faces<30: fail+=1
+    # Simulate a drag and a click on the very same page. Only the click flips.
+    paper.item="seat.letter"
+    paper.zoom=true
+    paper.turned.connect(func(): paper.back=not paper.back)
+    var click:=InputEventMouseButton.new()
+    click.position=paper.size*.5
+    click.button_index=MOUSE_BUTTON_LEFT
+    click.pressed=true
+    paper._gui_input(click)
+    var motion:=InputEventMouseMotion.new()
+    motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+    motion.relative=Vector2(-110,-115)
+    motion.position=click.position+motion.relative
+    paper._gui_input(motion)
+    click.pressed=false
+    paper._gui_input(click)
+    if not paper.back or not paper.pan.is_equal_approx(paper.pan_limits()):
+        printerr("PAPER drag pan ",paper.pan," limits ",paper.pan_limits()," back ",paper.back," dragging ",paper.dragging)
+        fail+=1
+    click.pressed=true
+    paper._gui_input(click)
+    click.pressed=false
+    paper._gui_input(click)
+    if paper.back:
+        printerr("PAPER click did not flip")
+        fail+=1
+    print("PAPER faces=",faces," unique letter/drawings=",figures.size()," drag+click")
+    paper.queue_free()
+    await process_frame
+
 func _initialize() -> void:
     run.call_deferred()
 
@@ -39,6 +118,10 @@ func run() -> void:
         return
     folder="res://build/qa60/field-%dx%d"%[root.size.x,root.size.y]
     DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+    if OS.get_cmdline_user_args().has("--papers"):
+        await proof_pages()
+        quit(1 if fail else 0)
+        return
     game=load("res://scenes/main.tscn").instantiate()
     game.persistence_enabled=false
     get_root().add_child(game)
@@ -84,5 +167,6 @@ func run() -> void:
     await frame("mark",Vector3(-3.82,1.01,1.95),"detail.notches")
     game._go_to("studio")
     await frame("frame",Vector3(2.623,1.01,2.314),"detail.frame")
+    await proof_pages()
     print("V60_FIELD views=",view_count," failed=",fail)
     quit(1 if fail else 0)

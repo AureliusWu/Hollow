@@ -49,7 +49,7 @@ func begin(which: String) -> void:
     outside=false
     large=false
     showing_tube=false
-    var heading: String={"glass":"侧窗   /   两条凳子","wheel":"前轮   /   两种补漆","bowl":"木架   /   三只碗"}[kind]
+    var heading: String={"glass":"侧窗   /   两条凳子","wheel":"车架与前轮   /   两种补漆","bowl":"木架   /   三只碗"}[kind]
     var stack: Control=game._begin_modal(heading,false,true)
     game.page="street_lab_"+kind
     game.folio.header_code.text="原位查看   /   "+("键盘与鼠标" if kind!="glass" else "2026 年夏")
@@ -114,14 +114,7 @@ func _notes() -> void:
 func sketch() -> void:
     if kind!="glass" or not _can_test(): return
     game.neighbors.record("seat.sketch")
-    var printview:=preload("res://scripts/ui/street/original.gd").new()
-    printview.setup("seat.sketch",false,false,game.options.values.contrast==1)
-    var stack: Control=game._begin_modal("许宁的两幅画",false,true)
-    game.page="street_lab_sketch"
-    game.folio.add_side(printview)
-    game._add_text(stack,C.PAPERS["seat.sketch"][2])
-    game._add_text(stack,"玻璃上看不清人。先试屋里，再试檐下。")
-    game._add_button(stack,"回到刚才的站位",resume)
+    game.neighbors.notes.original("seat.sketch",false,resume,"回到刚才的站位")
 
 func resume() -> void:
     var state:=[right,covered,outside,large]
@@ -232,11 +225,6 @@ func update() -> void:
     zoomer.text="恢复全景    ·    Z" if large else "放大细节    ·    Z"
 
 func handle(key: Key) -> bool:
-    if game.page=="street_lab_sketch":
-        if key==KEY_ESCAPE:
-            resume()
-            return true
-        return false
     if key==KEY_J:
         _notes()
         return true

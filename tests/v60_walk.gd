@@ -196,7 +196,13 @@ func west() -> void:
     await shot("25_outside")
     await click("对照许宁")
     await shot("26_sketches")
+    await key(KEY_F)
+    await key(KEY_Z)
+    await shot("26_tiles")
+    await key(KEY_Z)
+    await key(KEY_F)
     await key(KEY_ESCAPE)
+    if not check(game.page=="street_lab_glass" and game.neighbors.lab.right and game.neighbors.lab.outside,"lost the viewing point"): return
     await key(KEY_ESCAPE)
     await walk(1.232,-.31)
     await walk(-3.895,-.45)

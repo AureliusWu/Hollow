@@ -93,7 +93,7 @@ func ledger(returning: bool=false) -> void:
     game._add_text(page,"背页   /   三条压痕出自同一只手。姓名栏是记账人写的。" if ledger_back else "七月二十日   /   汽水壹瓶，赊。\n姓名栏写着「林小禾」。")
     game._add_text(page,"账簿留了名字。谁站在卷帘门外，纸上没有画。")
     game._add_button(page,"查看正面" if ledger_back else "翻看压痕",_flip_ledger.bind(returning))
-    game._add_button(page,"恢复整页" if ledger_zoom else "放大七月二十日",_zoom_ledger.bind(returning))
+    game._add_button(page,"恢复整页  ·  拖动或 WASD 移纸" if ledger_zoom else "放大七月二十日",_zoom_ledger.bind(returning))
     game._add_button(page,"合上账簿",read.bind("ledger","",returning))
 
 func _flip_ledger(returning: bool) -> void:

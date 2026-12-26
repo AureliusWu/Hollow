@@ -79,6 +79,19 @@ func run() -> void:
     var old: float=game.player.rotation.y
     await key(KEY_RIGHT)
     await key(KEY_W,true,29)
+    var sheet=game.neighbors.notes.surface
+    var edge: Vector2=sheet.pan_limits()
+    expect(edge.length()>0.,"zoomed paper is larger than its frame")
+    for k in [KEY_W,KEY_W,KEY_A,KEY_A]:
+        await key(k)
+    expect(sheet.pan.is_equal_approx(-edge),"top left of enlarged paper")
+    for i in 4:
+        await key(KEY_S)
+        await key(KEY_D)
+    expect(sheet.pan.is_equal_approx(edge),"bottom right of enlarged paper")
+    await key(KEY_Z)
+    expect(sheet.pan==Vector2.ZERO,"centred on return to full page")
+    await key(KEY_Z)
     expect(here.distance_to(game.player.global_position)<.01 and is_equal_approx(old,game.player.rotation.y),"paused walking and look")
     # Exercise the ordinary focus notification path without writing user settings.
     game.normal_session=true

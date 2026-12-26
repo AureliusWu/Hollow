@@ -121,7 +121,7 @@ func case_page(group: String) -> void:
     var newest:=_recent(group)
     if file.complete(group):
         _text(stack,R.RESULTS[group]+"\n"+file.describe(group))
-        if group=="seat": _text(stack,"信背还有一行小字。\n「那天他离我，原来就差一个回头。」")
+        if group=="seat": _text(stack,"信背还有一行小字。\n「"+C.LETTER_PS+"」")
     else:
         if file.verified.has(group):
             _text(stack,R.RESULTS[group])
@@ -143,7 +143,7 @@ func case_page(group: String) -> void:
     _button(stack,"返回主案笔记",game._journal)
     _button(stack,"收起继续走访",game._close_modal)
 
-func original(id: String, field:=false, return_to:=Callable()) -> void:
+func original(id: String, field:=false, return_to:=Callable(), return_label:="回到刚才的判断") -> void:
     if id not in file.facts: return
     var group:=id.get_slice(".",0)
     var data: Array=C.PAPERS[id]
@@ -163,6 +163,7 @@ func original(id: String, field:=false, return_to:=Callable()) -> void:
         game.folio.add_side(pose)
     else:
         surface=Sheet.new()
+        surface.unfolded=group=="seat" and file.complete(group)
         surface.setup(id,file.details.has(id),file.zoomed.has(id),game.options.values.contrast==1)
         surface.turned.connect(flip)
         game.folio.add_side(surface)
@@ -170,14 +171,14 @@ func original(id: String, field:=false, return_to:=Callable()) -> void:
     if file.complete(group) and field:
         _text(stack,file.describe(group))
         if group=="seat" and id=="seat.letter":
-            _text(stack,"「那天他离我，原来就差一个回头。」")
+            _text(stack,"信背的折角已经摊开了。")
     transcript=game._add_text(stack,"",24)
     _text(stack,"走访旁注    /    "+L.limit(group,file.facts))
     turn_button=_button(stack,"",flip)
     zoom_button=_button(stack,"",zoom)
     if id=="seat.letter":
         _button(stack,"取出两幅速写",read_sketch)
-    _button(stack,"回到刚才的判断" if return_to.is_valid() else "收好原件" if field else "回到手记",origin)
+    _button(stack,return_label if return_to.is_valid() else "收好原件" if field else "回到手记",origin)
     if field or return_to.is_valid(): _button(stack,"查看走访记录   ·   J",case_page.bind(group))
     if field and not file.complete(group) and file.track!=group:
         _button(stack,"开始跟查",game.neighbors.focus.bind(group))
@@ -192,12 +193,13 @@ func _refresh() -> void:
         turn_button.text="回看当时所见    ·    F" if reverse else "读手记补注    ·    F"
         zoom_button.text="还原视角    ·    Z" if big else "放大细节    ·    Z"
         return
+    if surface.back!=file.details.has(current): surface.place_detail()
     surface.back=file.details.has(current)
     surface.zoom=file.zoomed.has(current)
     surface.queue_redraw()
-    transcript.text=("背页誊本    " if surface.back else "正面誊本    ")+C.PAPERS[current][4 if surface.back else 2]
+    transcript.text=surface.reading()
     turn_button.text="翻到正面    ·    F" if surface.back else "翻到背面    ·    F"
-    zoom_button.text="查看整张    ·    Z" if surface.zoom else "放大局部    ·    Z"
+    zoom_button.text="整张 Z  ·  拖动或 WASD 移纸" if surface.zoom else "放大局部    ·    Z"
 
 func read_sketch() -> void:
     game.neighbors.record("seat.sketch")
@@ -235,6 +237,8 @@ func test(group: String, n: int) -> void:
     var stack:=_page("核对原件   /   "+R.TITLES[group],"test",case_page.bind(group))
     _rubric(stack,"第 %d 笔   /   共 %d 笔"%[n+1,L.STEPS[group].size()])
     _text(stack,data[0])
+    if group=="seat" and row==1:
+        _text(stack,"许宁的信背    /    「"+C.LETTER_SENDER+"」")
     for i in data[1].size():
         _button(stack,data[1][i][0],respond.bind(i))
     _button(stack,"返回原件与访谈",case_page.bind(group))
@@ -249,10 +253,20 @@ func respond(index: int) -> void:
         _rubric(stack,"刚才的判断    /    "+decision[0])
         _text(stack,decision[1])
         var source: String=decision[2]
+        if source=="seat.sketch" and source not in file.facts: source="seat.letter"
         if source not in file.facts: source=_recent(claim)
-        var paper:=Sheet.new()
-        paper.setup(source,false,false,game.options.values.contrast==1)
-        game.folio.add_side(paper)
+        var check_again:=original.bind(source,false,resume)
+        if source in PHYSICAL:
+            var model:=DetailView.new()
+            model.setup(PHYSICAL[source],true,game.options.values.contrast==1)
+            model.move.connect(check_again.unbind(1))
+            game.folio.add_side(model)
+            model.readback(source,false)
+        else:
+            var paper:=Sheet.new()
+            paper.setup(source,false,false,game.options.values.contrast==1)
+            paper.turned.connect(check_again)
+            game.folio.add_side(paper)
         _text(stack,"原件    "+C.PAPERS[source][2])
         if claim=="bike":
             _text(stack,"实物    "+C.PAPERS["bike.rim"][2]+" "+C.PAPERS["bike.frame"][2])
@@ -301,7 +315,7 @@ func confirm() -> void:
     _rubric(stack,"已经落笔    /    回到旧地方看看")
     _text(stack,file.describe(group))
     if group=="seat":
-        _text(stack,"信纸背面，许宁还有一句话。\n「那天他离我，原来就差一个回头。」")
+        _text(stack,"信纸背面，许宁还有一句话。\n「"+C.LETTER_PS+"」")
     _button(stack,"收好手记，继续走",game._close_modal)
     _button(stack,"查看其他街坊记录",home)
 
