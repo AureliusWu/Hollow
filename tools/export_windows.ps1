@@ -59,7 +59,9 @@ foreach ($attempt in 1..3) {
     $relative="build/export-stage/$runId-$attempt"
     $stageDir=Join-Path $root $relative
     [IO.Directory]::CreateDirectory($stageDir) | Out-Null
-    $flags=@('--path','.','--audio-driver','Dummy','--rendering-method','forward_plus','--rendering-driver','vulkan','--export-release',$preset,"$relative/Game2.exe")
+    # Avoid rendering editor frames while packaging. Forward+ remains active
+    # for the baker and verify_bake.ps1 checks the cache in the finished PCK.
+    $flags=@('--path','.','--audio-driver','Dummy','--rendering-method','forward_plus','--rendering-driver','vulkan','--disable-render-loop','--export-release',$preset,"$relative/Game2.exe")
     if (-not (Invoke-HollowBuild -Stage 'export' -Options $flags -Attempt $attempt)) { continue }
     $app=Get-Item -LiteralPath (Join-Path $stageDir 'Game2.exe')
     $version=(Select-String -LiteralPath (Join-Path $root 'project.godot') -Pattern '^config/version="([0-9.]+)"$').Matches.Groups[1].Value
