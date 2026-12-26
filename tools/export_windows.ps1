@@ -1,9 +1,16 @@
 # PowerShell 7 on a Windows machine with Vulkan support and 4.7.2 templates.
 # A headless import is safe. Baking the core shaders needs a Forward+ device.
-param([Parameter(Mandatory)][string] $Godot,[string] $MsvcTemplate)
+param([Parameter(Mandatory)][string] $Godot,[string] $MsvcTemplate,[switch] $ParallelBake)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $godotExe=(Get-Item -LiteralPath $Godot).FullName
+# The official _console file is a launcher. Direct our process-local limit
+# to the matching editor rather than to the launcher waiting for that editor.
+$baker=$godotExe
+if (!$ParallelBake -and $godotExe -match '_console\.exe$') {
+    $editor=$godotExe -replace '_console\.exe$','.exe'
+    if (Test-Path -LiteralPath $editor -PathType Leaf) { $baker=$editor }
+}
 $logs=Join-Path $root 'build/export-logs'
 $target=Join-Path $root 'build/package'
 [IO.Directory]::CreateDirectory($logs) | Out-Null
@@ -25,7 +32,21 @@ function Invoke-HollowBuild {
     $name=if($Attempt){ "export-$runId-$Attempt" }else{ $Stage }
     $stdout=Join-Path $logs ($name+'.out.log')
     $stderr=Join-Path $logs ($name+'.err.log')
-    $job=Start-Process -FilePath $godotExe -WorkingDirectory $root -ArgumentList $Options -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $program=if ($Attempt) { $baker } else { $godotExe }
+    $job=Start-Process -FilePath $program -WorkingDirectory $root -ArgumentList $Options -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    if ($Attempt -and !$ParallelBake) {
+        # Only this freshly started export process. Keep the first CPU
+        # already available to it. Neither import nor the game is restricted.
+        try {
+            $allowed=$job.ProcessorAffinity.ToInt64()
+            if ($allowed -ne 0) {
+                $job.ProcessorAffinity=[IntPtr]($allowed -band (-$allowed))
+                Write-Host "Vulkan export process $($job.Id), affinity mask $($job.ProcessorAffinity)"
+            }
+        } catch {
+            Write-Warning "Could not narrow the exporter CPU mask. Keeping the system scheduler. $($_.Exception.Message)"
+        }
+    }
     if(-not $job.WaitForExit(900000)){
         $job.Kill($true)
         throw "Godot $Stage timed out"
