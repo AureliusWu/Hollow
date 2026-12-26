@@ -29,6 +29,27 @@ func focus(pos: Vector3, key: String) -> String:
         return I.choose(cam,world.hotspots,world.get_world_3d().direct_space_state).get("id","none")
     return "absent"
 
+func check_shelf() -> void:
+    const Props=preload("res://scripts/sets/street_props.gd")
+    const Dressing=preload("res://scripts/sets/neighbourhood.gd")
+    var intact: Array=[]
+    for mesh: MeshInstance3D in world.get_node("StreetLife").find_children("*","MeshInstance3D",true,false):
+        if mesh.mesh==Props.intact: intact.append(mesh)
+    check(intact.size()==2 and Props.intact.get_surface_count()==5,"two matching intact bowls")
+    for i in Props.intact.get_surface_count():
+        check(Props.intact.surface_get_name(i) not in Props.REPAIR_LAYERS,"no staples on the unbroken pair")
+    for choice in [-1,0,1,-1]:
+        world.street_file.decisions={} if choice<0 else {"bowl":choice}
+        Dressing.receipts(world)
+        var bowl: Node3D=world.get_node("StreetReceipts/BowlState/Enamel")
+        check(bowl.global_basis.y.dot(Vector3.UP)*(-1. if choice==0 else 1.)>.999,"only turn over after washing")
+        var restored:=0
+        for mesh: MeshInstance3D in bowl.find_children("*","MeshInstance3D",true,false):
+            if not mesh.mesh is ArrayMesh: continue
+            for i in mesh.mesh.get_surface_count():
+                if mesh.mesh.surface_get_name(i) in Props.REPAIR_LAYERS: restored+=1
+        check(restored==2,"restored chip and staple layers "+str(choice))
+
 func survey() -> void:
     world=W.new()
     world.street_file=R.new()
@@ -38,6 +59,7 @@ func survey() -> void:
     world.build_zone("street")
     await physics_frame
     await physics_frame
+    check_shelf()
     # A tree shares a single opaque offshoot mesh. Its trunk and collider
     # remain separate so this optimization cannot open a path through a tree.
     var wood:=world.get_node("TownSet").find_children("Branches","MeshInstance3D",true,false)

@@ -51,6 +51,10 @@ function Invoke-HollowBuild {
 }
 
 $null=Invoke-HollowBuild -Stage 'import' -Options @('--headless','--path','.','--editor','--import')
+$null=Invoke-HollowBuild -Stage 'palette-check' -Options @('--headless','--path','.','--fixed-fps','60','--script','res://tools/build_palette.gd','--','--check')
+if (-not (Select-String -LiteralPath (Join-Path $logs 'palette-check.out.log') -SimpleMatch 'PALETTE_OK:')) {
+    throw 'Cannot confirm the Windows shader and material catalog.'
+}
 foreach ($attempt in 1..3) {
     $relative="build/export-stage/$runId-$attempt"
     $stageDir=Join-Path $root $relative

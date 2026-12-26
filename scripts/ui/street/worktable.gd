@@ -180,8 +180,11 @@ func inspect() -> void:
             if step==0: _record("bike.rim")
             else: feedback.text="冲印还在护片底下。沿着黄漆，把铜片转到两道白线之间。"
         "bowl":
+            # The base can already be read obliquely. E steadies the bowl
+            # at that point. Merely turning it still records nothing.
+            if step==2: rotate(1)
             if step==3: _record("bowl.mark")
-            else: feedback.text="字被包边压住了。顺着裂纹往碗底翻，直到看清底圈。"
+            else: feedback.text="还看不见底圈。沿着两枚补钉，往碗底翻。"
         "glass":
             var id:=Glass.observation(right,covered,outside)
             if id.is_empty():
@@ -212,8 +215,9 @@ func update() -> void:
             feedback.text=["铜片在两道白线之间。按 E 读冲印。","离亮处还差一档，往左转。","黄漆在右侧。","辐条挡着一半。","黄漆在轮子下方。","护片挡住了字。","黄漆在左侧。","离亮处还差一档，往右转。"][step]
         "bowl":
             view.rotate_to(step,large)
+            compare.text="翻正核对    ·    E" if step==2 else "查看底款    ·    E"
             message.text="两只完好的。一只缺了口，沿着铜钉往下摸。"
-            feedback.text=["旧裂口在蓝边下面。","两颗旧铜钉补在同一道裂纹上。","裂纹一直延到圈足，有两笔残墨。","底圈的两个字露全了。按 E 读底款。"][step]
+            feedback.text=["旧裂口在蓝边下面。","两颗旧铜钉补在同一道裂纹上。","底圈斜着露出来了。按 E 翻正核对。","底圈的两个字露全了。按 E 读底款。"][step]
         "glass":
             view.glass(right,covered,outside,large)
             move_to.text="移回白砖    ←" if right else "右挪到缺角砖    →"

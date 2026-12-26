@@ -126,6 +126,15 @@ func run() -> void:
     game.persistence_enabled=false
     get_root().add_child(game)
     game._close_modal()
+    # Take all three at the same position, before entering the wheel's earshot.
+    var shelf:=Vector3(-2.645,1.01,-27.968)
+    await frame("bowls",shelf,"bowl.vessel")
+    for i in 2:
+        game.neighbors.file.decisions={"bowl":i}
+        S.receipts(game.world)
+        await frame("bowls-"+str(i),shelf,"bowl.vessel")
+    game.neighbors.file.decisions={}
+    S.receipts(game.world)
     await frame("front",Vector3(2.1,1.01,3.89),Vector3(9.05,1.585,3.13))
     await frame("through",C.FRONT,Vector3(10.4,1.44,2.94))
     await frame("entrance",Vector3(1.01,1.01,9.2),Vector3(11.643,1.11,8.4))
@@ -141,14 +150,12 @@ func run() -> void:
     await frame("order",Vector3(9.54,1.01,3.437),"bike.order")
     await frame("spin",Vector3(9.89,1.01,2.583),"detail.spin")
     await frame("bike",Vector3(-2.38,1.01,7.91),"bike.wheel")
-    await frame("bowls",Vector3(-2.33,1.01,-28.17),"bowl.vessel")
     await frame("shifts",Vector3(-1.547,1.01,-28.64),"bowl.shift")
     await frame("eaves",Vector3(0,1.01,-29.67),"detail.eaves")
     for i in 2:
         game.neighbors.file.decisions={"bike":i,"bowl":i,"seat":i}
         S.receipts(game.world)
         await frame("back-"+str(i),Vector3(12.857,1.01,4.553),"bike.tag")
-        await frame("bowls-"+str(i),Vector3(-2.645,1.01,-27.968),"bowl.vessel")
     game._go_to("ferry")
     await frame("ferry",Vector3(0,1.01,3.22),Vector3(0,1.36,-4.132))
     await frame("glass",Vector3(3.54,1.01,-.625),"seat.glass")

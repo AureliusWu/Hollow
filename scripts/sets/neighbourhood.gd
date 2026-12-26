@@ -39,7 +39,11 @@ static func _porch(root: Node3D) -> void:
     for i in 2:
         var item:=S.bowl(shelf,Vector3(-.937+.334*i,.9,.02),false)
         item.rotation.y=PI
-    P.text(shelf,Vector3(-.515,1.233,-.235),"「给没回来的人留着」",.073,P.IVORY)
+    # The anonymous strip carries no name or year. It is separate from the
+    # dated duty slip, which is clipped to the opposite side of the rack.
+    P.box(shelf,Vector3(-.497,1.244,-.248),Vector3(.991,.187,.012),S.CHALK,"paper")
+    P.box(shelf,Vector3(-.497,1.339,-.226),Vector3(.154,.071,.032),P.BRASS,"brass")
+    P.text(shelf,Vector3(-.497,1.236,-.235),"给没回来的人留着",.085,S.INK)
     P.light(root,Vector3(-2.81,1.698,-29.47),Color("ffd194"),1.31,2.156)
     P.box(shelf,Vector3(.297,.92,.051),Vector3(.097,.036,.471),S.STRIP)
     for i in 4:
@@ -108,14 +112,16 @@ static func receipts(world) -> void:
     var choices: Dictionary=world.street_file.decisions
     if world.current_zone=="street":
         var shelf:=P.group(root,"BowlState",Vector3(-2.879,.953,-29.867))
-        S.bowl(shelf,Vector3.ZERO,true,true)
+        S.bowl(shelf,Vector3.ZERO,choices.get("bowl")==0,true)
         if choices.get("bowl")==0:
             P.box(shelf,Vector3(.517,-.018,.012),Vector3(.302,.036,.376),Color("9ac2ac"),"fabric")
             P.box(shelf,Vector3(.517,-.119,.188),Vector3(.302,.227,.047),Color("9ac2ac"),"fabric")
             P.box(shelf,Vector3(.517,-.182,.214),Vector3(.301,.019,.009),S.ENAMEL,"fabric")
-            P.text(shelf,Vector3(.211,.333,-.142),"已 洗 净",.076,P.IVORY)
+            P.box(shelf,Vector3(.468,.301,-.425),Vector3(.464,.178,.012),S.ENAMEL,"paper")
+            P.box(shelf,Vector3(.468,.397,-.412),Vector3(.105,.054,.021),P.BRASS,"brass")
+            P.text(shelf,Vector3(.468,.297,-.407),"已 洗 净",.078,S.CHALK,0.,false)
         elif choices.get("bowl")==1:
-            S.card(shelf,Vector3(.489,.274,.103),0.,"两 家 说","添粥   吴婶\n听说   陈",S.RED,.795)
+            S.card(shelf,Vector3(.489,.274,.103),0.,"两 家 说","亲见  吴婶\n转述  陈站长",S.RED,.795)
         if choices.get("bike")==0:
             S.card(root,Vector3(-4.185,.93,8.495),PI/2.,"车 架","吉 14",S.RED,.55)
             S.card(root,Vector3(9.57,1.444,4.281),PI,"前 轮","邮 07",S.ENAMEL,.78)
@@ -135,7 +141,8 @@ static func receipts(world) -> void:
             var chart := S.card(root,Vector3(4.939,1.362,2.032),-PI/2,"手绘座位图","西埠  ·  许宁",S.ENAMEL,1.4)
             for i in 5:
                 P.box(chart,Vector3(-.139+i*.068,-.145,.019),Vector3(.046,.046,.004),S.INK,"paper")
-            P.ring(chart,Vector3(-.071,-.145,.025),.044,.006,S.RED,"paper").rotation.x=PI/2
+            P.ring(chart,Vector3(-.071,-.145,.025),.044,.004,S.RED,"paper").rotation.x=PI/2
+            P.ring(chart,Vector3(-.069,-.142,.026),.037,.002,S.RED,"paper").rotation.x=PI/2
     if world.current_zone=="shop" and world.found.has("wire_home"):
         S.placard(root,"试 线 已 收  ·  留 在 家 里",Vector3(-2.894,1.285,-1.692),0.,.954,.059)
     if world.current_zone=="radio" and world.found.has("wire_desk"):

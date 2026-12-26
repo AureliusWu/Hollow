@@ -235,8 +235,10 @@ func porch() -> void:
     await key(KEY_RIGHT)
     await shot("33_staples")
     await key(KEY_RIGHT)
-    await key(KEY_RIGHT)
+    await shot("33_readable")
+    if not alt: await key(KEY_RIGHT)
     await key(KEY_E)
+    if not check("bowl.mark" in game.neighbors.file.facts,"oblique or straight inscription not recorded"): return
     await shot("34_bottom")
     await key(KEY_ESCAPE)
     await walk(.036,-28.222)

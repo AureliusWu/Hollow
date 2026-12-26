@@ -58,10 +58,28 @@ static func top_tube(root: Node3D, at: Vector3, detail:=false) -> Node3D:
             P.box(tube,Vector3(-.077,y,.038),Vector3(.017,.002,.002),Color("9a784f"),"steel")
     return tube
 
-static func bowl(root: Node3D, at: Vector3, upturned: bool, mark := false) -> Node3D:
+# On the master, only the fracture, chipped lip, pins and staples use these
+# two materials. Keep the glazing and the six flowers on the intact pair.
+const REPAIR_LAYERS := ["Iron oxide","Machined brass"]
+static var intact: ArrayMesh
+
+static func _plain_shell(source: ArrayMesh) -> ArrayMesh:
+    if intact==null:
+        intact=source.duplicate()
+        # A separately imported shadow mesh still includes the broken rim.
+        intact.shadow_mesh=null
+        for index in range(intact.get_surface_count()-1,-1,-1):
+            if intact.surface_get_name(index) in REPAIR_LAYERS:
+                intact.surface_remove(index)
+    return intact
+
+static func bowl(root: Node3D, at: Vector3, upturned: bool, repaired := false) -> Node3D:
     var rim := P.group(root,"Enamel",at)
-    model(rim,BOWL)
-    if mark:
+    var body:=model(rim,BOWL)
+    if not repaired:
+        for part: MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
+            part.mesh=_plain_shell(part.mesh)
+    else:
         var script := P.text(rim,Vector3(0,.0061,0),"换 班",.022,INK,0,false)
         script.rotation.x=PI/2
         P.ring(rim,Vector3(0,.006,0),.037,.0008,ENAMEL)
