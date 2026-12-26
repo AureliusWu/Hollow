@@ -41,6 +41,7 @@ try {
     }
     if($Suite -in 'edges','all'){
         Invoke-HollowDisplayTest 'v60_edges' '960x540' '^V60_EDGES checks=\d+ failures=0$'
+        Invoke-HollowDisplayTest 'v60_close' '960x540' '^V60_CLOSE checks=\d+ failures=0$'
     }
     if($Suite -in 'matrix','all'){
         foreach($size in $Sizes){

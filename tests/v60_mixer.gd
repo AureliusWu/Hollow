@@ -107,6 +107,21 @@ func run() -> void:
     var quiet:=await measure("all_off",.44)
     ck(quiet.z<.00005,"per-stem silence")
     for layer in [screen,foley,sound]: layer.queue_free()
+    # Scene deletion runs on the main thread. Even paused/muted Ogg players
+    # can be retained by the device thread for another mix after stop().
+    # Reuse the private capture to observe new device buffers, not a number
+    # of render frames. Keep the Master muted until the process has ended.
+    await process_frame
+    meter.clear_buffer()
+    var needed:=ceili(AudioServer.get_mix_rate()*.08)
+    var deadline:=Time.get_ticks_msec()+1200
+    while meter.get_frames_available()<needed and Time.get_ticks_msec()<deadline:
+        await process_frame
+    ck(meter.get_frames_available()>=needed,"audio device drained after scene removal")
+    AudioServer.remove_bus_effect(dest,0)
+    for name in [Score.MUSIC,Score.AIR,Score.EFFECTS]:
+        AudioServer.remove_bus(AudioServer.get_bus_index(name))
+    AudioServer.remove_bus(dest)
     await process_frame
     print("V60_METER checks=",checks," failures=",fail)
     quit(1 if fail else 0)

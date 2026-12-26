@@ -60,6 +60,7 @@ var options := Options.new()
 var resume_zone := "street"
 var page := ""
 var normal_session := false
+var prior_auto_quit := true
 var continuation: CaseSequence
 var lines: Lines
 var darkroom: Darkroom
@@ -153,6 +154,12 @@ func _ready() -> void:
     _go_to(resume_zone, true)
     get_viewport().size_changed.connect(_resize_ui)
     tree_exiting.connect(conversation_stage.finish)
+    if normal_session:
+        # X and Alt+F4 must flush a panned page and honour a failed write,
+        # just like the menu. Leave test scenes and other chapters alone.
+        prior_auto_quit = get_tree().auto_accept_quit
+        get_tree().auto_accept_quit = false
+        get_tree().root.close_requested.connect(_exit_game)
     if save_recovered:
         var warning:=load_warning if not load_warning.is_empty() else "主记录无法读取，已从有效备份恢复调查进度。"
         _show_notice("调查进度已从有效记录恢复，原文件已经保留。",8000)
@@ -304,8 +311,12 @@ func _exit_game() -> void:
         var stack := _begin_modal("有尚未保存的记录")
         _add_text(stack, save_error + "\n退出将失去本次未能保存的进度。")
         _add_button(stack, "返回调查菜单", _menu)
-        _add_button(stack, "放弃未保存的进度并退出", func(): get_tree().quit())
+        _add_button(stack, "放弃未保存的进度并退出", _quit_game)
         return
+    _quit_game()
+
+func _quit_game() -> void:
+    options.stop_voice()
     get_tree().quit()
 
 func _options(focus: String = "window") -> void:
@@ -567,6 +578,10 @@ func _process(_delta: float) -> void:
     hud.set_focus(hint,collected.has(focus_id) or (focus_id=="punch" and collected.has("wire_strip")) or (focus_id=="patch" and collected.has("wire_limit")))
 
 func _exit_tree() -> void:
+    var tree := get_tree()
+    if tree.root.close_requested.is_connected(_exit_game):
+        tree.root.close_requested.disconnect(_exit_game)
+        tree.auto_accept_quit = prior_auto_quit
     preload("res://scripts/render_exit.gd").finish()
 
 func _notification(what: int) -> void:

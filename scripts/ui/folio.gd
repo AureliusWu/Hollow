@@ -251,8 +251,14 @@ func action(parent: Node, words: String, callback: Callable) -> Button:
     if initial_button == null:
         initial_button = button
         button.grab_focus()
-        focus.call_deferred(button, false, page_number)
+        _initial_focus.call_deferred(page_number)
     return button
+
+# A scene switch can free a button before a deferred call even starts.
+# Resolve it on this page after deferral, never pass a dangling typed node.
+func _initial_focus(page: int) -> void:
+    if page == page_number and is_instance_valid(initial_button):
+        focus(initial_button, false, page)
 
 func focus(button: Button, force := true, page := -1) -> void:
     if not is_instance_valid(game) or not game.is_inside_tree():
