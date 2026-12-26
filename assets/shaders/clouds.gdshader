@@ -13,7 +13,11 @@ void sky() {
     float angle = atan(ray.x, -ray.z) / 6.2831853;
     float u = fract(angle*2.0 + 0.54 + phase);
     float height = asin(clamp(ray.y, -1.0, 1.0));
-    float v = clamp(0.957 - height * 1.15, 0.001, 0.999);
+    // Keep the painted horizon unchanged. Bend the top 0.23 radians into
+    // the dome, reaching the zenith tint before the last texel is clamped.
+    float cap = clamp((height - 0.60) / 0.46, 0.0, 1.0);
+    float painted = min(height, 0.60) + 0.23 * cap * (2.0 - cap);
+    float v = clamp(0.957 - painted * 1.15, 0.001, 0.999);
     vec3 left = textureLod(valley, vec2(u*0.939, v), 0.0).rgb;
     vec3 right = textureLod(valley, vec2(u*0.939+0.939, v), 0.0).rgb;
     vec3 day = mix(right,left,smoothstep(0.0,0.065,u));
@@ -22,6 +26,6 @@ void sky() {
     late += vec3(0.005,0.012,0.022);
     vec3 early = mix(day*vec3(0.90,1.10,1.43),vec3(0.65,0.76,0.83),0.22);
     vec3 lit = mix(mix(day,late,blue_hour),early,morning);
-    vec3 sky_top = mix(lit,zenith,smoothstep(0.66,1.14,height));
+    vec3 sky_top = mix(lit,zenith,smoothstep(0.66,1.06,height));
     COLOR = mix(sky_top,vec3(0.044,0.065,0.072),smoothstep(0.0,0.44,-height));
 }

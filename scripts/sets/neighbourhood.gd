@@ -10,6 +10,7 @@ static func place(world) -> void:
     match world.current_zone:
         "street":
             Lane.new().install(world)
+            preload("res://scripts/sets/rain_awning.gd").new().install(root,world.reduced)
             _porch(root)
         "ferry": _station(root)
         "shop":

@@ -226,6 +226,16 @@ func detail(id: String) -> void:
                 lane.spin()
                 sound.turn()
             game._show_notice("轮圈转了半圈。棘响渐停，一扇光落在墙上。",4300)
+        "detail.awning":
+            var shade=game.world.get_node_or_null("StreetLife/PostalAwning")
+            if shade:
+                shade.toggle()
+                for h in game.world.hotspots:
+                    if h.id==id:
+                        h.name="拉环收起雨篷" if shade.raised else "拉环撑开雨篷"
+                sound.play("linen",pos,.84 if shade.raised else 1.12,-9.)
+                sound.play("hinge",pos+Vector3.UP*.89,1.06 if shade.raised else .92,-16.)
+                game._show_notice("雨水顺着篷边滴下，周转簿淋不到了。" if shade.raised else "篷布卷回去了。檐沟的水还在响。",3500)
         "detail.gutter":
             game._show_notice("水打断了车辙。下一截弯向邮政所背后。",4300)
         "detail.notches":

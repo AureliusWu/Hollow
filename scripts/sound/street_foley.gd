@@ -47,6 +47,7 @@ func _ready() -> void:
 func enter(key: String) -> void:
     stop()
     zone=key
+    drain.volume_db=-8.
     by_wheel=false
     soaked=false
     rested=false
@@ -83,6 +84,10 @@ func listen(host, dt: float) -> void:
         return
     if zone!="street": return
     var close:=pos.distance_squared_to(drain.position)<35.
+    if close:
+        var shade=host.world.get_node_or_null("StreetLife/PostalAwning")
+        var sheltered: bool=shade!=null and shade.covers(pos)
+        drain.volume_db=move_toward(drain.volume_db,-15. if sheltered else -8.,dt*19.)
     if close and enabled and not drain.playing: drain.play(2.4)
     elif not close and drain.playing: drain.stop()
     var inside:=pos.x>8.09 and pos.x<11.43 and pos.z>1.41 and pos.z<4.57

@@ -60,6 +60,32 @@ func survey() -> void:
     await physics_frame
     await physics_frame
     check_shelf()
+    var roof=world.get_node("StreetLife/PostalAwning")
+    var under:=Vector3(10.4,1.01,9.22)
+    check(not roof.covers(under) and not roof.is_processing(),"rain shade starts rolled")
+    roof.toggle()
+    roof._process(.2)
+    check(roof.amount>0. and roof.amount<1.,"roll in motion")
+    roof.toggle()
+    roof._process(.55)
+    check(roof.amount==0. and not roof.is_processing(),"change direction and rest")
+    roof.toggle()
+    roof._process(.8)
+    check(roof.covers(under) and not roof.covers(under+Vector3.RIGHT*1.28),"under canvas only")
+    check(roof.hem.global_position.y-.17>2.39 and roof.hem.global_position.z<9.8,"standing and jump clearance")
+    check(focus(Vector3(10.43,1.64,9.44),"bike.loan")=="bike.loan","ledger under canopy")
+    check(roof.rain.size()==6 and roof.rain[0].visible,"runoff at both edges")
+    roof.toggle()
+    roof._process(.8)
+    check(not roof.rain[0].visible and not roof.is_processing(),"no drifting runoff")
+    check(world.street_file.facts.is_empty(),"rain grants no evidence")
+    var quiet:=preload("res://scripts/sets/rain_awning.gd").new()
+    quiet.install(world,true)
+    quiet.toggle()
+    check(quiet.covers(under) and quiet.rain.is_empty() and not quiet.is_processing(),"reduced motion immediate")
+    quiet.toggle()
+    check(not quiet.covers(under),"reduced motion return")
+    quiet.free()
     # A tree shares a single opaque offshoot mesh. Its trunk and collider
     # remain separate so this optimization cannot open a path through a tree.
     var wood:=world.get_node("TownSet").find_children("Branches","MeshInstance3D",true,false)
@@ -101,6 +127,7 @@ func survey() -> void:
         "bike.order":Vector3(9.27,1.64,3.37),"detail.spin":Vector3(9.16,1.64,2.77),
         "seat.plan":Vector3(10.41,1.64,2.828),"bowl.vessel":Vector3(-2.709,1.64,-27.917),
         "bowl.shift":Vector3(-2.709,1.64,-27.917),"enter_shrine":Vector3(0,1.64,-29.217),
+        "detail.awning":Vector3(9.466,1.64,9.37),
         "detail.gutter":Vector3(9.34,1.64,8.46),"detail.eaves":Vector3(0,1.64,-29.42)
     }
     for key in shots:

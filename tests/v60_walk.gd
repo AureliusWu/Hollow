@@ -83,6 +83,13 @@ func passage(front: bool) -> void:
         await see("detail.gutter","03_rain")
         await walk(10.576,9.26)
     if not check(game.neighbors.file.facts.is_empty() and not game.guidance_enabled,"involuntary task"): return
+    await see("detail.awning")
+    await run._look(Vector3(9.827,2.136,7.975))
+    await run.get_tree().create_timer(.82).timeout
+    await shot("03_shelter")
+    var cover=game.world.get_node("StreetLife/PostalAwning")
+    if not check(cover.covers(game.player.global_position) and game.neighbors.file.facts.is_empty(),"shelter did not open or advanced case"): return
+    if front: await see("detail.awning")
     if not front: await source("bike.loan","04_unit",true)
     await walk(12.609,9.159)
     await run._look(Vector3(12.162,1.717,3.54))

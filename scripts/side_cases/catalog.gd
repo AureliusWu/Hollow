@@ -31,6 +31,7 @@ const SPOTS := {
     "bowl.shift":["street",Vector3(-1.89,1.5,-30.014),"读值夜交班便签","shrine"],
     "bowl.slip":["shop",Vector3(-.478,1.296,-1.497),"看柜沿的借碗便条","shop"],
     "detail.spin":["street",Vector3(8.88,1.59,4.26),"轻碰挂轮","front"],
+    "detail.awning":["street",Vector3(9.481,1.878,7.995),"拉环撑开雨篷","south"],
     "detail.gutter":["street",Vector3(9.55,.07,9.18),"沿着水痕看","south"],
     "detail.notches":["school",Vector3(-3.448,1.084,.897),"近看两排刻痕","school"],
     "detail.frame":["studio",Vector3(4.47,1.46,2.63),"侧看取照夹","studio"],

@@ -71,6 +71,32 @@ func run() -> void:
     foley.drain.play(1.3)
     var wet:=await measure("gutter",.73)
     ck(wet.z>.0003 and wet.z<.995,"rain near gutter")
+    # Repeat one span from one listening position, with and without canvas.
+    var stage:=Node3D.new()
+    root.add_child(stage)
+    var porch:=Node3D.new()
+    porch.name="StreetLife"
+    stage.add_child(porch)
+    var roof:=preload("res://scripts/sets/rain_awning.gd").new()
+    roof.install(porch,true)
+    var listener:={"player":screen,"modal":{"visible":false},"world":stage}
+    screen.position=Vector3(10.36,1.52,9.202)
+    foley.listen(listener,.5)
+    foley.drain.play(1.3)
+    await create_timer(.19).timeout
+    var bare:=await measure("outside_canvas",.78)
+    roof.toggle()
+    for i in 24: foley.listen(listener,1./60.)
+    ck(is_equal_approx(foley.drain.volume_db,-15.),"sheltered rain level")
+    foley.drain.play(1.3)
+    await create_timer(.19).timeout
+    var under:=await measure("under_canvas",.78)
+    var ratio:=Vector2(under.x,under.y).length()/maxf(.000001,Vector2(bare.x,bare.y).length())
+    ck(under.z>.00005 and ratio>.29 and ratio<.62,"quieter rain under cover "+str(ratio))
+    screen.position.x+=1.4
+    foley.listen(listener,.5)
+    ck(is_equal_approx(foley.drain.volume_db,-8.),"rain returns on leaving")
+    stage.queue_free()
     foley.turn()
     foley.enter("ferry")
     sound.enter("ferry",false,false)
