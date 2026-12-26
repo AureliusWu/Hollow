@@ -43,7 +43,7 @@ func begin(which: String) -> void:
     clear()
     kind=which
     group={"glass":"seat","wheel":"bike","bowl":"bowl"}[kind]
-    step=3 if kind=="wheel" else 0
+    step=3 if kind=="wheel" and not file.facts.has("bike.rim") else 0
     right=false
     covered=false
     outside=false

@@ -22,6 +22,8 @@ static func place(world) -> void:
         var mark: Array=C.SPOTS[id]
         if mark[0]!=world.current_zone: continue
         world.hotspots.append({"id":id,"name":mark[2],"position":mark[1],"local":true})
+    if world.current_zone=="street":
+        preload("res://scripts/sets/roadster_marks.gd").new().fit(root,world)
     receipts(world)
 
 static func _porch(root: Node3D) -> void:

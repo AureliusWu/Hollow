@@ -17,8 +17,8 @@ const PLACES := {
 }
 # ID → zone, line-of-sight anchor, action, closest safe return.
 const SPOTS := {
-    "bike.tube":["street",Vector3(-4.166,1.084,8.141),"掀开车架缠布","bike"],
-    "bike.wheel":["street",Vector3(-4.22,.617,7.92),"转动自行车前轮","bike"],
+    "bike.tube":["street",Vector3(-4.294,1.056,8.153),"掀开车架缠布","bike"],
+    "bike.wheel":["street",Vector3(-4.29,.635,7.89),"转动自行车前轮","bike"],
     "bike.order":["street",Vector3(9.34,1.19,1.99),"翻开修车工单","front"],
     "bike.tag":["street",Vector3(11.64,1.49,4.107),"看夹子里的取件签","rear"],
     "bike.loan":["street",Vector3(10.52,1.37,7.876),"翻阅邮政周转簿","south"],

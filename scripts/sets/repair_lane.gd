@@ -56,7 +56,6 @@ func install(world) -> void:
     _back()
     _masonry()
     _trail()
-    _roadster()
     set_process(not reduced)
 
 func _workbench() -> void:
@@ -153,13 +152,6 @@ func _trail() -> void:
     S.placard(self,"前方取件   ·   沿墙进巷",Vector3(8.97,1.426,7.803),0.,1.417,.104)
     S.placard(self,"修 车 取 件",Vector3(7.03,2.54,7.79),-PI*.23,1.07,.154)
     P.line(self,Vector3(7.071,2.492,7.741),Vector3(8.17,2.735,7.524),.025,S.IRON)
-
-func _roadster() -> void:
-    var painted := P.group(self,"FrontFork",Vector3(-4.187,.938,7.871),PI/2+.06)
-    P.box(painted,Vector3(0,0,0),Vector3(.194,.076,.046),S.RED,"steel").rotation.z=.56
-    S.top_tube(painted,Vector3(-.271,.146,.005))
-    P.cylinder(painted,Vector3(.202,-.335,.014),.059,.106,P.BRASS).rotation.x=PI/2
-    P.text(painted,Vector3(.202,-.335,.077),"邮 07",.029,S.INK,0,false)
 
 func spin() -> void:
     turn=rotor.rotation.z

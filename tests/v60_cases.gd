@@ -60,6 +60,18 @@ func stop() -> void:
     game.queue_free()
     await frame_tick(3)
 
+func check_bike(frame: bool, rim: bool) -> void:
+    var marks=game.world.get_node("StreetLife/RoadsterMarks")
+    var roadster: Node3D=game.world.get_node("TownSet/Roadster")
+    ck(marks.global_transform.is_equal_approx(roadster.global_transform),"use the parked bicycle transform")
+    ck(marks.band.is_visible_in_tree()!=frame and marks.stamp.is_visible_in_tree()==frame,"only show a lifted frame mark")
+    ck(marks.numbers.is_visible_in_tree()==rim and is_zero_approx(marks.disk.rotation.z)==rim,"hub guard and plate")
+    var hints: Dictionary={}
+    for h in game.world.hotspots:
+        if h.id in ["bike.tube","bike.wheel"]: hints[h.id]=h.name
+    ck(hints.get("bike.tube") == ("复看车架烙号" if frame else C.SPOTS["bike.tube"][2]),"frame prompt")
+    ck(hints.get("bike.wheel") == ("复看前轮冲印" if rim else C.SPOTS["bike.wheel"][2]),"hub prompt")
+
 func runner() -> void:
     photography=OS.get_cmdline_user_args().has("--proof") and DisplayServer.get_name()!="headless"
     sample=photography
@@ -92,12 +104,15 @@ func runner() -> void:
     state.quiet=true
     game._update_objective()
     ck(game.objective_label.text==R.QUESTIONS["bike"],"question only")
+    check_bike(false,false)
     await open("bike.wheel")
     walk.lab.inspect()
+    check_bike(false,false)
     ck(not state.facts.has("bike.rim"),"obstructed hub")
     await shot("wheel-hidden")
     walk.lab.read_frame()
     ck(state.facts.has("bike.frame"),"frame")
+    check_bike(true,false)
     await shot("bike-frame")
     for i in 3: walk.lab.handle(KEY_LEFT)
     walk.lab.handle(KEY_E)
@@ -105,6 +120,7 @@ func runner() -> void:
     await shot("wheel")
     walk.lab.handle(KEY_Z)
     await shot("wheel-zoom")
+    check_bike(true,true)
     var as_seen:=state.facts.duplicate(true)
     walk.notes.original("bike.rim")
     walk.notes.zoom()
@@ -190,6 +206,7 @@ func runner() -> void:
     ck(walk.notes.surface.unfolded and walk.notes.transcript.text.contains("就差一个回头"),"postscript at the fold")
     await shot("letter-return")
     await travel("street")
+    check_bike(true,true)
     await open("bike.loan")
     await shot("loan")
     walk.notes.flip()
@@ -259,6 +276,10 @@ func runner() -> void:
     await start("first")
     state=walk.file
     ck(state.decisions=={"seat":0,"bowl":1,"bike":0},"fresh scene rereads all results")
+    check_bike(true,true)
+    await open("bike.wheel")
+    ck(walk.lab.step==0,"restore a legible rim without another alignment")
+    game._close_modal()
     ck(state.pins==["radio","shop"] and state.quiet,"two pins and quiet survive")
     ck(state.details.has("bike.tag") and state.zoomed.has("bike.tag"),"zoom and back survive")
     ck(game.player.global_position.distance_to(C.REAR)<.38,"restart at rear safe point "+str(game.player.global_position))
@@ -289,6 +310,16 @@ func runner() -> void:
     await stop()
     await start("first")
     ck(walk.file.facts.is_empty() and game.collected.is_empty(),"clean file does not revive old progress")
+    check_bike(false,false)
+    await open("bike.wheel")
+    for i in 3: walk.lab.handle(KEY_LEFT)
+    walk.lab.handle(KEY_E)
+    check_bike(false,true)
+    await travel("shop")
+    await travel("street")
+    check_bike(false,true)
+    await open("bike.tube")
+    check_bike(true,true)
     await stop()
     if not photography:
         await permutations()

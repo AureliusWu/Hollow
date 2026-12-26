@@ -112,6 +112,8 @@ func tick(dt: float) -> void:
 
 func record(id: String, write := true) -> bool:
     if not file.add(id): return false
+    if id in ["bike.frame","bike.rim"] and game.current_zone=="street":
+        game.world.get_node("StreetLife/RoadsterMarks").update_marks(game.world)
     if write:
         file.return_page=id
         game._save()

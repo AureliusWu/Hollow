@@ -133,6 +133,13 @@ func survey() -> void:
     for key in shots:
         var got:=focus(shots[key],key)
         check(got==key,"sight line %s got %s"%[key,got])
+    var fittings=world.get_node("StreetLife/RoadsterMarks")
+    for observer in [Vector3(-2.25,1.516,8.25),Vector3(-3.35,1.516,9.10),Vector3(-3.94,1.516,7.67),Vector3(-3.94,1.516,8.13),Vector3(-3.03,1.516,6.805)]:
+        cam.global_position=observer
+        for mark in [["bike.tube",fittings.stamp.global_position],["bike.wheel",fittings.disk.global_position]]:
+            cam.look_at(mark[1])
+            var got: String=I.choose(cam,world.hotspots,state).get("id","none")
+            check(got==mark[0],"aim at mounted %s from %s got %s"%[mark[0],observer,got])
     # Real F3 stop: three pitches on one heading, no strafing or fine aim.
     cam.global_position=Vector3(-2.25,1.5158,8.25)
     for pair in [[0,"raincoat"],[12,"bike.tube"],[24,"bike.wheel"]]:

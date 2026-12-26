@@ -32,13 +32,12 @@ static func wheel(root: Node3D, at: Vector3, spin := 0., serial := "邮 07") -> 
     return hub
 
 static func top_tube(root: Node3D, at: Vector3, detail:=false) -> Node3D:
-    # Exposed lower edge. The same paint break, serial and cloth folds
-    # are used from the street, under the lamp and in the notebook.
+    # The street adds an intact wrap until the cloth is lifted.
     var tube:=P.group(root,"FrameMark",at)
     P.line(tube,Vector3(-.255,0,0),Vector3(.22,0,0),.033,Color("192e2a"),"steel",-1.,28)
     P.box(tube,Vector3(.002,.002,.023),Vector3(.237,.053,.024),ENAMEL,"steel")
     P.box(tube,Vector3(-.002,0,.036),Vector3(.188,.047,.003),Color("182f2f"),"steel")
-    P.text(tube,Vector3(-.004,.001,.038),"吉 14",.044,CHALK,0,false)
+    P.text(tube,Vector3(-.004,.001,.038),"吉 14",.044,CHALK,0,false).name="Stamp"
     for direction in [-1.,1.]:
         var x: float=direction*.135
         P.cylinder(tube,Vector3(x,0,0),.038,.048,Color("b39e7d"),"paper").rotation.z=PI/2.
