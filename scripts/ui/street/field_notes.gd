@@ -9,10 +9,7 @@ var game
 var file: R
 var back:=Callable()
 const DetailView = preload("res://scripts/ui/street/inspection.gd")
-const PHYSICAL := {
-    "bike.frame":"wheel", "bike.rim":"wheel", "bowl.mark":"bowl",
-    "seat.center":"glass", "seat.right":"glass", "seat.dark":"glass", "seat.outside":"glass"
-}
+const PHYSICAL := R.PHYSICAL
 var surface: Sheet
 var pose: DetailView
 var current:=""
@@ -193,9 +190,11 @@ func _refresh() -> void:
         turn_button.text="回看当时所见    ·    F" if reverse else "读手记补注    ·    F"
         zoom_button.text="还原视角    ·    Z" if big else "放大细节    ·    Z"
         return
-    if surface.back!=file.details.has(current): surface.place_detail()
     surface.back=file.details.has(current)
     surface.zoom=file.zoomed.has(current)
+    surface.place_detail()
+    if surface.zoom:
+        surface.focal_point=file.page_point(current,surface.back,surface.focal_point)
     surface.queue_redraw()
     transcript.text=surface.reading()
     turn_button.text="翻到正面    ·    F" if surface.back else "翻到背面    ·    F"
@@ -205,8 +204,17 @@ func read_sketch() -> void:
     game.neighbors.record("seat.sketch")
     original("seat.sketch",on_site)
 
+# Save once at the reading boundary, not once for every pixel of a drag.
+# Use the displayed sheet's ID even if a different document was just requested.
+func keep_place(write_now:=true) -> bool:
+    if not is_instance_valid(surface) or not surface.moved or game.page!="street_original": return true
+    surface.moved=false
+    if not file.mark_page(surface.item,surface.back,surface.focal_point): return true
+    return not write_now or game._save()
+
 func flip() -> void:
     if current not in file.facts: return
+    keep_place(false)
     if file.details.has(current): file.details.erase(current)
     else: file.details[current]=true
     game._save()
@@ -214,6 +222,7 @@ func flip() -> void:
 
 func zoom() -> void:
     if current not in file.facts: return
+    keep_place(false)
     if file.zoomed.has(current): file.zoomed.erase(current)
     else: file.zoomed[current]=true
     game._save()

@@ -92,6 +92,27 @@ func run() -> void:
     await key(KEY_Z)
     expect(sheet.pan==Vector2.ZERO,"centred on return to full page")
     await key(KEY_Z)
+    expect(sheet.pan.is_equal_approx(edge),"restore the enlarged corner")
+    await key(KEY_F)
+    expect(not sheet.back and sheet.pan==Vector2.ZERO,"first view of front independent of back")
+    await key(KEY_W)
+    await key(KEY_A)
+    var note: Vector2=sheet.pan
+    expect(note.length()>0.,"different position on the front")
+    await key(KEY_F)
+    expect(sheet.back and sheet.pan.is_equal_approx(edge),"own position on each face")
+    await key(KEY_F)
+    expect(sheet.pan.distance_to(note)<.016,"front position after two flips")
+    for k in [KEY_A,KEY_A,KEY_W,KEY_W]: await key(k)
+    await key(KEY_ESCAPE,false,6)
+    expect(not game.modal.visible and game.focus_id=="bike.loan","back at the cabinet after viewing a sheet")
+    var disk=game.SaveStore.new(game.EVIDENCE.keys(),game.REQUIRED).load_record(game.save_path)
+    expect(disk.data.street_file.bookmarks.size()==2 and game.save_error=="","same two bookmarks on disk")
+    await key(KEY_E,false,6)
+    sheet=game.neighbors.notes.surface
+    expect(sheet.zoom and not sheet.back and sheet.pan.is_equal_approx(-edge),"reopen at the front corner")
+    await key(KEY_F)
+    expect(sheet.pan.is_equal_approx(edge),"back corner persists across exit")
     expect(here.distance_to(game.player.global_position)<.01 and is_equal_approx(old,game.player.rotation.y),"paused walking and look")
     # Exercise the ordinary focus notification path without writing user settings.
     game.normal_session=true

@@ -27,7 +27,12 @@ var unfolded:=false
 var bold:=false
 # Coordinates in paper space. Keep the focus bounded at any window size.
 const HALF := Vector2(192,226)
-var pan:=Vector2.ZERO
+var focal_point:=Vector2.ZERO
+var moved:=false
+var pan: Vector2:
+    get:
+        var edge:=pan_limits()
+        return focal_point.clamp(-edge,edge)
 var holding:=false
 var dragging:=false
 var pressed_at:=Vector2.ZERO
@@ -55,7 +60,8 @@ func setup(id: String, reverse: bool, enlarged: bool, contrast: bool) -> void:
 func place_detail() -> void:
     # Start on the substantive lines, keeping both sketch captions and the
     # letter's postscript visible even if the date is initially above the edge.
-    pan=Vector2(0,46) if zoom and item in ["seat.sketch","seat.letter"] else Vector2.ZERO
+    moved=false
+    focal_point=Vector2(0,46) if zoom and item in ["seat.sketch","seat.letter"] else Vector2.ZERO
     queue_redraw()
 
 func _scale_on_page() -> float:
@@ -68,7 +74,13 @@ func pan_limits() -> Vector2:
 
 func _pan(delta: Vector2) -> void:
     var limit:=pan_limits()
-    pan=(pan+delta).clamp(-limit,limit)
+    var before:=pan
+    var next:=(before+delta).clamp(-limit,limit)
+    if next.is_equal_approx(before): return
+    # Preserve the other axis when resizing makes its full extent visible.
+    if not is_equal_approx(next.x,before.x): focal_point.x=next.x
+    if not is_equal_approx(next.y,before.y): focal_point.y=next.y
+    moved=true
     queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -124,8 +136,6 @@ func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO,size),Color("0b1e1f"))
     var k:=_scale_on_page()
     if k<=0.: return
-    var limit:=pan_limits()
-    pan=pan.clamp(-limit,limit)
     draw_set_transform(size*.5-(HALF+pan)*k,0.,Vector2.ONE*k)
     _grain()
     if item in CONTENT:

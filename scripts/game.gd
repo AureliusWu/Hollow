@@ -211,6 +211,7 @@ func _resize_ui() -> void:
     conversation_stage.reframe()
 
 func _begin_modal(heading: String, witness_panel: bool = false, wide := false, plate := "") -> VBoxContainer:
+    if page=="street_original": neighbors.notes.keep_place()
     lines.close()
     player.reset_lens()
     hud.visible = true
@@ -251,6 +252,7 @@ func _message(title: String, content: String, plate := "") -> void:
 func _close_modal() -> void:
     neighbors.tray(false)
     if neighbors!=null:
+        neighbors.notes.keep_place()
         neighbors.lab.clear()
         neighbors.notes.reset()
     lines.close()
@@ -281,8 +283,9 @@ func _menu() -> void:
     sound.stop_street_cue()
     menu_pages.menu()
 
-# Only an actual failed write needs to be retried on quit or return to title.
+# Flush a moved sheet on window close. Retry earlier write failures before leaving.
 func _save_before_leaving() -> bool:
+    if page=="street_original" and not neighbors.notes.keep_place(): return false
     return save_error.is_empty() or _save()
 
 func _return_to_title() -> void:

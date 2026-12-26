@@ -1,6 +1,10 @@
 extends RefCounted
 ## Canonical state for optional street enquiries. No scene, UI or case01 dependencies.
 ## Only observations are collected. Leads and resolution state are derived from them.
+const PHYSICAL := {
+    "bike.frame":"wheel", "bike.rim":"wheel", "bowl.mark":"bowl",
+    "seat.center":"glass", "seat.right":"glass", "seat.dark":"glass", "seat.outside":"glass"
+}
 const ORDER := ["bike", "seat", "bowl"]
 const TITLES := {"bike":"一辆车，两张取件签","seat":"靠窗的空座","bowl":"第三只搪瓷碗"}
 const QUESTIONS := {
@@ -48,6 +52,30 @@ var safe := ""
 var return_page := ""
 var details: Dictionary = {}
 var zoomed: Dictionary = {}
+# Store a focus point in the original's coordinate system. Use the
+# 384 by 452 paper layout, in hundredths of a unit around its midpoint.
+var bookmarks: Dictionary = {}
+
+static func _face(id: String, reverse: bool) -> String:
+    return id+"#back" if reverse else id
+
+func mark_page(id: String, reverse: bool, point: Vector2) -> bool:
+    if id not in facts or id in PHYSICAL or not point.is_finite(): return false
+    var key:=_face(id,reverse)
+    # Round outwards so a corner remains exactly reachable after a reload.
+    var offset:=(point.abs()*100.).ceil()*point.sign()
+    if absf(offset.x)>19200. or absf(offset.y)>22600.: return false
+    var pair:=[int(offset.x),int(offset.y)]
+    if bookmarks.get(key,[])==pair: return false
+    bookmarks[key]=pair
+    return true
+
+func page_point(id: String, reverse: bool, fallback: Vector2) -> Vector2:
+    var coords: Array=bookmarks.get(_face(id,reverse),[])
+    return Vector2(coords[0],coords[1])*.01 if coords.size()==2 else fallback
+
+static func _valid_offset(axis: Variant, bound: int) -> bool:
+    return (axis is int or axis is float) and is_finite(axis) and absf(axis)<=bound and float(axis)==floorf(axis)
 
 static func valid_fact(id: String) -> bool:
     return id in EXTRA or id in PROOF.get(id.get_slice(".",0),[])
@@ -88,6 +116,7 @@ func snapshot() -> Dictionary:
     if safe != "": v["safe"] = safe
     if return_page in facts: v["return_page"]=return_page
     if not zoomed.is_empty(): v["zoomed"]=zoomed.keys()
+    if not bookmarks.is_empty(): v["bookmarks"]=bookmarks.duplicate(true)
     if not details.is_empty(): v["details"] = details.duplicate()
     return v
 
@@ -99,6 +128,7 @@ func read(value: Variant) -> void:
     pins.clear()
     details.clear()
     zoomed.clear()
+    bookmarks.clear()
     track = ""
     return_page = ""
     quiet = false
@@ -134,6 +164,14 @@ func read(value: Variant) -> void:
     if value.get("zoomed") is Array:
         for id in value.zoomed:
             if id in facts: zoomed[id]=true
+    if value.get("bookmarks") is Dictionary:
+        for key in value.bookmarks:
+            if not key is String: continue
+            var item: String=key.trim_suffix("#back")
+            if item not in facts or item in PHYSICAL: continue
+            var xy: Variant=value.bookmarks[key]
+            if xy is Array and xy.size()==2 and _valid_offset(xy[0],19200) and _valid_offset(xy[1],22600):
+                bookmarks[key]=[int(xy[0]),int(xy[1])]
     if value.get("details") is Dictionary:
         for id in value.details:
             if id in facts and value.details[id] is bool and value.details[id]: details[id]=true

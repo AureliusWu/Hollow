@@ -199,6 +199,12 @@ func west() -> void:
     await key(KEY_F)
     await key(KEY_Z)
     await shot("26_tiles")
+    await key(KEY_W)
+    await key(KEY_A)
+    var focus: Vector2=game.neighbors.notes.surface.pan
+    await key(KEY_Z)
+    await key(KEY_Z)
+    if not check(game.neighbors.notes.surface.pan.distance_to(focus)<.016,"lost place on sketch"): return
     await key(KEY_Z)
     await key(KEY_F)
     await key(KEY_ESCAPE)
@@ -318,6 +324,7 @@ func verify() -> bool:
     if not check(not record.is_empty(),"missing save"): return false
     var actual:=R.new()
     actual.read(record.data.get("street_file",{}))
+    if not check("seat.sketch#back" in actual.bookmarks and actual.bookmarks==game.neighbors.file.bookmarks,"missing reading position on disk"): return false
     return check(record.data.found==game.collected.keys() and actual.decisions.size()==3 and actual.pins.size()==2 and actual.decisions==game.neighbors.file.decisions,"disk readback differs")
 
 func tour(revisit:=false) -> void:

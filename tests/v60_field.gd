@@ -75,6 +75,15 @@ func proof_pages() -> void:
     if not paper.back or not paper.pan.is_equal_approx(paper.pan_limits()):
         printerr("PAPER drag pan ",paper.pan," limits ",paper.pan_limits()," back ",paper.back," dragging ",paper.dragging)
         fail+=1
+    var original:=paper.pan
+    var old_size:=paper.size
+    for extent in [Vector2(600,320),Vector2(280,530),old_size]:
+        paper.size=extent
+        await process_frame
+        await RenderingServer.frame_post_draw
+        if not paper.pan.is_equal_approx(paper.pan_limits()) or not paper.focal_point.is_equal_approx(original):
+            printerr("PAPER lost focus after resizing ",extent)
+            fail+=1
     click.pressed=true
     paper._gui_input(click)
     click.pressed=false
@@ -82,7 +91,7 @@ func proof_pages() -> void:
     if paper.back:
         printerr("PAPER click did not flip")
         fail+=1
-    print("PAPER faces=",faces," unique letter/drawings=",figures.size()," drag+click")
+    print("PAPER faces=",faces," unique letter/drawings=",figures.size()," drag+click resize=3")
     paper.queue_free()
     await process_frame
 
