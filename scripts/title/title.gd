@@ -37,7 +37,7 @@ func _ready() -> void:
     if args.has("--qa-persistence"):
         _start.call_deferred()
         return
-    journey = args.has("--qa-journey") or args.has("--qa-case")
+    journey = args.has("--qa-journey") or args.has("--qa-case") or args.has("--qa-street")
     preview = preview or journey or args.has("--qa-title")
     var window := get_window()
     window.content_scale_size = Vector2i.ZERO
@@ -84,8 +84,8 @@ func _build_menu() -> void:
     var data := {}
     if not preview:
         var store := Store.new(Game.EVIDENCE.keys(), Game.REQUIRED)
-        data = store.load_record(Store.read_path()).get("data", {})
-    continuing = not data.get("found", []).is_empty()
+        data = store.load_profile().get("data", {})
+    continuing = not data.get("found", []).is_empty() or not data.get("street_file", {}).get("facts",[]).is_empty()
     var filing := Ink.docket(menu, "录音档案    /    01", "2003 留存    ·    2026 走访", true)
     filing.position = Vector2(4,31)
     filing.size = Vector2(298,52)
@@ -109,8 +109,8 @@ func _build_menu() -> void:
     seal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     seal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     _word("广  播  里  的  人", Vector2(4,246), 30, Ink.PAPER, true)
-    _word("第一章   /   怀声镇", Vector2(5,294), 15, Ink.MUTED, false)
-    _bar(152,307,176,1,Color("ba9a6999"))
+    _word("第一章   /   怀声镇    ·    旧街拾遗", Vector2(5,294), 15, Ink.MUTED, false)
+    _bar(254,307,74,1,Color("ba9a6999"))
     _menu_button("继续调查" if continuing else "开始调查", _start)
     _menu_button("游戏设置", _options)
     _menu_button("配乐试听", _listening)
@@ -120,7 +120,10 @@ func _build_menu() -> void:
     var status := "怀声镇    ·    七月十七日    /    雨"
     if continuing:
         var area: String = data.get("zone", "street")
+        var count: int=data.get("street_file",{}).get("facts",[]).size()
         status = str(Game.ReturnFile.ZONES[area]) + "     /     %d 条记录" % data.found.size()
+        if count>0:
+            status = "%s    /    主案 %d 条    ·    街坊 %d 条"%[Game.ReturnFile.ZONES[area],data.found.size(),count]
     resume_text = _word(status, Vector2(5,597), 16, Ink.MUTED, false)
     _word("简体中文    /    v" + str(ProjectSettings.get_setting("application/config/version")), Vector2(5,627), 13, Color("9aaea7"), false)
     buttons[0].grab_focus()
@@ -235,7 +238,7 @@ func _listening() -> void:
 func _credits() -> void:
     stage = "credits"
     var body := _open("旧梦乡    /    广播里的人")
-    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n2003 年的寻人启事还在，广播站也留着当晚的值班簿。二十三年后，你沿着旧街，一家一家问过去。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n模型和场景   /   Blender、Godot 4.7.2。头、颈及双手使用 MakeHuman Community 的 CC0 核心数据\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第一、二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
+    var note := Ink.label(body, "AureliusWu     ·     第一案\n\n2003 年的寻人启事还在，广播站也留着当晚的值班簿。二十三年后，你沿着旧街，一家一家问过去。\n\n第一人称民俗悬疑。含失踪题材、暗光场景和拟真电流声。游戏中的怀声镇、人物和“封声”习俗均属虚构。可在游戏设置中减少镜头运动。\n\n模型和场景   /   Blender、Godot 4.7.2。头、颈及双手使用 MakeHuman Community 的 CC0 核心数据\n绘画   /   使用 OpenAI 图像生成工具制作\n配乐   /   《茉莉花》与《中国流行曲》第一、二首，取自 1804 年 John Barrow 版曲谱，重新编配演奏。\n《空座》及旧街物件声音使用 OpenAI Sound 生成并剪辑。\n字体   /   Noto Sans SC 与 Noto Serif SC 字体子集\n\n许可与组件说明随 Windows 包提供。", options.body_size(), Ink.TEXT)
     note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     note.focus_mode = Control.FOCUS_ALL
     var back := Button.new()
@@ -303,6 +306,8 @@ func _start() -> void:
         menu.hide()
         card=Passage.present(self,"第一案   ·   广播里的人",true,not continuing)
         await RenderingServer.frame_post_draw
+        if not continuing:
+            await preload("res://scripts/sets/shop_preview.gd").prepare(self,int(options.values.quality))
     var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
     if error != OK:
         if is_instance_valid(card):
@@ -324,6 +329,8 @@ func _journey_start() -> void:
     await RenderingServer.frame_post_draw
     var args := OS.get_cmdline_user_args()
     var prefix := "route-"
+    if args.has("--qa-street"):
+        prefix="street-alternate-" if args.has("--paper") else "street-primary-"
     if args.has("--qa-case"):
         prefix = "case-paper-" if args.has("--paper") else "case-air-"
     var target := "user://qa/" + prefix + str(ProjectSettings.get_setting("application/config/version"))

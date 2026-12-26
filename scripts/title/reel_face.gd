@@ -60,7 +60,7 @@ func _draw() -> void:
     draw_string(Ink.BODY,pos+Vector2(8,17),"HS      /      0%d"%[player.current+1],0,-1,13,VOID)
     draw_string(Ink.BODY,pos+Vector2(150,17),"STEREO",0,-1,11,VOID)
     draw_string(Ink.TITLE,pos+Vector2(9,105),"怀声镇广播站",0,-1,14,VOID)
-    draw_string(Ink.BODY,pos+Vector2(155,105),"1804",0,-1,13,VOID)
+    draw_string(Ink.BODY,pos+Vector2(155,105),"2026" if player.current>=10 else "1804",0,-1,13,VOID)
     var x := 238.0
     var item: Array = Reel.TRACKS[player.current]
     draw_string(Ink.TITLE,Vector2(x,33),str(item[0]),0,size.x-x-10,23,Ink.PAPER)

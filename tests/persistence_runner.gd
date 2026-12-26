@@ -60,7 +60,7 @@ func _run() -> void:
     var legacy := BASE + "/legacy.json"
     var previous := BASE + "/one.json"
     var two := BASE + "/two.json"
-    _check(Store.CURRENT == "user://case01-v3.json" and Store.PREVIOUS == "user://case01-v2.json" and Store.FIRST == "user://case01-v1.json" and Store.LEGACY == "user://case01-save.json", "distinct migration paths")
+    _check(Store.CURRENT == "user://case01-v4.json" and Store.PREVIOUS == "user://case01-v3.json" and Store.V2 == "user://case01-v2.json" and Store.FIRST == "user://case01-v1.json" and Store.LEGACY == "user://case01-save.json", "distinct migration paths")
     _clean(BASE)
     _check(store.write_record(legacy, BEFORE), "Write isolated legacy fixture")
     var original := FileAccess.get_file_as_string(legacy)
@@ -164,6 +164,7 @@ func _run() -> void:
         retry.pressed.emit()
     var at_shop := AFTER.duplicate(true)
     at_shop["zone"] = "shop"
+    at_shop["street_file"] = {"seen":["shop"]} # v4 preserves visits without awarding evidence.
     _check(game.save_error == "" and store.load_record(SAVE).get("data") == at_shop, "Menu retry persists unsaved clue and area")
     game._restart_case()
     _check(game.collected.is_empty() and not game.finished and game.current_zone == "street", "Successful restart resets only after commit")
@@ -177,7 +178,7 @@ func _run() -> void:
     game.save_path = SAVE
     get_tree().root.add_child(game)
     await get_tree().process_frame
-    _check(game.save_recovered and game.collected.has("log") and game.photo_notice.visible, "Actual scene loads backup and shows recovery notice")
+    _check(game.save_recovered and game.collected.has("log") and not game.photo_notice.visible and game.photo_notice.text.contains("恢复"), "Scene loads backup without superimposing notice on recovery dialog")
     _check(game.current_zone == "shop" and game.world.current_zone == "shop", "Recovered scene resumes at the saved area entrance")
     var recovery_dialog: bool = false
     for label in game.modal.find_children("*", "Label", true, false):
@@ -190,6 +191,8 @@ func _run() -> void:
         var image: Image = get_tree().root.get_texture().get_image()
         var capture: String = OS.get_executable_path().get_base_dir().path_join("../windows-qa/recovered-investigation.png")
         _check(image != null and not image.is_empty() and image.save_png(capture) == OK, "Rendered Windows EXE recovery screenshot")
+    game._close_modal()
+    _check(game.photo_notice.visible, "Recovery notice follows dialog")
     game.queue_free()
     await get_tree().process_frame
     # A bad primary AND bad backups: leaving before play must never replace the originals.

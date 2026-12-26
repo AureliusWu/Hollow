@@ -84,5 +84,8 @@ func adjust(zone: String, unsettled: bool, outcome: String, quality: int, still:
     sun.light_color = Color("95c9e0") if night else Color("ffb667")
     sun.light_energy = (0.19 if night else 0.54) if zone == "street" else 0.12
     sun.light_specular = 0.28 if open_air else 0.48
+    # Keep contact shadows close to the camera. Distant roofs recede
+    # into the mist on the standard preset. High retains the full span.
+    sun.directional_shadow_max_distance = 39. if zone=="street" and quality<2 else 62.
     sun.shadow_enabled = quality > 0 or not open_air
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if quality >= 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

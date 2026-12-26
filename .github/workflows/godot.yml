@@ -149,6 +149,18 @@ jobs:
             if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "$log"; then exit 1; fi
           done
 
+      - name: Street investigations, saves, navigation and scene lifetime
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/v60/asset_audit.py --verify
+          for suite in v60_print v60_migration v60_records v60_passage v60_cases v60_cycles; do
+            log="/tmp/godot-$suite.log"
+            timeout 150s Godot_v4.7.2-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script "res://tests/$suite.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|Parse Error:' "$log"; then exit 1; fi
+            grep -Eq 'V60_[A-Z]+ .*fail(ed|ures)=0' "$log"
+          done
+
       - name: Preserve failed test diagnostics
         if: failure()
         uses: actions/upload-artifact@v6

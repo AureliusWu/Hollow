@@ -50,7 +50,7 @@ func build(preferences: RefCounted, close: Callable) -> void:
         duration.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
         duration.position.x -= 16
         rows.append(row)
-    var source := Ink.label(self,"选自 John Barrow《Travels in China》1804 年刊本，重新编配演奏。",14,Ink.MUTED)
+    var source := Ink.label(self,"前十曲改编自 John Barrow《Travels in China》1804 年刊本。末两曲为走访短曲。",14,Ink.MUTED)
     source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     player.changed.connect(_refresh)
     player.choose(0)

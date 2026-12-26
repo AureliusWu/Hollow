@@ -34,6 +34,8 @@ const REQUIRED := ["poster", "ledger", "log", "tape"]
 @onready var player: CharacterBody3D = $Player
 @onready var eye: Camera3D = $Player/Camera3D
 
+const StreetWalk = preload("res://scripts/side_cases/walk.gd")
+var neighbors: StreetWalk
 var world
 var ambience
 var sound: Soundscape
@@ -88,13 +90,21 @@ var conversation_stage = ConversationStage.new()
 func _ready() -> void:
     # No arbitrary script paths or player records are accepted by the QA modes.
     var args := OS.get_cmdline_user_args()
-    if not args.has("--qa-persistence") and (args.has("--qa-journey") or args.has("--qa-case")):
+    if not args.has("--qa-persistence") and (args.has("--qa-journey") or args.has("--qa-case") or args.has("--qa-street")):
         var full := args.has("--qa-case")
-        persistence_enabled = full
+        persistence_enabled = full or args.has("--qa-street")
         if full:
             var suffix := "paper" if args.has("--paper") else "air"
             var folder := "user://qa/case-" + suffix + "-" + str(ProjectSettings.get_setting("application/config/version"))
             save_path = folder.path_join("run-%d-%d.json" % [OS.get_process_id(), Time.get_unix_time_from_system()])
+        elif args.has("--qa-street"):
+            var lane:="alternate" if args.has("--paper") else "primary"
+            var dir:="user://qa/street-"+lane+"-"+str(ProjectSettings.get_setting("application/config/version"))
+            save_path=dir.path_join("visits.json")
+            if not args.has("--qa-resume") and SaveStore.has_record_files(save_path):
+                push_error("Use a fresh QA profile for the walk or --qa-resume to verify the earlier walk.")
+                get_tree().quit(1)
+                return
         var journey: Node = load("res://tests/journey_runner.gd").new()
         journey.set("full_case", full)
         journey.set("paper_outcome", args.has("--paper"))
@@ -126,10 +136,12 @@ func _ready() -> void:
     menu_pages = MenuPages.new(self)
     archive = Archive.new(self)
     reconstruction = Reconstruction.new(self)
+    neighbors=StreetWalk.new(self)
     _load_save()
     lighting.setup(self)
     world = WorldBuilder.new()
     world.name = "World"
+    world.street_file=neighbors.file
     add_child(world)
     Soundscape.mix(options.values)
     sound = Soundscape.new()
@@ -142,13 +154,16 @@ func _ready() -> void:
     get_viewport().size_changed.connect(_resize_ui)
     tree_exiting.connect(conversation_stage.finish)
     if save_recovered:
-        _show_notice("主记录无法读取，已从有效备份恢复调查进度。")
-        _message("调查记录已恢复", "主记录无法读取，已从有效备份恢复调查进度。\n\n已恢复 " + str(collected.size()) + " 条线索。" + ("案件时间线已确认，可以继续回看笔记。" if finished else "按 J 可以回看已收集的证据，继续调查。"))
+        var warning:=load_warning if not load_warning.is_empty() else "主记录无法读取，已从有效备份恢复调查进度。"
+        _show_notice("调查进度已从有效记录恢复，原文件已经保留。",8000)
+        _message("调查记录已恢复",warning+"\n\n找回主案 %d 条、街坊记录 %d 条。按 J 可回看笔记。"%[collected.size(),neighbors.file.facts.size()])
         return
     elif not load_warning.is_empty():
         _message("调查记录暂时无法读取", load_warning)
         return
-    if not collected.is_empty():
+    if collected.is_empty() and not neighbors.file.facts.is_empty():
+        _message("续查   /   旧街拾遗","街坊手记还夹在原处。已留 %d 条走访记录。按 J 翻开，不必从告示栏重查。"%neighbors.file.facts.size())
+    elif not collected.is_empty():
         var end_id := ReturnFile.ending(collected)
         var task := ReturnFile.goal(collected, finished)
         var next := str(task.get("detail", "你仍可以补全走访，回看卷宗，或在调查菜单里重新开始。"))
@@ -173,6 +188,7 @@ func _create_ui() -> void:
     hud.enhanced = options.values.contrast == 1
     modal = folio.setup(self, layer)
     var survey := preload("res://scripts/ui/minimap.gd").new()
+    survey.walking_file=neighbors.file
     survey.setup(hud, player, func(): return current_zone, _survey_allowed, ReturnFile.DOORS.keys(), _survey_goal, _survey_top)
 
 func _survey_allowed() -> bool:
@@ -186,7 +202,7 @@ func _survey_top() -> float:
 
 func _survey_goal() -> Variant:
     if not guidance_enabled: return null
-    var nav := ReturnFile.directions(tracked_goal(),current_zone)
+    var nav := neighbors.route(tracked_goal())
     if nav.get("zone",current_zone) == "": return null
     return nav.get("at")
 
@@ -207,6 +223,7 @@ func _begin_modal(heading: String, witness_panel: bool = false, wide := false, p
     page = ""
     modal_stack = folio.show(heading, witness_panel, wide, plate)
     hud.set_modal(true)
+    if photo_notice!=null: photo_notice.hide()
     focus_id = ""
     player.can_move = false
     player.velocity = Vector3.ZERO
@@ -232,6 +249,10 @@ func _message(title: String, content: String, plate := "") -> void:
     _add_button(stack, "继续", Callable(self, "_close_modal"))
 
 func _close_modal() -> void:
+    neighbors.tray(false)
+    if neighbors!=null:
+        neighbors.lab.clear()
+        neighbors.notes.reset()
     lines.close()
     inquiry_thread = ""
     inquiry_pair.clear()
@@ -249,12 +270,15 @@ func _close_modal() -> void:
     page = ""
     folio.hide()
     hud.set_modal(false)
+    if photo_notice_end>Time.get_ticks_msec(): photo_notice.show()
     _update_location_label()
     _update_objective()
     player.can_move = true
     Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 func _menu() -> void:
+    neighbors.sound.stop()
+    sound.stop_street_cue()
     menu_pages.menu()
 
 # Only an actual failed write needs to be retried on quit or return to title.
@@ -314,6 +338,7 @@ func _choose_route() -> void:
     notebook.choose_route()
 
 func _track_location(key: String) -> void:
+    neighbors.marked=""
     map_pin = FieldRoutes.choose(key, collected, finished)
     guidance_enabled = true
     _close_modal()
@@ -327,6 +352,8 @@ func tracked_goal() -> Dictionary:
             map_pin.clear()
         else:
             return map_pin
+    var street_task:=neighbors.goal()
+    if not street_task.is_empty(): return street_task
     return ReturnFile.goal(collected, finished)
 
 func _controls() -> void:
@@ -345,10 +372,11 @@ func _restart_case() -> void:
     if not _save():
         _message("暂时无法重新开始", "当前调查未能保存，进度仍保留在本次游戏中。\n\n" + save_error)
         return
-    if not _persist({"found": [], "finished": false}):
+    if not _persist({"found": [], "finished": false,"street_file":{}}):
         _message("暂时无法重新开始", "新调查未能保存，当前调查进度已保留。\n\n" + save_error)
         return
     collected.clear()
+    neighbors.reset()
     sound.reset()
     map_pin.clear()
     guidance_enabled = false
@@ -382,6 +410,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
         return
     player.clear_seat_for_zone()
     current_zone = zone
+    neighbors.enter(zone,initial)
     world.haunted = collected.has("tape")
     world.resolution = ReturnFile.ending(collected)
     world.reduced = options.values.motion == 1
@@ -389,6 +418,7 @@ func _go_to(zone: String, initial: bool = false) -> void:
     world.found = collected
     world.build_zone(zone)
     _set_mood(world.haunted)
+    world.trace("lighting")
     ambience.play_zone(zone)
     sound.enter(zone, world.haunted, world.resolution != "")
     match zone:
@@ -416,8 +446,10 @@ func _go_to(zone: String, initial: bool = false) -> void:
     elif zone == "street" and previous in ["shop", "radio", "school", "ferry", "studio", "post"] and not initial:
         player.rotation.y = -PI * 0.5 if previous in ["shop", "ferry"] else PI * 0.5
     eye.rotation = Vector3.ZERO
+    if initial and zone=="street": neighbors.return_to_street()
     _update_location_label()
     _update_objective()
+    world.trace("audio_hud")
     # The first return to town after hearing the private recording is a quiet, one-shot anomaly.
     if not initial and zone == "street" and collected.has("tape") and not collected.has("town_echo"):
         collected["town_echo"] = true
@@ -425,8 +457,22 @@ func _go_to(zone: String, initial: bool = false) -> void:
         ambience.play_radio_anomaly()
         _message("异常记录 · 失声的广播", str(EVIDENCE["town_echo"]["text"]))
         options.speak("怀声镇的乡亲，请不要回答。")
-    elif not initial and previous != zone and not collected.is_empty():
+    elif not initial and previous != zone and (not collected.is_empty() or not neighbors.file.facts.is_empty()):
         _save()
+    if world.profiling:
+        world.trace("save")
+        var data: Dictionary=world.timing.duplicate()
+        _door_report(zone,data,Time.get_ticks_usec())
+
+func _door_report(zone: String, data: Dictionary, started: int) -> void:
+    await RenderingServer.frame_post_draw
+    data["first_draw"]=snappedf((Time.get_ticks_usec()-started)/1000.,.01)
+    data["zone"]=zone
+    data["nodes"]=get_tree().get_node_count()
+    data["calls"]=int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+    data["heap_mb"]=int(Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.)
+    data["video_mb"]=int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.)
+    print("DOOR_PROFILE ",JSON.stringify(data))
 
 func _apply_resolution() -> void:
     world.resolution = ReturnFile.ending(collected)
@@ -440,7 +486,14 @@ func _update_objective() -> void:
     if objective_label == null:
         return
     var goal := tracked_goal()
-    objective_label.text = Brief.main(collected,finished,current_zone,goal,not map_pin.is_empty())
+    if goal.get("personal"):
+        objective_label.text=goal.detail
+    elif neighbors.file.track!="" and map_pin.is_empty():
+        objective_label.text=neighbors.file.QUESTIONS[neighbors.file.track]
+        if not neighbors.file.quiet: objective_label.text+="\n"+str(goal.get("name",""))
+    else:
+        var main_text:=Brief.main(collected,finished,current_zone,goal,not map_pin.is_empty())
+        objective_label.text=main_text.get_slice("\n",0) if neighbors.file.quiet and map_pin.is_empty() else main_text
 
 func _update_location_label() -> void:
     hud.set_zone(current_zone, collected, finished)
@@ -449,7 +502,7 @@ func _update_navigation() -> void:
     if not guidance_enabled or modal.visible:
         hud.guide("")
         return
-    var next := ReturnFile.directions(tracked_goal(), current_zone)
+    var next := neighbors.route(tracked_goal())
     if next.is_empty() or next.get("zone", current_zone) == "":
         hud.guide(str(next.get("name", "按 J 回看卷宗")) + "   ·   H 关闭")
         return
@@ -466,6 +519,7 @@ func _update_navigation() -> void:
 func _process(_delta: float) -> void:
     if hud == null:
         return
+    neighbors.tick(_delta)
     _update_navigation()
     sound.listen(tape_active or page in ["sync","tape","wire_cut","wire_board"], modal.visible and not sound.settled)
     if world.deck != null:
@@ -494,6 +548,7 @@ func _process(_delta: float) -> void:
         selected = Interaction.choose(eye, world.hotspots, get_world_3d().direct_space_state)
     focus_id = str(selected.get("id", ""))
     var hint := str(selected.get("name", ""))
+    if focus_id in neighbors.file.facts: hint="复看  ·  "+hint
     if focus_id == "lab_envelope" and collected.has("lab_envelope"):
         hint = "重读冲印笔记"
     if focus_id == "tape" and collected.has("withdrawal_note"):
@@ -525,10 +580,24 @@ func _input(event: InputEvent) -> void:
     if not is_node_ready() or modal == null:
         return
     if event is InputEventKey and event.pressed and not event.echo:
-        if modal.visible and (lines.handle(event.keycode) or darkroom.handle(event.keycode) or reconstruction.handle(event.keycode)):
+        if modal.visible and (neighbors.handle(event.keycode) or lines.handle(event.keycode) or darkroom.handle(event.keycode) or reconstruction.handle(event.keycode)):
             get_viewport().set_input_as_handled()
             return
+        if page=="map" and modal.visible and modal_stack.get_child_count()>0:
+            var chart=modal_stack.get_child(0)
+            if event.keycode==KEY_P:
+                neighbors.notes.pins()
+                get_viewport().set_input_as_handled()
+                return
+            if chart.has_method("flip_lane") and ((event.keycode==KEY_Q and chart.show_lane) or (event.keycode==KEY_ESCAPE and chart.expanded)):
+                chart.flip_lane()
+                get_viewport().set_input_as_handled()
+                return
         match event.keycode:
+            KEY_F3 when not modal.visible:
+                player.step_mode=not player.step_mode
+                player.step_left=0.
+                _show_notice("分步移动   ·   每按一次走一步，方向键分档转向。F3 恢复。" if player.step_mode else "连续移动   ·   按住方向键可以转头。",4100)
             KEY_F1 when not modal.visible:
                 hud.visible = not hud.visible
             KEY_F12: _capture_photo()
@@ -609,14 +678,15 @@ func _capture_photo() -> void:
         Time.get_datetime_string_from_system(), Time.get_ticks_msec())
     photo_busy = false
     hud.queue_redraw()
-    photo_notice.visible = true
+    photo_notice.visible = not modal.visible
     photo_notice_end = Time.get_ticks_msec() + 4500
     if path == "":
         photo_notice.text = "截图保存失败：请检查用户目录写入权限"
     else:
-        photo_notice.text = "截图已保存：" + path
+        photo_notice.text = "截图已保存  ·  " + path.get_file()
 
 func _interact(id: String) -> void:
+    if neighbors.act(id): return
     match id:
         "enter_shop": _go_to("shop")
         "enter_radio": _go_to("radio")
@@ -899,18 +969,19 @@ func _epilogue_setting() -> String:
         "shrine": return "祠堂门外的喇叭忽然响了。隔着那道木门，你听见与你一模一样的声音："
         _: return "镇上的喇叭忽然响了。空荡的街道上，回荡着与你一模一样的声音："
 
-func _show_notice(text: String) -> void:
+func _show_notice(text: String, lifetime_ms := 10000) -> void:
     if photo_notice == null:
         return
     photo_notice.text = text
     hud.queue_redraw()
-    photo_notice.visible = true
-    photo_notice_end = Time.get_ticks_msec() + 10000
+    photo_notice.visible = not modal.visible
+    photo_notice_end = Time.get_ticks_msec() + lifetime_ms
 
 func _persist(data: Dictionary) -> bool:
     if not persistence_enabled:
         return true
     var store = SaveStore.new(EVIDENCE.keys(), REQUIRED)
+    if not data.has("street_file"): data["street_file"]=neighbors.snapshot()
     var success: bool = store.write_record(save_path, data)
     save_error = "" if success else store.last_error
     return success
@@ -944,13 +1015,16 @@ func _load_save() -> void:
         return
     var store = SaveStore.new(EVIDENCE.keys(), REQUIRED)
     var source: String = SaveStore.read_path() if save_path == SaveStore.CURRENT else save_path
-    var record: Dictionary = store.load_record(source)
+    var record: Dictionary = store.load_profile() if save_path==SaveStore.CURRENT else store.load_record(source)
+    if record.has("skipped"):
+        load_warning="%s 和同版备份均无法读取。已找回较早的 %s，旧文件仍然保留。本次继续调查会另存为 v4。"%[str(record.skipped).get_file(),str(record.path).get_file()]
     save_recovered = store.recovered
     if record.is_empty():
         if SaveStore.has_record_files(source):
             load_warning = "现有调查记录及其备份均无法读取，本次从镇口开始。现在退出不会更改旧文件。若继续调查，写入新进度前会先保留损坏记录的原始副本。"
         return
     collected.clear()
+    neighbors.file.read(record.data.get("street_file",{}))
     for id in record["data"]["found"]:
         collected[id] = true
     finished = record["data"]["finished"]

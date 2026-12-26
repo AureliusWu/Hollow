@@ -42,9 +42,20 @@ static func build(scene: Node3D, haunted: bool, still: bool) -> void:
         P.box(root, Vector3(i,0.006,0), Vector3(0.009,0.012,12), P.BLACK, "concrete")
         P.box(root, Vector3(0,0.006,i), Vector3(12,0.012,0.009), P.BLACK, "concrete")
     for side in [-1.0,1.0]:
-        P.box(root, Vector3(side*6,2.1,0), Vector3(0.30,4.2,12), FACADE, "plaster", true)
-        P.box(root, Vector3(side*5.8,0.65,0), Vector3(0.12,1.30,12), DARK, "wood")
-        P.box(root, Vector3(side*5.68,1.32,0), Vector3(0.18,0.08,12), P.WOOD)
+        if side < 0:
+            P.box(root, Vector3(side*6,2.1,0), Vector3(0.30,4.2,12), FACADE, "plaster", true)
+            P.box(root, Vector3(side*5.8,0.65,0), Vector3(0.12,1.30,12), DARK, "wood")
+            P.box(root, Vector3(side*5.68,1.32,0), Vector3(0.18,0.08,12), P.WOOD)
+        else:
+            # Open only the wall surface. Collision, route, seat and launch remain intact.
+            P.solid(root,Vector3(6,2.1,0),Vector3(.30,4.2,12))
+            for part in [[-3.89,4.22],[3.15,5.70]]:
+                P.box(root, Vector3(6,2.1,part[0]),Vector3(.30,4.2,part[1]),FACADE,"plaster")
+                P.box(root, Vector3(5.8,.65,part[0]),Vector3(.12,1.3,part[1]),DARK)
+                P.box(root, Vector3(5.68,1.32,part[0]),Vector3(.18,.08,part[1]),P.WOOD)
+            P.box(root,Vector3(6,3.235,-.74),Vector3(.30,1.93,2.08),FACADE,"plaster")
+            P.box(root,Vector3(5.885,.387,-.74),Vector3(.31,.774,2.08),DARK)
+            preload("res://scripts/sets/side_window.gd").install(root)
         P.box(root, Vector3(side*5.66,0.13,0), Vector3(0.20,0.26,12), P.BLACK)
         _bench(root, Vector3(side*4.71,0,1.96), -PI * 0.5 * side)
         P.pendant(root, Vector3(side*2.81,2.95,-1.76), 1.22, Color("fbb869") if side > 0 else Color("efdfa1"), 2.0, true)
@@ -63,7 +74,7 @@ static func build(scene: Node3D, haunted: bool, still: bool) -> void:
     P.speaker(root,Vector3(-4.66,3.88,-5.43),0.28)
     P.light(root,Vector3(0,2.58,-4.56),Color("83c6db"),2.5,10)
     P.light(root,Vector3(0,3.25,3.6),Color("e2c893"),1.48,8)
-    var sign := P.group(root,"Timetable",Vector3(5.64,2.45,0.7), -PI/2)
+    var sign := P.group(root,"Timetable",Vector3(5.64,2.56,2.58), -PI/2)
     P.box(sign,Vector3.ZERO,Vector3(3.8,1.58,0.10),DARK)
     P.text(sign,Vector3(0,0.44,0.07),"怀声河客渡时刻",0.23)
     P.text(sign,Vector3(0,-0.18,0.07),"首班  06:30     末班  20:00\n汛期听从值班员安排",0.16,P.IVORY,0,false)

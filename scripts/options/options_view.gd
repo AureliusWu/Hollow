@@ -10,7 +10,7 @@ static func build(parent: VBoxContainer, options: Options, change: Callable, don
     var sections := [
         ["01  /  画面与阅读",["window","quality","text","contrast","portraits"]],
         ["02  /  行走与镜头",["sensitivity","fov","motion"]],
-        ["03  /  监听与字幕",["volume","ambient","music","voice"]]
+        ["03  /  监听与字幕",["volume","ambient","effects","music","voice"]]
     ]
     for section in sections:
         var heading := Ink.label(parent,str(section[0]),maxi(14,options.body_size()-2),Ink.GOLD,true)

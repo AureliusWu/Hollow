@@ -2,6 +2,7 @@ extends Node3D
 ## Procedural eye contact and jaw motion. Phrases settle into listening at the
 ## end of a line. There is no frame-by-frame prerecorded facial performance.
 var speaking := false
+var material_topic:=""
 var keeper := false
 var reduced := false
 var initial_rotation := 0.0
@@ -46,7 +47,17 @@ func _ready() -> void:
 func focus_height() -> float:
     return 1.486 if keeper else 1.594
 
+func consider(id: String) -> void:
+    material_topic=id
+    # Chen stills the service log before acknowledging a second-hand account.
+    if id.begins_with("bowl.") and not keeper:
+        gesture=.045
+        emotion=.72
+    elif id.begins_with("bike."):
+        gesture=.42
+
 func respond(text: String) -> void:
+    material_topic=""
     phrase_time = 0.0
     voice_left = clampf(text.length() * .066,1.1,5.6)
     turn_out = text.contains("给") or text.contains("笔") or text.contains("写") or text.contains("牌") or text.contains("张")
@@ -88,6 +99,15 @@ func _process(delta: float) -> void:
     var lift := smoothstep(.18,.94,phrase_time)*(1.-smoothstep(1.27,2.45,phrase_time))
     var deliberate := smoothstep(.65,1.29,phrase_time)*(1.-smoothstep(1.63,2.65,phrase_time))
     var hold := lift*(.79 if keeper else .56)*talking+(.13 if speaking else .05)+.04*breath
+    var lower:=0.
+    if speaking and material_topic.begins_with("bike.") and keeper:
+        lower=(smoothstep(.08,.57,phrase_time)-smoothstep(1.21,1.93,phrase_time))*still
+        hold=minf(.98,hold+.16*lower)
+        aside=-.14*lower
+    if speaking and material_topic.begins_with("bowl.") and not keeper:
+        hold=lerpf(hold,.155,talking)
+        aside*=.23
+        lower=.56*glance
     clasp=lerpf(clasp,hold*still,speed)
     forearm=lerpf(forearm,deliberate*gesture*talking*still,speed)
     preload("res://scripts/people/palette.gd").grip(binding,clasp)
@@ -98,7 +118,7 @@ func _process(delta: float) -> void:
     var interest:=.575 if speaking else .74
     var inclination:float=.036 if keeper else .089
     head.rotation.y = lerp_angle(head.rotation.y,follow*interest+shift*.035+aside*.62,speed)
-    head.rotation.x = lerpf(head.rotation.x,target_pitch*.82+inclination+nod+.014*breath,speed)
+    head.rotation.x = lerpf(head.rotation.x,target_pitch*.82+inclination+nod+.014*breath+.128*lower,speed)
     head.rotation.z = lerpf(head.rotation.z,gaze*(.75+talking*.41)+.015*shift,speed)
     # A guarded, weight-bearing shoulder on the ledger side and Chen's forward
     # lean come from the same hip transform as the collar and the hand props.
@@ -108,7 +128,7 @@ func _process(delta: float) -> void:
     head.position = chest.transform*(head_rest-chest.position)+Vector3.UP*breath*.0014
     for index in eyes.size():
         var inward := (.025 if index==0 else -.025)
-        eyes[index].rotation = Vector3(target_pitch*.18-.023-inclination*.89+.021*shift,clampf(follow*(1.-interest)+aside,-.23,.23)+inward,0)
+        eyes[index].rotation = Vector3(target_pitch*.18-.023-inclination*.89+.021*shift+.151*lower,clampf(follow*(1.-interest)+aside,-.23,.23)+inward,0)
     blink_delay -= delta
     if blink_delay < -.18:
         blink_delay = 2.25 + 2.12*absf(sin(elapsed*2.12))

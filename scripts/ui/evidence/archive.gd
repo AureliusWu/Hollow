@@ -9,6 +9,8 @@ var print_view: Snapshot
 var page_button: Button
 var annotation: Label
 var current := ""
+var ledger_back:=false
+var ledger_zoom:=false
 
 func _init(host) -> void:
     game = host
@@ -36,6 +38,8 @@ func read(id: String, content := "", returning := false) -> void:
         game._add_button(stack,"返回原件夹",catalog.bind(id))
     else:
         game._add_button(stack,"继续",game._close_modal)
+    if id=="ledger":
+        game._add_button(stack,"展开账簿   ·   七月原行与压痕",ledger.bind(returning))
     page_button = game._add_button(stack,"翻看背面",print_view.flip)
     print_view.visibility_changed.connect(_refresh)
     _refresh()
@@ -77,3 +81,25 @@ func catalog(focus := "") -> void:
             game._focus_choice(button)
     if not any:
         game._add_text(stack,"这里会留下每件实物的正面和背面。先去镇口的告示栏看看。")
+
+func ledger(returning: bool=false) -> void:
+    if not game.collected.has("ledger"): return
+    var page: Control=game._begin_modal("吉祥小卖部    /    赊账簿",false,true)
+    var leaf:=preload("res://scripts/ui/street/original.gd").new()
+    leaf.setup("ledger",ledger_back,ledger_zoom,game.options.values.contrast==1)
+    leaf.turned.connect(_flip_ledger.bind(returning))
+    game.folio.add_side(leaf)
+    game.page="ledger_detail"
+    game._add_text(page,"背页   /   三条压痕出自同一只手。姓名栏是记账人写的。" if ledger_back else "七月二十日   /   汽水壹瓶，赊。\n姓名栏写着「林小禾」。")
+    game._add_text(page,"账簿留了名字。谁站在卷帘门外，纸上没有画。")
+    game._add_button(page,"查看正面" if ledger_back else "翻看压痕",_flip_ledger.bind(returning))
+    game._add_button(page,"恢复整页" if ledger_zoom else "放大七月二十日",_zoom_ledger.bind(returning))
+    game._add_button(page,"合上账簿",read.bind("ledger","",returning))
+
+func _flip_ledger(returning: bool) -> void:
+    ledger_back=not ledger_back
+    ledger(returning)
+
+func _zoom_ledger(returning: bool) -> void:
+    ledger_zoom=not ledger_zoom
+    ledger(returning)

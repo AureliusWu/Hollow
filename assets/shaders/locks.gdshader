@@ -22,8 +22,8 @@ void fragment() {
     vec3 ash=mix(base,vec3(.072,.081,.093)+tint*vec3(.53,.73,.87),silver);
     ash*=keeper?vec3(.63,.71,.779):vec3(.751,.879,.97);
     ALBEDO=ash*pigment*(.84+.16*cos(pos.x*121.+pos.y*88.+UV.y*9.));
-    SPECULAR=.092;
+    SPECULAR=.061;
     ROUGHNESS=.72;
-    RIM=.083;
+    RIM=.047;
     RIM_TINT=.61;
 }

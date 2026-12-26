@@ -113,8 +113,8 @@ static func _finish(material: Material,id: String,keeper: bool) -> Material:
         lens.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
         lens.albedo_color = Color("89a5ae08")
         lens.metallic = 0.035
-        lens.metallic_specular = .065
-        lens.roughness = 0.27
+        lens.metallic_specular = .035
+        lens.roughness = 0.43
         lens.cull_mode = BaseMaterial3D.CULL_DISABLED
         return lens
     return material

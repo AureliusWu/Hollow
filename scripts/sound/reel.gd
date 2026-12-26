@@ -1,5 +1,5 @@
 extends AudioStreamPlayer
-## The same ten imported performances used by the town, in listening order.
+## Ten arrangements and two original interludes from the game.
 const Ambience = preload("res://scripts/sound/soundscape.gd")
 const TRACKS := [
     ["信箱里的夏天", "茉莉花   /   钢琴、拨弦", Ambience.CUES.letter],
@@ -11,7 +11,9 @@ const TRACKS := [
     ["檐下的回铃", "中国流行曲 · 第一首   /   簧片、毡琴", Ambience.CUES.brass],
     ["空着的一栏", "中国流行曲 · 第一首   /   风箱、毡琴", Ambience.CUES.coil],
     ["雨停以前", "茉莉花   /   拨弦、吹管", Ambience.CUES.after_rain],
-    ["复写纸", "茉莉花   /   钢琴、玻璃", Ambience.CUES.carbon]
+    ["复写纸", "茉莉花   /   钢琴、玻璃", Ambience.CUES.carbon],
+    ["账页之间", "小卖部   /   走访短曲", Ambience.CUES.between_columns],
+    ["空座", "西埠候船室   /   走访短曲", Ambience.CUES.empty_bench]
 ]
 signal changed
 var current := 0
@@ -22,7 +24,7 @@ var _held_seconds := 0.0
 var _seek_on_resume := false
 
 func _ready() -> void:
-    has_output = AudioServer.get_driver_name() != "Dummy"
+    has_output = preload("res://scripts/sound/output.gd").available()
     bus = Ambience.MUSIC
     volume_db = -7.0
     finished.connect(_on_finished)

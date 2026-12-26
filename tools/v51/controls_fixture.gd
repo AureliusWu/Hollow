@@ -255,7 +255,7 @@ func run()->void:
 	await modaljump("main",false)
 	await field(a,Vector3(-3.9,1.01,14),Vector3(-4.55,1.50,12.13))
 	await key(KEY_E);await tick(10)
-	if not test(FileAccess.file_exists("user://case01-v3.json") and g.collected.size()==1,"real E archived the poster and created independent save"):quit(4);return
+	if not test(FileAccess.file_exists("user://case01-v4.json") and g.collected.size()==1,"real E archived the poster and created independent save"):quit(4);return
 	if not await choose("继续"):quit(4);return
 	await tick(8)
 	var next2:String=g.objective_label.text
@@ -263,7 +263,7 @@ func run()->void:
 	await shot("main-after-evidence")
 	await key(KEY_ESCAPE)
 	if not await choose("返回标题") or not await onscene("title"):quit(4);return
-	var savehash:=FileAccess.get_sha256("user://case01-v3.json")
+	var savehash:=FileAccess.get_sha256("user://case01-v4.json")
 	if not await choose("第二声铃") or not await onscene("second_bell") or not await choose("接过录音盒"):quit(5);return
 	g=current_scene;a=g.person
 	test(g.stage=="walk" and g.status.text.contains("屋檐") and g.status.text.contains("下一步"),"actual side case opens with different errand")
@@ -286,6 +286,6 @@ func run()->void:
 	await key(KEY_E);await tick(20)
 	if not test(g.zone=="radio" and g.find_child("SurveyMiniMap",true,false)._zone=="radio","physical E at doorway -> radio interior"):quit(7);return
 	await check_sitting(g)
-	test(FileAccess.file_exists("user://second-bell-v1.cfg") and not savehash.is_empty() and FileAccess.get_sha256("user://case01-v3.json")==savehash,"side evidence + seating did not mutate main save bytes")
+	test(FileAccess.file_exists("user://second-bell-v1.cfg") and not savehash.is_empty() and FileAccess.get_sha256("user://case01-v4.json")==savehash,"side evidence + seating did not mutate main save bytes")
 	print("QA_DONE checks=",checks," errors=",failure)
 	quit(9 if failure else 0)

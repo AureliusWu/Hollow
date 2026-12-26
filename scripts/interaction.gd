@@ -23,11 +23,18 @@ static func choose(
         if distance < 0.01 or distance > MAX_DISTANCE:
             continue
         var alignment: float = forward.dot(delta / distance)
-        if alignment < MIN_ALIGNMENT:
+        if entry.get("id")=="detail.eaves" and (origin.z> -28.65 or forward.z<.75):
+            continue
+        var local: bool = entry.get("local",false)
+        if alignment < (.964 if local else MIN_ALIGNMENT):
             continue
         # Only an unobstructed candidate updates best_score. A lower score (or
         # a tie) cannot win, so avoid allocating and casting another physics ray.
         var score: float = alignment * 6.0 - distance * 0.40
+        # Give an aimed original first claim; side objects can still be
+        # targeted precisely beside the raincoat, ledger, seats and doors.
+        if local:
+            score += .12 - (1. - alignment)*17.
         if score <= best_score:
             continue
         var query := PhysicsRayQueryParameters3D.create(origin, target, 1)

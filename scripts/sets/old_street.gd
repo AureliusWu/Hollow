@@ -12,16 +12,16 @@ const JADE := Color("477065")
 const VERMILION := Color("a23121")
 const GLAZE := Color("344440")
 
-static func build(root: Node3D, night: bool, outcome: String) -> void:
+static func build(root: Node3D, night: bool, outcome: String, open_workshop:=true) -> void:
     _corners(root, night)
     _poster(root, outcome)
     _phone(root, night)
     _eaves(root, night)
     _arcade(root, night)
-    _alley(root)
+    _alley(root,open_workshop)
     _cycle(root)
     _village(root)
-    for item in [[-8.8,13.45,1.10,175], [7.6,4.0,1.28,317], [-6.9,-25.0,1.27,421], [8.3,-16.3,0.94,535], [-10.8,14.35,0.88,789]]:
+    for item in [[-8.8,13.45,1.10,175], [6.46,4.43,1.04,317], [-6.9,-25.0,1.27,421], [8.3,-16.3,0.94,535], [-10.8,14.35,0.88,789]]:
         Plants.tree(root,Vector3(item[0],0,item[1]),item[2],item[3])
     for item in [[-4.53,2.26,0.55],[-4.55,1.53,0.40],[4.51,-10.42,0.61],[4.47,12.37,0.58],[-4.65,-8.6,0.50]]:
         Plants.planter(root,Vector3(item[0],0.223,item[1]),item[2],int(item[1]*410))
@@ -168,6 +168,7 @@ static func _eaves(root: Node3D, night: bool) -> void:
     P.box(gate,Vector3(0,6.87,-1.24),Vector3(12.0,0.21,0.44),GLAZE,"concrete")
     for s in [-1.0,1.0]:
         var x: float = s * 3.29
+        P.solid(gate,Vector3(x,2.59,.27),Vector3(.447,5.18,.447))
         P.cylinder(gate,Vector3(x,2.59,0.27),0.236,5.18,Color.WHITE,"shrine_lacquer")
         P.cylinder(gate,Vector3(x,0.25,0.27),0.36,0.5,P.STEEL,"concrete",0.29)
         lantern(gate,Vector3(s*2.50,3.94,0.90),night)
@@ -194,20 +195,22 @@ static func lantern(root: Node3D, at: Vector3, night: bool) -> void:
     P.cylinder(root,at-Vector3.UP*0.65,0.052,0.4,VERMILION,"fabric",0.025)
     P.light(root,at-Vector3.UP*0.27,Color("ff7439"),1.3,4.3)
 
-static func _alley(parent: Node3D) -> void:
+static func _alley(parent: Node3D, open_workshop:=true) -> void:
     for i in 3:
         var shelter := P.group(parent,"",Vector3(8.015,0,-0.2+i*3.18),-PI/2)
-        P.box(shelter,Vector3(0,1.92,-1.76),Vector3(3.17,3.84,3.47),Color("757b67"),"plaster",true)
-        if i == 1:
-            P.box(shelter,Vector3(0,1.26,0.065),Vector3(2.65,2.50,0.14),Color("545950"),"steel")
-            for y in 12:
-                P.box(shelter,Vector3(0,0.12+y*0.21,0.162),Vector3(2.66,0.032,0.036),P.STEEL,"steel")
-            # This third sign sits BETWEEN two real case entrances. Closed shutter,
-            # unlit enamel tag and no hotspot distinguish it without HUD spoilers.
-            var tag := P.group(shelter,"ClosedRepairShop",Vector3(0.34,1.68,0.195))
-            tag.rotation.z = -0.025
-            P.box(tag,Vector3.ZERO,Vector3(0.72,0.32,0.018),Color("d2cbb1"),"steel")
-            P.text(tag,Vector3(0,0,0.019),"歇业",0.175,Color("343f38"),0,false)
+        if i==1 and open_workshop:
+            preload("res://scripts/sets/repair_lane.gd").shell(shelter)
+        else:
+            P.box(shelter,Vector3(0,1.92,-1.76),Vector3(3.17,3.84,3.47),Color("757b67"),"plaster",true)
+            if i==1:
+                # The short archive case has no workshop objects or leads.
+                # Keep its old closed frontage instead of a vacant lighted tunnel.
+                var shutter:=P.group(shelter,"ArchiveShutter",Vector3(0,1.26,.062))
+                P.box(shutter,Vector3.ZERO,Vector3(2.65,2.50,.14),Color("545950"),"steel")
+                for y in 12:
+                    P.box(shutter,Vector3(0,-1.14+y*.21,.1),Vector3(2.66,.032,.036),P.STEEL,"steel")
+                P.box(shutter,Vector3(.34,.42,.14),Vector3(.72,.32,.018),Color("d2cbb1"),"steel")
+                P.text(shutter,Vector3(.34,.42,.159),"歇业",.175,Color("343f38"),0,false)
         P.box(shelter,Vector3(0,3.18,0.061),Vector3(3.06,0.72,0.16),RUST if i==0 else JADE)
         P.text(shelter,Vector3(0,3.18,0.15),["红星照相馆","修 理 铺","邮 政 所"][i],0.32)
         P.box(shelter,Vector3(0,3.7,0.58),Vector3(3.21,0.15,1.92),GLAZE,"steel").rotation.x=0.12

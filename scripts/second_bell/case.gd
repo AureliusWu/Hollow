@@ -236,7 +236,7 @@ func _intro() -> void:
     _page("intro","怀声镇 · 独立短案","屋檐下的第二声铃")
     _para("店主把磁带盒搁在柜台上，封套上写着“街播”。\n\n“我爸以前在广播站，替人念过一回招领。那天我就在店门口，只记得喇叭响了一声。”他点点封套，“你帮我看看，这两个字写得对不对？”")
     _para("他往屋檐下一指：“试喇叭那张纸还挂着。带子归广播站管，喇叭线得问邮政所。看完回来，我就在这儿。”",Ink.MUTED)
-    _para("WASD 走动，鼠标转身，E 调查。J 看案卷，M 看路线，H 开关指路。这个故事单独存档。",Ink.GOLD)
+    _para("WASD 走动，鼠标或方向键转身，F3 切换分步移动，E 调查。J 看案卷，M 看路线，H 开关指路。这个故事单独存档。",Ink.GOLD)
     if state.recovered: _para("已从备份接上进度。损坏的存档会保留。",Ink.GOLD)
     elif state.damaged: _para("番外存档打不开。先逛逛不会覆盖它；记下新进度时，旧文件会另外保留。",Ink.DANGER)
     _btn("回到现场" if not state.found.is_empty() else "接过录音盒",_roam,true)
@@ -254,6 +254,7 @@ func _refresh() -> void:
     if not is_instance_valid(status): return
     brief_status=Brief.side(state.found,state.completed,zone)
     status.text="附卷 07    /    "+Pages.NAMES[zone]+"    ·    原件 %d / 3"%state.found.size()
+    if person.step_mode: status.text+="    ·    分步移动 F3"
     if stage=="walk": status.text += "\n"+str(brief_status.goal)+"\n下一步　"+str(brief_status.step)
     if state.reported_error: status.text+="    ·    存档失败"
     if state.completed: status.text+=("    ·    已结案" if not state.reported_error else "    ·    未归档")
@@ -292,6 +293,10 @@ func _input(ev: InputEvent) -> void:
             if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not person.seat_interact():
                 var hit:=aimed()
                 if not hit.is_empty(): interact(str(hit.id))
+        elif k==KEY_F3:
+            person.step_mode=not person.step_mode
+            person.step_left=0.
+            _refresh()
         elif k==KEY_F1: hud.visible = not hud.visible
         elif k==KEY_J: _journal()
         elif k==KEY_M: _route_slip()
@@ -364,9 +369,9 @@ func _process(_delta:float) -> void:
     if not is_instance_valid(audio_badge) or not speaker.playing: return
     var t:=speaker.get_playback_position()
     if active=="eaves_shop":
-        audio_badge.text="17:58   ·   试音记录" if t<0.20 else ("▴   ［店门号筒：短铃一响，尾音渐散。］" if t<1.35 else "─   试音记录到此为止。")
+        audio_badge.text="17:58   ·   试音记录" if t<0.20 else ("▲   ［店门号筒：短铃一响，尾音渐散。］" if t<1.35 else "─   试音记录到此为止。")
     elif active=="eaves_monitor":
-        audio_badge.text="18:00   ·   室内监听" if t<0.23 else ("▴   ［监听带：一声铃，带底轻响。］" if t<1.35 else "［同期逐字稿 · 无配音］招领：蓝布套钥匙一串。")
+        audio_badge.text="18:00   ·   室内监听" if t<0.23 else ("▲   ［监听带：一声铃，带底轻响。］" if t<1.35 else "［同期逐字稿 · 无配音］招领：蓝布套钥匙一串。")
 
 func _clip_finished() -> void:
     if is_instance_valid(deck): deck.call("set_playing",false)

@@ -4,6 +4,8 @@ const Landmarks = preload("res://scripts/landmarks.gd")
 ## Never teleports the player, grants clues, or calls investigation/deduction handlers.
 var output_dir := "res://build/player-journey"
 var full_case := false
+var street_case:=OS.get_cmdline_user_args().has("--qa-street")
+var street_after:=OS.get_cmdline_user_args().has("--qa-after")
 var paper_outcome := false
 var wires = preload("res://tests/line_route.gd").new(self)
 var extension = preload("res://tests/case_route.gd").new(self)
@@ -22,6 +24,9 @@ var last_zone := ""
 var capture_active := false
 const TEST_MOUSE := 717
 var external_motion := 0
+# Review footage uses exactly the same route and normal input functions.
+# Spread mouse motion across frames so viewers can follow a physical turn.
+var filming:=OS.get_cmdline_user_args().has("--street-movie")
 var interrupted_walks: Array[Dictionary] = []
 
 func _input(event: InputEvent) -> void:
@@ -47,7 +52,7 @@ func _run() -> void:
         game.set("persistence_enabled", false)
         get_tree().root.add_child(game)
     else:
-        output_dir = game.save_path.get_base_dir() if full_case else "user://qa/route-" + str(ProjectSettings.get_setting("application/config/version"))
+        output_dir = game.save_path.get_base_dir() if full_case or street_case else "user://qa/route-" + str(ProjectSettings.get_setting("application/config/version"))
         if not OS.has_feature("editor"):
             print("EXPORTED_JOURNEY: ", ProjectSettings.get_setting("application/config/version"))
     actor = game.get_node("Player")
@@ -59,7 +64,15 @@ func _run() -> void:
     if fast:
         RenderingServer.set_render_loop_enabled(false)
     await _snap("01_arrival")
+    if filming:
+        for i in 65: await get_tree().process_frame
     await _click("继续", true)
+    if street_case and not (street_after and full_case):
+        await preload("res://tests/v60_walk.gd").new(self).tour(OS.get_cmdline_user_args().has("--qa-resume"))
+        if failed: return
+        if not full_case:
+            await _report()
+            return
     if full_case:
         await _snap("01b_street")
     await _walk(Vector3(0, 0, 14))
@@ -194,6 +207,10 @@ func _run() -> void:
             if record.is_empty() or record.data.found != game.collected.keys() or not record.data.finished:
                 _fail("Completed EXE QA save did not round-trip")
                 return
+        if street_case and street_after:
+            if game.modal.visible: await _key(KEY_ESCAPE)
+            await preload("res://tests/v60_walk.gd").new(self).tour()
+            if failed: return
         await _report()
         return
     if not game.finished or game.collected.size() != 13:
@@ -225,9 +242,13 @@ func _report() -> void:
         "ignored_desktop_motion": external_motion, "movement_represses": interrupted_walks,
         "device": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(),
         "resolution": str(get_tree().root.size), "walking_frames": _metrics(), "transitions": transitions, "method": "continuous WASD/mouse/key/GUI input; no teleports or evidence injection",
-        "metres_walked": travelled, "walking_ticks": walking_ticks, "stages": stages}, "  "))
+        "ending":"end_air" if game.collected.has("end_air") else "end_paper" if game.collected.has("end_paper") else "",
+        "main_count":game.collected.size(),"movie":filming,
+        "street_file":game.neighbors.file.snapshot(),"metres_walked": travelled, "walking_ticks": walking_ticks, "stages": stages}, "  "))
     report.close()
-    if full_case:
+    if street_case and not full_case:
+        print("STREET_JOURNEY_OK: %d stages; %.1f m; %s" % [stages.size(),travelled,str(game.neighbors.file.decisions)])
+    elif full_case:
         print("FULL_JOURNEY_OK: %d stages; %.1f m; %d records; %s" % [stages.size(), travelled, game.collected.size(), "paper" if paper_outcome else "air"])
     else:
         print("PLAYER_JOURNEY_OK: " + str(stages.size()) + " stages; " + str(snappedf(travelled, 0.1)) + " metres; all thirteen clues; wrong/correct deduction; menu and restart")
@@ -256,11 +277,15 @@ func _look(at: Vector3) -> void:
     var delta: Vector3 = at - eye.global_position
     var yaw: float = atan2(-delta.x, -delta.z)
     var pitch: float = atan2(delta.y, Vector2(delta.x, delta.z).length())
-    var motion := InputEventMouseMotion.new()
-    motion.device = TEST_MOUSE
-    # Simulate screen-pixel motion. The viewport's scaled relative delta is independent.
-    motion.screen_relative = Vector2(-angle_difference(actor.rotation.y, yaw), -(pitch - eye.rotation.x)) / actor.look_sensitivity
-    Input.parse_input_event(motion)
+    var angles:=Vector2(-angle_difference(actor.rotation.y,yaw),-(pitch-eye.rotation.x))
+    var steps:=clampi(ceili(angles.length()*11.),5,38) if filming else 1
+    for j in steps:
+        var motion:=InputEventMouseMotion.new()
+        motion.device=TEST_MOUSE
+        var portion:=smoothstep(0.,steps,j+1)-smoothstep(0.,steps,j)
+        motion.screen_relative=angles*portion/actor.look_sensitivity
+        Input.parse_input_event(motion)
+        if filming: await get_tree().process_frame
     await get_tree().process_frame
     await get_tree().process_frame
 
@@ -320,6 +345,8 @@ func _inspect(at: Vector3, expected: String) -> void:
         await _snap("missing_focus")
         _fail("Expected visible target " + expected + ", got " + str(game.focus_id))
         return
+    if filming:
+        for i in 19: await get_tree().process_frame
     var source: String = game.current_zone
     var start := Time.get_ticks_usec()
     await _key(KEY_E)
@@ -370,6 +397,8 @@ func _click(label: String, exact: bool = false) -> void:
     if get_tree().root.gui_get_focus_owner() != button:
         _fail("Cannot reach choice with Tab: " + label)
         return
+    if filming:
+        for i in 16: await get_tree().process_frame
     await _key(KEY_ENTER)
     await get_tree().process_frame
     if fast:

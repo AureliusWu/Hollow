@@ -2,8 +2,10 @@ extends RefCounted
 ## Validated staging with rollback and a last-known-good investigation backup.
 ## The .pending file is never considered committed when loading.
 const ReturnFile = preload("res://scripts/case/return_file.gd")
-const CURRENT := "user://case01-v3.json"
-const PREVIOUS := "user://case01-v2.json"
+const StreetFile = preload("res://scripts/side_cases/records.gd")
+const CURRENT := "user://case01-v4.json"
+const PREVIOUS := "user://case01-v3.json"
+const V2 := "user://case01-v2.json"
 const FIRST := "user://case01-v1.json"
 const LEGACY := "user://case01-save.json"
 const COPIES := ["", ".rollback", ".previous", ".previous.rollback"]
@@ -34,6 +36,14 @@ func _normalize(value: Variant) -> Dictionary:
     var zone: Variant = value.get("zone", "street")
     if zone is String and zone != "street" and ReturnFile.ZONES.has(zone):
         data["zone"] = zone
+    # v4 is additive. The original case keeps its closed set of evidence IDs.
+    if value.has("street_file"):
+        if not value.street_file is Dictionary:
+            return {}
+        var street := StreetFile.new()
+        street.read(value.street_file)
+        var additional := street.snapshot()
+        if not additional.is_empty(): data["street_file"] = additional
     return data
 
 func _read(path: String) -> Dictionary:
@@ -61,7 +71,7 @@ static func read_path(current: String = CURRENT, previous: String = PREVIOUS, fi
         if legacy!="":
             candidates.append(legacy)
     elif current==CURRENT and previous==PREVIOUS:
-        candidates.append_array([FIRST,LEGACY])
+        candidates.append_array([V2,FIRST,LEGACY])
     for path in candidates:
         for suffix in COPIES:
             if FileAccess.file_exists(path + suffix):
@@ -84,6 +94,24 @@ func load_record(path: String) -> Dictionary:
             recovered = candidate != path
             recovery_source = candidate if recovered else ""
             return record
+    return {}
+
+# Current investigations own their entire chain even when damaged. Before
+# the first migration only, skip an unreadable legacy version with an explicit
+# recovery notice. Never write to, rename or remove the source.
+func load_profile(paths: Array=[CURRENT,PREVIOUS,V2,FIRST,LEGACY]) -> Dictionary:
+    var skipped:=""
+    for base: String in paths:
+        if not has_record_files(base): continue
+        var record:=load_record(base)
+        if base==paths[0]: return record
+        if not record.is_empty():
+            if skipped!="":
+                recovered=true
+                recovery_source=record.path
+                record["skipped"]=skipped
+            return record
+        if skipped=="": skipped=base
     return {}
 
 func _stage(path: String, bytes: String, expected: Dictionary) -> bool:
@@ -138,13 +166,12 @@ func _promote(stage: String, target: String) -> bool:
         _remove(rollback)
     return true
 
-# No committed copy could be read. Before replacing a slot, preserve every
-# surviving file outside the playable chain, including old interrupted rotations.
+# Preserve all unreadable slots before rotation, even when a later backup is valid.
 # Copy (never move) so a failed archive leaves the live names and bytes intact.
 func _archive_unreadable_chain(path: String) -> bool:
     for suffix in COPIES:
         var source: String = path + suffix
-        if not FileAccess.file_exists(source):
+        if not FileAccess.file_exists(source) or not _read(source).is_empty():
             continue
         var digest := FileAccess.get_sha256(source)
         if digest.is_empty():
@@ -178,7 +205,7 @@ func write_record(path: String, value: Dictionary) -> bool:
     if not _stage(stage, JSON.stringify(expected), expected):
         return false
     var prior: Dictionary = load_record(path)
-    if prior.is_empty() and not _archive_unreadable_chain(path):
+    if not _archive_unreadable_chain(path):
         _remove(stage)
         return false
     if not prior.is_empty() and prior["path"] != path + ".previous":

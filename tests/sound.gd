@@ -23,12 +23,15 @@ func _run() -> void:
     var total := 0.0
     var seen := {}
     for entry in Reel.TRACKS:
-        var track: AudioStreamOggVorbis = entry[2]
+        var track: AudioStream = entry[2]
         total += track.get_length()
-        _check(track.get_length()>10 and not track.loop, "one-shot performance " + str(entry[0]))
+        if track is AudioStreamWAV:
+            _check(track.get_length()>7.5 and track.loop_mode==AudioStreamWAV.LOOP_DISABLED,"one-shot short " + str(entry[0]))
+        else:
+            _check(track.get_length()>10 and not track.loop, "one-shot performance " + str(entry[0]))
         _check(not seen.has(track), "repeated audio file")
         seen[track]=true
-    _check(total>538.1 and total<538.5, "length changed %.3f"%total)
+    _check(seen.size()==12 and total>558.7 and total<559.1, "length changed %.3f"%total)
     Score.mix(config.values)
     root.add_child(mixer)
     mixer.cover()
@@ -131,6 +134,7 @@ func _measure(music: int, rain: int) -> void:
         var data := await _sample(meter,0.61)
         print("MUSIC_MEASURE: %d samples=%d peak=%.6f RMS=%.6f" % [i+1,data[0],data[1],data[2]])
         _check(data[0]>5000 and data[1]>0.001 and data[1]<0.999 and data[2]>0.0001, "output level "+str(i+1))
+    deck.choose(9)
     deck.toggle()
     await create_timer(0.4).timeout
     var quiet := await _sample(meter,0.32)

@@ -4,6 +4,7 @@ extends Node
 const Landmarks = preload("res://scripts/landmarks.gd")
 const NearField = preload("res://scripts/sound/slice_emitter.gd")
 const CUES := {
+    "empty_bench": preload("res://assets/sound/street/empty_bench.wav"),
     "between_columns": preload("res://assets/sound/v51_between_the_columns.wav"),
     "copy_at_closing": preload("res://assets/sound/carbon_copy_at_closing.wav"),
     "letter": preload("res://assets/sound/letter.ogg"),
@@ -21,6 +22,7 @@ const ROOM = preload("res://assets/sound/on_glass.ogg")
 const RELAY = preload("res://assets/sound/signal.ogg")
 const MUSIC := "Hollow Music"
 const AIR := "Hollow Air"
+const EFFECTS := "Hollow Effects"
 const SILENT := -74.0
 var beds: Array[AudioStreamPlayer] = []
 var weather: Array[AudioStreamPlayer] = []
@@ -50,9 +52,10 @@ static func _bus(label: String, amount: int) -> void:
 static func mix(settings: Dictionary) -> void:
     _bus(MUSIC, settings.music)
     _bus(AIR, settings.ambient)
+    _bus(EFFECTS, settings.get("effects",3))
 
 func _ready() -> void:
-    active = AudioServer.get_driver_name() != "Dummy"
+    active = preload("res://scripts/sound/output.gd").available()
     for i in 2:
         var voice := AudioStreamPlayer.new()
         voice.bus = MUSIC
@@ -109,6 +112,7 @@ func enter(area: String, eerie: bool, resolved: bool) -> void:
     if playing_in == area and settled == resolved:
         return
     speaker.stop()
+    stop_street_cue()
     replay_time = 0
     open_air = area in ["street", "ferry"]
     playing_in = area
@@ -154,6 +158,11 @@ func cue(key: String) -> void:
     voice.volume_db = -32.0
     if active:
         voice.play()
+
+func stop_street_cue() -> void:
+    for layer in beds:
+        if layer.stream==CUES.empty_bench: layer.stop()
+    if tune=="empty_bench": tune=""
 
 func listen(is_listening: bool, is_reading: bool) -> void:
     duck = -29.0 if is_listening else (-7.0 if is_reading else 0.0)

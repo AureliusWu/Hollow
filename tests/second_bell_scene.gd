@@ -43,6 +43,7 @@ func run():
     tmp_path=d+"/fixture.cfg"
     await launch()
     ck(n.stage=="intro" and n.state.found.is_empty(),"fresh chapter")
+    ck(n.world.find_child("ArchiveShutter",true,false)!=null and not n.world.has_node("Passage"),"independent short case retains closed workshop")
     press("接过录音盒")
     await hit("eaves_shop",Vector3(-2.64,1.01,3.4))
     press("翻开夹页")

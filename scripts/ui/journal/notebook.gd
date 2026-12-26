@@ -34,12 +34,14 @@ func journal() -> void:
     else:
         game._add_text(stack,words,52)
     game._add_text(stack, "关键证据 " + str(game._required_found()) + " / 4  ·  已记录 " + str(game.collected.size()) + " 条线索", 30)
+    if not game.neighbors.file.facts.is_empty(): game.neighbors.notes.journal(stack)
     game.continuation.journal_actions(stack)
     if game._ready_to_deduce():
         game._add_button(stack, "回顾时间推理" if game.finished else "整理时间线 · 开始推理", game._deduction if game.finished else game.reconstruction.begin)
     else:
         game._add_text(stack, "还需调查：" + CaseBoard.missing(game.collected), 58)
     game._add_button(stack, "证据关联板", game._inquiry_board)
+    if game.neighbors.file.facts.is_empty(): game.neighbors.notes.journal(stack)
     game.darkroom.journal(stack)
     game.lines.notes.journal(stack)
     game._add_button(stack, "调查线索 · 下一步去哪里", game._inquiry_leads)
@@ -126,6 +128,7 @@ func town_map() -> void:
     game.page = "map"
     var chart := TownMap.new()
     chart.setup(game)
+    chart.pins_requested.connect(game.neighbors.notes.pins)
     chart.destination.connect(game._track_location)
     stack.add_child(chart)
     var task: Dictionary = game.tracked_goal()
@@ -133,12 +136,24 @@ func town_map() -> void:
     var mode: String = "自选地点" if not game.map_pin.is_empty() else "调查目标"
     game._add_text(stack,"当前位置  /  "+here+"。")
     game._add_text(stack,mode+"  /  "+str(task.get("detail","当前无标记，可自由走访。")))
+    if "workshop" in game.neighbors.file.seen or "lane" in game.neighbors.file.seen:
+        game._add_text(stack,"东巷详图  ·  Q    青线从修理铺前门穿到后门，再沿邮政所南墙绕回旧街。",24)
+    for place in game.neighbors.file.pins:
+        game._add_text(stack,"○   自留图钉    "+str(game.neighbors.C.PLACES[place][0]),24)
     game._add_button(stack, "收起地图  ·  M", game._close_modal)
     if not game.map_pin.is_empty():
         game._add_button(stack, "清除标记 · 恢复主线指路", game._track_location.bind(""))
     game._add_button(stack, "选择走访地点", game._choose_route)
+    game._add_button(stack, "个人图钉   /   %d 枚   ·   P"%game.neighbors.file.pins.size(), game.neighbors.notes.pins)
+    game.neighbors.notes.quiet_control(stack,game._town_map)
     game._add_button(stack, "查阅笔记  ·  J", game._journal)
-    chart.grab_focus.call_deferred()
+    _focus_chart.call_deferred(chart)
+
+func _focus_chart(chart: Control) -> void:
+    if is_instance_valid(chart) and chart.is_inside_tree() and chart.is_visible_in_tree() and game.page=="map":
+        chart.grab_focus()
+        # Reset once on open. Subsequent scrolling belongs to the reader.
+        game.folio.scroll.scroll_vertical=0
 
 func choose_route() -> void:
     var stack: VBoxContainer = game._begin_modal("走访标记")

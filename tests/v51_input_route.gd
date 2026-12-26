@@ -27,12 +27,23 @@ class Trial extends "res://tests/journey_runner.gd":
     func dwell(n:int) -> void:
         for _i in n: await get_tree().process_frame
     func must(v:bool,why:String) -> bool:
-        if not v: _fail(why)
+        if not v:
+            if is_instance_valid(game):
+                print("ROUTE_MISS ",why," page=",game.page," modal=",game.modal.visible," title=",game.folio.header.text," focused=",get_window().has_focus())
+            _fail(why)
         return v
     func shot(label:String) -> void:
         await RenderingServer.frame_post_draw
         var im := get_viewport().get_texture().get_image()
         if im == null or im.is_empty() or im.save_png(output_dir+"/"+label+".png") != OK: _fail("capture "+label)
+    func _notification(what: int) -> void:
+        if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(game):
+            print("ROUTE_FOCUS_LOST page=",game.page," modal=",game.modal.visible," zone=",game.current_zone)
+            # Normal focus loss correctly opens the pause menu. A paused
+            # machine run is not a performance sample. Never auto-resume it.
+            if OS.get_environment("HOLLOW_REVISIT")=="1":
+                get_tree().quit(32)
+
     func _run() -> void:
         fast = false
         started = Time.get_ticks_msec()
@@ -51,6 +62,7 @@ class Trial extends "res://tests/journey_runner.gd":
         if not must(title != null and title.text==("继续调查" if resume else "开始调查"),"title/current save state"): return
         await shot("00_title")
         await dwell(45 if movie_dwell else 4)
+        var enter_ms:=Time.get_ticks_msec()
         await _key(KEY_ENTER)
         for _i in 440:
             if get_tree().current_scene and get_tree().current_scene.scene_file_path=="res://scenes/main.tscn": break
@@ -60,6 +72,9 @@ class Trial extends "res://tests/journey_runner.gd":
         actor = game.get_node("Player")
         eye = game.get_node("Player/Camera3D")
         if not must(not game.guidance_enabled and game._survey_goal()==null,"optional guidance off"): return
+        await RenderingServer.frame_post_draw
+        var opening_ms:=Time.get_ticks_msec()-enter_ms
+        print("TITLE_TO_STREET_MS ",opening_ms)
         if resume:
             if not must(game.collected.has("poster") and game.collected.has("ledger"), "two actual read records survive restart"): return
             await shot("08_restored")
@@ -102,7 +117,16 @@ class Trial extends "res://tests/journey_runner.gd":
         if not must(game.page=="map","M opens geographic map"):return
         await _key(KEY_M)
         if not must(game.collected.has("poster") and game.collected.has("ledger") and not game.guidance_enabled,"both originals preserved"):return
-        var report:={"version":str(ProjectSettings.get_setting("application/config/version")),"adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"window":str(get_tree().root.size),"wall_seconds":(Time.get_ticks_msec()-started)/1000.0,"walk_frames":_metrics(),"transitions":transitions,"stages":stages,"metres":travelled,"movie":movie_dwell,"reverse":reversed_order,"real_events":true,"guidance":game.guidance_enabled}
+        var outward:=_metrics()
+        if OS.get_environment("HOLLOW_REVISIT")=="1":
+            await _walk(Vector3(0,0,3.5))
+            await _inspect(Vector3(0,1.25,5.6),"exit")
+            await dwell(16)
+            await _walk(Vector3(-2.7,0,4))
+            await _inspect(Vector3(-4.85,1.2,4),"enter_shop")
+            await dwell(16)
+            if not must(game.current_zone=="shop" and game.collected.has("ledger") and transitions.size()==3,"actual return and second doorway"):return
+        var report:={"opening_ms":opening_ms,"version":str(ProjectSettings.get_setting("application/config/version")),"adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"window":str(get_tree().root.size),"wall_seconds":(Time.get_ticks_msec()-started)/1000.0,"walk_frames":outward,"transitions":transitions,"stages":stages,"metres":travelled,"movie":movie_dwell,"reverse":reversed_order,"real_events":true,"guidance":game.guidance_enabled}
         var f:=FileAccess.open(output_dir+"/route.json",FileAccess.WRITE)
         f.store_string(JSON.stringify(report,"  "));f.close()
         if recording: recording.finish()

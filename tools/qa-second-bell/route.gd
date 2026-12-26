@@ -1,4 +1,5 @@
 extends SceneTree
+const MAIN_FILE=preload("res://scripts/save_store.gd").CURRENT
 
 class Watcher extends Node:
     var mouse_suppressed := 0
@@ -153,7 +154,7 @@ func startup() -> void:
     if current_scene.preview or current_scene.journey: bad("wrong title entry"); return
     await shot("title")
     if phase == "first":
-        if FileAccess.file_exists("user://case01-v3.json"): bad("dirty QA profile");return
+        if FileAccess.file_exists(MAIN_FILE): bad("dirty QA profile");return
         await choose("开始调查")
         if not await scene_is("res://scenes/main.tscn"):return
         var driver:= Inputs.new()
@@ -166,7 +167,7 @@ func startup() -> void:
         await driver._walk(Vector3(0,0,14))
         await driver._walk(Vector3(-3.9,0,14))
         await driver._inspect(Vector3(-4.55,1.5,12.13),"poster")
-        if not FileAccess.file_exists("user://case01-v3.json") or current_scene.collected.size()!=1:bad("old case first normal clue/save failed"); return
+        if not FileAccess.file_exists(MAIN_FILE) or current_scene.collected.size()!=1:bad("old case first normal clue/save failed"); return
         await shot("old_case_poster")
         await driver._click("继续",true)
         await driver._key(KEY_ESCAPE)
@@ -180,10 +181,10 @@ func startup() -> void:
         if not current_scene.continuing:bad("old clue not detected on returned title");return
         mark("old original case playable, one clue saved through physics+E")
         var hashfile:=FileAccess.open(dir.path_join("old.sha"),FileAccess.WRITE)
-        hashfile.store_string(FileAccess.get_sha256("user://case01-v3.json"))
+        hashfile.store_string(FileAccess.get_sha256(MAIN_FILE))
         hashfile.close()
         driver.queue_free()
-    if not FileAccess.file_exists(dir.path_join("old.sha")) or not FileAccess.file_exists("user://case01-v3.json") or FileAccess.get_sha256("user://case01-v3.json")!=FileAccess.get_file_as_string(dir.path_join("old.sha")):
+    if not FileAccess.file_exists(dir.path_join("old.sha")) or not FileAccess.file_exists(MAIN_FILE) or FileAccess.get_sha256(MAIN_FILE)!=FileAccess.get_file_as_string(dir.path_join("old.sha")):
         bad("old first case record checksum mismatch"); return
     await choose("第二声铃")
     if not await scene_is("res://scenes/second_bell.tscn"):return
@@ -249,12 +250,16 @@ func run_qa() -> void:
         await choose("监听带")
         if not check_text("18:00"):return
         mark("third process: completed status retained; original evidence reread")
-        if FileAccess.get_sha256("user://case01-v3.json")!=FileAccess.get_file_as_string(dir.path_join("old.sha")):bad("old first-case save changed");return
+        if FileAccess.get_sha256(MAIN_FILE)!=FileAccess.get_file_as_string(dir.path_join("old.sha")):bad("old first-case save changed");return
         print("IQA_DONE phase=",phase," marks=",marks," physics_walk_m=",total_walk)
         quit(0);return
     if phase=="first":
         if g.state.found.size()!=0:bad("not an empty new case");return
         await choose("接过录音盒")
+        await key(KEY_F3)
+        if not g.person.step_mode or not check_text("分步移动"):bad("step walking indicator");return
+        await key(KEY_F3)
+        if g.person.step_mode:bad("continuous walking not restored");return
         await walk(Vector2(-2.75,3.65))
         await use_item("eaves_shop")
         await choose("放下")
@@ -273,7 +278,7 @@ func run_qa() -> void:
         await choose("保存并返回标题")
         if not await scene_is("res://scenes/title.tscn"):return
         mark("first case SHA unchanged and addendum one item autosaved")
-        if FileAccess.get_sha256("user://case01-v3.json")!=FileAccess.get_file_as_string(dir.path_join("old.sha")):bad("old first-case save changed");return
+        if FileAccess.get_sha256(MAIN_FILE)!=FileAccess.get_file_as_string(dir.path_join("old.sha")):bad("old first-case save changed");return
         print("IQA_DONE phase=",phase," marks=",marks," physics_walk_m=",total_walk)
         await choose("退出游戏")
         return
@@ -334,6 +339,6 @@ func run_qa() -> void:
     mark("actual 3-D rooms, 3 readings, correct scoped conclusion in silence")
     await choose("返回标题")
     if not await scene_is("res://scenes/title.tscn"):return
-    if FileAccess.get_sha256("user://case01-v3.json")!=FileAccess.get_file_as_string(dir.path_join("old.sha")):bad("old save not preserved");return
+    if FileAccess.get_sha256(MAIN_FILE)!=FileAccess.get_file_as_string(dir.path_join("old.sha")):bad("old save not preserved");return
     print("IQA_DONE phase=",phase," marks=",marks," physics_walk_m=",total_walk)
     await choose("退出游戏")

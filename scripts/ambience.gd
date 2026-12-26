@@ -24,6 +24,7 @@ var warmer := Thread.new()
 func _ready() -> void:
     foley_player = AudioStreamPlayer.new()
     foley_player.name = "FootstepsAndObjects"
+    foley_player.bus = "Hollow Effects"
     foley_player.volume_db = -12.0
     add_child(foley_player)
     ambient_player = AudioStreamPlayer.new()
@@ -34,6 +35,7 @@ func _ready() -> void:
 
     event_player = AudioStreamPlayer.new()
     event_player.name = "UncannySting"
+    event_player.bus = "Hollow Effects"
     event_player.volume_db = -12.0
     add_child(event_player)
     set_process(false)
@@ -56,7 +58,7 @@ func play_zone(new_zone: String) -> void:
     var first := zone.is_empty()
     zone = new_zone
     step_distance = 0.0
-    if first and AudioServer.get_driver_name() != "Dummy":
+    if first and preload("res://scripts/sound/output.gd").available():
         if warmer.start(_prepare, Thread.PRIORITY_LOW) == OK:
             set_process(true)
     ambient_player.stop()
@@ -87,7 +89,7 @@ func _process(_delta: float) -> void:
 func _start(channel: AudioStreamPlayer) -> void:
     # With no output device, retain the PCM and stream state for validation
     # without allocating asynchronous playback that can outlive a short test.
-    if AudioServer.get_driver_name() != "Dummy":
+    if preload("res://scripts/sound/output.gd").available():
         channel.play()
 
 func _exit_tree() -> void:
@@ -147,7 +149,7 @@ func effect(kind: String) -> void:
         foley[kind] = _make_clip(kind, duration, false)
     foley_player.stop()
     # Environment slider also silences this optional archive-paper effect.
-    foley_player.bus = "Hollow Air" if kind == "ledger_leaf" else "Master"
+    foley_player.bus = "Hollow Air" if kind == "ledger_leaf" else "Hollow Effects"
     foley_player.stream = foley[kind]
     foley_player.volume_db = -15.0 if kind.begins_with("shoe") or kind.begins_with("board") else -10.0
     _start(foley_player)

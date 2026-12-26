@@ -26,15 +26,50 @@ var found := {}
 var quality := 1
 var deck: TapeDeck
 var bench: Rig
+var street_file: RefCounted
+# At most one detached exterior per running case. It has no player, ambient
+# emitters, cameras, interactable records, receipts or active physics while
+# indoors. A changed sign, lighting state or accessibility setting rebuilds it.
+var parked_street: Node3D
+var street_signature: Array=[]
+var reused_street:=false
+
+func _discard_exterior() -> void:
+    if is_instance_valid(parked_street):
+        parked_street.free()
+    parked_street=null
+
+func _exit_tree() -> void:
+    _discard_exterior()
+
+var profiling:=OS.get_environment("HOLLOW_PROFILE_DOORS")=="1"
+var _phase:=0
+var timing: Dictionary={}
+
+func trace(part: String) -> void:
+    if not profiling: return
+    var t:=Time.get_ticks_usec()
+    if part=="":
+        timing={}
+    else:
+        timing[part]=snappedf((t-_phase)/1000.,.01)
+    _phase=t
 
 func build_zone(zone: String) -> void:
+    trace("")
     current_zone = zone
+    reused_street=false
     deck = null
     bench = null
     for child in get_children():
         remove_child(child)
-        child.queue_free()
+        if child.name=="TownSet" and zone!="street" and street_file!=null:
+            _discard_exterior()
+            parked_street=child
+        else:
+            child.queue_free()
     hotspots.clear()
+    trace("detach")
     match zone:
         "street":
             _build_street()
@@ -65,10 +100,17 @@ func build_zone(zone: String) -> void:
             _spot("ferry_tray", "检索接诊回执", Landmarks.FERRY_TRAY)
         _:
             push_error("Unknown zone: " + zone)
+    trace("structure")
     if zone in ["shop", "school", "radio", "ferry"]:
         Interiors.dress(self,zone,haunted and resolution.is_empty(),reduced,quality)
-    preload("res://scripts/sets/period_props.gd").build(self,zone)
+    trace("interior")
+    if not reused_street: preload("res://scripts/sets/period_props.gd").build(self,zone)
+    if street_file!=null:
+        preload("res://scripts/sets/neighbourhood.gd").place(self)
     show_receipt()
+    if zone=="street" and street_file!=null and DisplayServer.get_name()!="headless":
+        preload("res://scripts/sets/street_detail.gd").finish(self)
+    trace("dressing")
 
 func show_receipt() -> void:
     if has_node("LeftReceipt"):
@@ -83,22 +125,30 @@ func _spot(id: String, name: String, pos: Vector3, body: CollisionObject3D = nul
     hotspots.append(entry)
 
 func _build_street() -> void:
-    # Main street now has an independently art-directed world-space set.
-    TownSet.build(self, haunted and resolution.is_empty(), resolution == "end_air")
+    var signature:=[haunted,resolution,quality,reduced,found.has("wire_patch"),found.has("coat_account"),street_file!=null]
+    if is_instance_valid(parked_street) and street_signature==signature:
+        var exterior:=parked_street
+        parked_street=null
+        add_child(exterior)
+        reused_street=true
+    else:
+        _discard_exterior()
+        street_signature=signature
+        TownSet.build(self, haunted and resolution.is_empty(), resolution == "end_air")
+        FerrySet.facade(get_node("TownSet"))
+        OldStreet.build(get_node("TownSet"), haunted and resolution.is_empty(), resolution, street_file!=null)
+        preload("res://scripts/sets/street_wayfinding.gd").install(get_node("TownSet"))
+        Studio.front(get_node("TownSet"))
+        PostOffice.facade(get_node("TownSet"),found)
+        PostOffice.tag(get_node("TownSet"))
+        Monsoon.dress(get_node("TownSet"),haunted and resolution.is_empty(),not resolution.is_empty(),reduced,found.has("coat_account"))
     var paving: ShaderMaterial = get_node("TownSet/Slate").material_override
     paving.set_shader_parameter("animate", not reduced and resolution.is_empty())
     if quality > 0 and DisplayServer.get_name() != "headless":
         var puddle := Puddle.new()
         add_child(puddle)
         puddle.mount(paving, quality)
-    FerrySet.facade(get_node("TownSet"))
-    OldStreet.build(get_node("TownSet"), haunted and resolution.is_empty(), resolution)
-    preload("res://scripts/sets/street_wayfinding.gd").install(get_node("TownSet"))
-    Studio.front(get_node("TownSet"))
-    PostOffice.facade(get_node("TownSet"),found)
-    PostOffice.tag(get_node("TownSet"))
     _spot("enter_post","进入邮政所线务间",Landmarks.POST_DOOR)
-    Monsoon.dress(get_node("TownSet"),haunted and resolution.is_empty(),not resolution.is_empty(),reduced,found.has("coat_account"))
     _spot("enter_studio", "进入红星照相馆", Landmarks.STUDIO_DOOR)
     _spot("raincoat", "检查檐下的红雨衣", Landmarks.RAINCOAT)
     # Saves use IDs, not positions. Keep targets on their visible object surfaces.
@@ -112,10 +162,12 @@ func _build_street() -> void:
 
 func _build_shop() -> void:
     ShopSet.build(self, haunted and resolution.is_empty(), reduced)
+    trace("shop")
     _spot("exit", "返回街道", Landmarks.SHOP_EXIT)
     _spot("ledger", "翻阅旧账本", Landmarks.SHOP_LEDGER)
     _spot("calendar", "查看墙上旧日历", Landmarks.SHOP_CALENDAR)
     var witness: Node3D = Characters.build(self, "npc_shop", Landmarks.SHOP_WITNESS)
+    trace("person")
     _spot("npc_shop", "询问吴婶", Landmarks.SHOP_WITNESS + Vector3(0, 1.42, 0), witness.get_node("Body"))
 
 func _build_radio() -> void:

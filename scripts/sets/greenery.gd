@@ -34,16 +34,16 @@ static func tree(root: Node3D, at: Vector3, factor: float, seed_value: int, coll
     var foot := Vector3(0,0,0)
     var joint := Vector3(0.14,1.42,-0.08) * factor
     var fork := Vector3(0.04,2.58,0.14) * factor
-    P.line(tree,foot,joint,0.235*factor,bark,"wood",0.145*factor)
-    P.line(tree,joint,fork,0.15*factor,bark,"wood",0.124*factor)
+    # Bury the two cut faces at the bend, especially at the workshop door.
+    P.line(tree,foot,joint.lerp(foot,-.036),0.235*factor,bark,"wood",0.145*factor)
+    P.line(tree,joint.lerp(fork,-.042),fork,0.15*factor,bark,"wood",0.124*factor)
     if collide:
         P.solid(tree,Vector3(0.07,1,0),Vector3(0.35*factor,2,0.33*factor))
     var key := Vector2(seed_value, factor)
     if not crowns.has(key):
         crowns[key] = _crown(fork, factor, rng)
     var spec: Dictionary = crowns[key]
-    for segment in spec.branches:
-        P.line(tree, segment[0], segment[1], segment[2], bark, "wood", segment[3], segment[4])
+    P.obj(tree, Vector3.ZERO, spec.timber, bark, "wood").name = "Branches"
     P.obj(tree, Vector3.ZERO, spec.mesh, Color.WHITE, "")
 
 static func _crown(fork: Vector3, factor: float, rng: RandomNumberGenerator) -> Dictionary:
@@ -68,7 +68,23 @@ static func _crown(fork: Vector3, factor: float, rng: RandomNumberGenerator) -> 
                 var axis := (unit + Vector3(0,-0.23,0)) * rng.randf_range(0.16,0.44) * factor
                 var side := Vector3(-unit.z,rng.randf_range(-0.8,0.8),unit.x) * rng.randf_range(0.064,0.17) * factor
                 _leaf(brush,pt,axis,side,tint)
-    return {"mesh": _mesh(brush), "branches": branches}
+    # Every branch shares the bark finish. Merge only thin offshoots in
+    # tree-local space. Trunks, collisions and the leaf mesh stay independent.
+    # Avoid allocating 54 individual shadow casters per tree and per camera.
+    var timber := SurfaceTool.new()
+    timber.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for segment: Array in branches:
+        var a: Vector3 = segment[0]
+        var b: Vector3 = segment[1]
+        var twig := CylinderMesh.new()
+        twig.height = a.distance_to(b)
+        twig.bottom_radius = segment[2]
+        twig.top_radius = segment[3]
+        twig.radial_segments = segment[4]
+        twig.rings = 1
+        var rotation := Basis(Quaternion(Vector3.UP, (b-a).normalized()))
+        timber.append_from(twig, 0, Transform3D(rotation, (a+b)*.5))
+    return {"mesh": _mesh(brush), "timber": timber.commit()}
 
 static func planter(parent: Node3D, at: Vector3, size: float, seed_value: int) -> void:
     preload("res://scripts/sets/courtyard.gd").planter(parent, at, size, seed_value)

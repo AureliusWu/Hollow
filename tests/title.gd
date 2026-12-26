@@ -29,7 +29,7 @@ func _test() -> void:
     _check(root.gui_get_focus_owner() == title.buttons[1], "focus after closing settings")
     await _key(KEY_TAB)
     await _key(KEY_ENTER)
-    _check(title.stage == "listening" and title.listening.rows.size() == 10, "ten score tracks")
+    _check(title.stage == "listening" and title.listening.rows.size() == 12, "ten score tracks plus two interludes")
     var deck = title.listening.player
     _check(deck.current == 0 and title.sound.tune == "", "title layer must stop")
     await _key(KEY_SPACE)

@@ -24,7 +24,7 @@ func mount(source: ShaderMaterial, detail: int) -> void:
     add_child(reflected_view)
     mirror = Camera3D.new()
     mirror.cull_mask = 1
-    mirror.far = 78.0
+    mirror.far = 78.0 if quality>=2 else 44.0
     mirror.near = 0.1
     reflected_view.add_child(mirror)
     road.set_shader_parameter("has_mirror", true)

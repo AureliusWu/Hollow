@@ -37,6 +37,8 @@ func _ready() -> void:
     message = Ink.label(self, "", 16, Ink.PAPER)
     message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     message.visible = false
+    message.visibility_changed.connect(arrange)
+    message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     crosshair = Ink.label(self, "", 18, Ink.GOLD)
     prompt = Ink.label(self, "", 20, Ink.PAPER)
     prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -73,9 +75,14 @@ func arrange() -> void:
     _place(objective, size.x * 0.49, 18 if small else 35, size.x * 0.51 - edge, 60 * scale)
     _place(controls, edge, size.y - (32 if small else 46 * scale), size.x - edge * 2, 24 * scale)
     _place(tools, edge, controls.position.y, size.x - edge * 2, 24 * scale)
-    _place(prompt, edge, prompt_y, size.x - edge * 2, 48 * scale)
+    # Leave both the action plate and the two-line caption visible at 360p.
+    var caption_h:=51 if small else 58
+    var caption_top:=controls.position.y-caption_h-12
+    var prompt_h:=37. if small else 48.*scale
+    if message.visible: prompt_y=minf(prompt_y,caption_top-prompt_h-8.)
+    _place(prompt, edge, prompt_y, size.x - edge * 2, prompt_h)
     _place(guidance, edge, 68 if small else 92 * scale, size.x - edge * 2, 58)
-    _place(message, edge, size.y - (95 if small else 120), size.x - edge * 2, 70)
+    _place(message, edge, caption_top, size.x - edge * 2, caption_h)
     queue_redraw()
 
 func set_zone(zone: String, found: Dictionary, finished: bool) -> void:

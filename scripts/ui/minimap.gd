@@ -26,19 +26,24 @@ const BLOCKS := {
     "shop": Rect2(-11.775,-2,6.43,12), "school":Rect2(5.345,10.6,6.43,9.6),
     "radio":Rect2(5.345,-14.75,6.43,12.7), "shrine":Rect2(-5.4,-32.84,10.8,1.28),
     "ferry":Rect2(-10.82,-9.97,5.6,7.94),
-    "post":Rect2(7.76,4.92,.27,2.48),"studio":Rect2(7.87,-1.515,.21,2.63),
+    "post":Rect2(8.04,4.575,3.47,3.17),"studio":Rect2(8.04,-1.785,3.47,3.17),
+    "work_north":Rect2(8.04,1.395,3.47,.817),"work_south":Rect2(8.04,4.177,3.47,.388),
+    "north_cap":Rect2(11.43,-.138,2.26,.234),"school_cap":Rect2(11.43,10.537,2.26,.234),
     "west_homes":Rect2(-11.775,-21.5,6.43,11.4),"east_homes":Rect2(5.345,-31.55,6.43,13.7),
     "south_homes":Rect2(-11.775,16.25,6.43,9.1)
 }
 const NAMES := {"shrine":"怀声祠","shop":"小卖部","school":"镇小学","post":"邮政所","radio":"广播站","studio":"照相馆","ferry":"候船室"}
 
 # Input is world XZ. Only a pawn actually standing at this frontage gets the
-# note; the shutter is not a destination and never enters the seven-door list.
+# note. The repair shop is walkable street space between two solid blocks.
 const REPAIR_FACE := Vector2(7.91,2.98) # OldStreet._alley: 8.015,0,-0.2 + 3.18
-const REPAIR_SHUTTER := Rect2(7.86,1.66,0.27,2.65)
+const REPAIR_BACK := Vector2(11.59,2.98)
 static func frontage_at(at: Vector2) -> String:
-    if at.x >= 5.25 and at.x <= 8.30 and absf(at.y-REPAIR_FACE.y) <= 1.18:
-        return "歇业 · 修理铺"
+    if at.x >= 11.56 and at.x <= 13.5:
+        if at.y > .09 and at.y <= 1.78: return "东巷 · 北墙"
+        if at.y >= 8.32 and at.y < 10.54: return "校墙 · 通旧街"
+    if at.x >= 5.25 and at.x <= 13.5 and absf(at.y-REPAIR_FACE.y) <= 1.18:
+        return "修理铺 · 通后巷" if at.x < 11.58 else "东巷 · 修理铺后门"
     if at.y >= 25.75 and absf(at.x) <= 3.88:
         return "南端 · 修路封闭"
     if at.y <= -37.50 and absf(at.x) <= 3.88:
@@ -85,6 +90,8 @@ static func exit_caption(area: String, at: Vector2, facing: Vector2) -> String:
     var sector := wrapi(roundi(facing.angle_to(to_exit)/(PI*.25)),0,8)
     return "出口 %s %dm" % [EXIT_OCTANTS[sector],roundi(metres)]
 
+const StreetCatalog = preload("res://scripts/side_cases/catalog.gd")
+var walking_file: RefCounted
 var _pawn: Node3D
 var _zone_reader: Callable
 var _allow: Callable
@@ -212,12 +219,11 @@ func _draw() -> void:
             # Survey hatching denotes built fabric, not additional walls or doorways.
             _roof_hatch(shape)
             draw_rect(shape,STRUCTURE,false,1)
-        var rc := REPAIR_SHUTTER.intersection(view)
-        if rc.has_area():
-            var a := project_xz(rc.position,view,map)
-            var b := project_xz(rc.end,view,map)
-            # Deliberately no square/circle/waypoint on this closed shutter.
-            draw_line(a,b,STRUCTURE,1.5,true)
+        for entry in [REPAIR_FACE,REPAIR_BACK]:
+            if not view.has_point(entry): continue
+            var mouth := project_xz(entry,view,map)
+            for dz in [-1.,1.]:
+                draw_line(mouth+Vector2(-2.2,dz*3.4),mouth+Vector2(2.2,dz*3.4),CART_INK,1.5,true)
     else:
         _world_rect(limits,view,map,ROOM_PAPER)
         var frame := Rect2(project_xz(limits.position,view,map),limits.size*map.size/view.size)
@@ -247,12 +253,12 @@ func _draw() -> void:
                 # Open circle is a landmark, distinct from the square entrance stamp.
                 draw_circle(dot,2.9,ROAD_PAPER)
                 draw_arc(dot,2.9,0,TAU,14,STRUCTURE,1.2,true)
-        # Closed frontage is a close-range physical annotation, not another door.
+        # A through-shop does not cause a zone transition.
         if not frontage.is_empty():
             caption = frontage
-            if frontage.begins_with("歇业") and view.has_point(REPAIR_FACE):
+            if frontage.contains("修理铺") and view.has_point(REPAIR_FACE):
                 var dot := project_xz(REPAIR_FACE,view,map)
-                _name_plate("歇业",dot,marker_point,map,compact)
+                _name_plate("修车",dot,marker_point,map,compact)
         elif not nearest.is_empty():
             caption = landmark_caption(_at,nearest,_doors)
             var d: Vector3 = Atlas.DOORS[nearest]
@@ -265,13 +271,21 @@ func _draw() -> void:
         _door_mark(exit_dot)
         _name_plate("出口",exit_dot,marker_point,map,compact)
         caption = current_room_exit_caption()
+    if _zone=="street" and walking_file!=null:
+        for place in walking_file.pins:
+            var site: Vector3=StreetCatalog.PLACES[place][1]
+            var cut:=Vector2(site.x,site.z)
+            if not view.has_point(cut): continue
+            var at_pin:=project_xz(cut,view,map)
+            draw_arc(at_pin,6.2,0.,TAU,24,ROAD_PAPER,3.3,true)
+            draw_arc(at_pin,6.2,0.,TAU,24,CART_INK,1.8,true)
     if _target.is_finite():
         # Only the pre-existing opt-in navigation goal may use this symbol.
         var raw := project_xz(_target,view,map)
         var pin := raw.clamp(map.position+Vector2(4,4),map.end-Vector2(4,4))
         if map.has_point(raw):
             draw_arc(pin,4.3,0,TAU,18,ROAD_PAPER,3.0,true)
-            draw_arc(pin,4.3,0,TAU,18,ROUTE,1.6,true)
+            draw_circle(pin,4.24,ROUTE,true,-1.,true)
         else:
             var dir := (raw-pin).normalized()
             var orth := dir.orthogonal()
@@ -297,7 +311,15 @@ func _draw() -> void:
         draw_arc(base+Vector2(3,-4),2.7,0,TAU,15,Ink.PAPER,1.3,true)
     else:
         draw_rect(Rect2(base+Vector2(.5,-7),Vector2(5,5)),GILT)
-    draw_string(font,base+Vector2(10,0),caption,HORIZONTAL_ALIGNMENT_LEFT,size.x-2*pad-10,label_size,Ink.PAPER)
+    var room:=size.x-2*pad-10
+    draw_string(font,base+Vector2(10,0),caption,HORIZONTAL_ALIGNMENT_LEFT,room,caption_size(caption,room,label_size),Ink.PAPER)
+
+static func caption_size(words: String, room: float, nominal: int) -> int:
+    # Always retain the final character (门, 墙) and distance unit on compact maps.
+    var px:=nominal
+    while px>9 and Ink.BODY.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>room-1.:
+        px-=1
+    return px
 
 func current_room_exit_caption() -> String:
     return exit_caption(_zone,_at,_forward)

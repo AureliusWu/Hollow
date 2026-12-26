@@ -4,6 +4,21 @@ const Ink = preload("res://scripts/ui/ink.gd")
 const L = preload("res://scripts/landmarks.gd")
 const Case = preload("res://scripts/case/return_file.gd")
 signal destination(key: String)
+signal pins_requested
+const Lane = preload("res://scripts/ui/street/lane_map.gd")
+var expanded:=false
+var lane_toggle:=Rect2()
+var pins_toggle:=Rect2()
+var paper_area: ScrollContainer
+
+func flip_lane() -> void:
+    expanded=show_lane and not expanded
+    if is_inside_tree() and is_visible_in_tree():
+        grab_focus()
+        paper_area.scroll_vertical=0
+    _hover("")
+    queue_redraw()
+
 # Stable walking order, from the entrance towards the shrine.
 # Left/right browse. Tab and vertical arrows remain available for leaving the chart.
 const WALK_ORDER := ["phone_whisper","school","poster","raincoat","post","shop","studio","ferry","radio","shrine"]
@@ -12,6 +27,9 @@ var hit_rects := {}
 var hovered := ""
 var zone := ""
 var player_at := Vector3.ZERO
+const C = preload("res://scripts/side_cases/catalog.gd")
+var pin_sheet: Array=[]
+var show_lane:=false
 var yaw := 0.0
 var task := {}
 var collected := {}
@@ -31,6 +49,9 @@ func setup(game: Node) -> void:
     yaw = game.player.rotation.y
     collected = game.collected
     task = game.tracked_goal()
+    if "neighbors" in game and game.neighbors!=null:
+        pin_sheet=game.neighbors.file.pins.duplicate()
+        show_lane="workshop" in game.neighbors.file.seen or "lane" in game.neighbors.file.seen
     key_mark = zone if zone in WALK_ORDER else "poster"
     if str(task.get("zone","")) in WALK_ORDER:
         key_mark = str(task.zone)
@@ -39,14 +60,18 @@ func setup(game: Node) -> void:
         key_mark = str(places.get(task.get("at"),key_mark))
     focus_entered.connect(queue_redraw)
     focus_exited.connect(queue_redraw)
-    var set_size := func():
-        custom_minimum_size = Vector2(0, clampf(game.get_viewport().get_visible_rect().size.y - 114, 238, 405))
-        queue_redraw()
-    set_size.call()
-    resized.connect(set_size)
+    # The folio changes its margins at the compact breakpoint. Use the
+    # actual post-layout reading area, including any accessibility scaling.
+    paper_area=game.folio.scroll
+    paper_area.resized.connect(_fit_in_folio)
+    _fit_in_folio()
+    resized.connect(queue_redraw)
     focus_mode = Control.FOCUS_ALL
     mouse_filter = Control.MOUSE_FILTER_PASS
     mouse_exited.connect(_hover.bind(""))
+
+func _fit_in_folio() -> void:
+    custom_minimum_size = Vector2(0,clampf(paper_area.size.y-4.,218.,405.))
 
 func _hover(key: String) -> void:
     if hovered == key:
@@ -57,6 +82,11 @@ func _hover(key: String) -> void:
 
 func _gui_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and has_focus():
+        if expanded:
+            if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_LEFT,KEY_RIGHT,KEY_SPACE]:
+                accept_event()
+                flip_lane()
+            return
         if event.keycode in [KEY_LEFT,KEY_RIGHT]:
             key_mark = WALK_ORDER[posmod(WALK_ORDER.find(key_mark) + (1 if event.keycode == KEY_RIGHT else -1),WALK_ORDER.size())]
             _hover("")
@@ -68,6 +98,14 @@ func _gui_input(event: InputEvent) -> void:
             destination.emit(key_mark)
             return
     if not event is InputEventMouse:
+        return
+    if lane_toggle.has_point(event.position) or pins_toggle.has_point(event.position):
+        var lane:=lane_toggle.has_point(event.position)
+        _hover("lane_fold" if lane else "pins")
+        if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+            accept_event()
+            if lane: flip_lane()
+            else: pins_requested.emit()
         return
     var key := ""
     for id in hit_rects:
@@ -92,6 +130,17 @@ func _draw() -> void:
     var blue := Color("196a69")
     draw_texture_rect(SURVEY,Rect2(Vector2.ZERO,size),false)
     draw_rect(Rect2(Vector2(5,5),size-Vector2(10,10)),Color("5c4c3173"),false,1.2)
+    lane_toggle=Rect2()
+    pins_toggle=Rect2()
+    if expanded:
+        Lane.new().draw(self,player_at,yaw,zone=="street",pin_sheet,task)
+        lane_toggle=Rect2(size.x*.5+119,size.y-34,110,28)
+        pins_toggle=Rect2(size.x*.5+43,size.y-34,69,28)
+        for pair in [[pins_toggle,"pins","P 图钉"],[lane_toggle,"lane_fold","Q 合起详图"]]:
+            var region: Rect2=pair[0]
+            draw_rect(region,red if hovered==pair[1] else blue)
+            draw_string(Ink.BODY,region.position+Vector2(0,19),pair[2],HORIZONTAL_ALIGNMENT_CENTER,region.size.x,14,Ink.PAPER)
+        return
     var middle := size.x * 0.5
     draw_rect(Rect2(middle - 38, 19, 76, size.y - 47), Color("847a4852"))
     for s in [-1,1]:
@@ -99,6 +148,10 @@ func _draw() -> void:
     draw_dashed_line(Vector2(middle,52),Vector2(middle,size.y-44),Color("65614182"),1.3,7.0)
     draw_rect(Rect2(13,11,135,32),Color("feebc5eb"))
     draw_string(Ink.TITLE, Vector2(22, 34), "怀声镇  旧街", 0, -1, 19, ink)
+    if show_lane:
+        lane_toggle=Rect2(13,47,131,30)
+        draw_rect(lane_toggle,red if hovered=="lane_fold" else blue)
+        draw_string(Ink.BODY,lane_toggle.position+Vector2(0,21),"东巷详图  ·  Q",HORIZONTAL_ALIGNMENT_CENTER,131,16,Ink.PAPER)
     draw_circle(Vector2(size.x-41,37),24,Color("fceac6f0"))
     draw_arc(Vector2(size.x-41,37),24,0,TAU,48,ink,1.3,true)
     draw_string(Ink.TITLE, Vector2(size.x - 56, 43), "北 ↑", 0, -1, 16, ink)
@@ -106,7 +159,7 @@ func _draw() -> void:
         var p := _point(Case.DOORS[key])
         var right := p.x > middle
         var top: bool = key == "shrine"
-        var x := middle + 53 if right else middle - 203
+        var x := middle + (minf(112.,middle-159.) if show_lane else 53.) if right else middle - 203
         if top:
             x = middle - 75
         var box_y := p.y
@@ -153,6 +206,34 @@ func _draw() -> void:
         draw_rect(at,Color("f1e9cecd"))
         draw_rect(Rect2(at.position.x,at.position.y,2,23), tint)
         draw_string(Ink.BODY, at.position+Vector2(6,17), item[1] + (" · 已查" if collected.has(item[2]) else ""), 0, -1, 15, tint)
+    if show_lane:
+        var mouth:=_point(C.FRONT)
+        var far:=_point(C.REAR)
+        var foot:=_point(C.SOUTH)
+        var turn:=_point(C.TURN)
+        var shop_top:=_point(Vector3(7.8,0,1.45))
+        var shop_bottom:=_point(Vector3(11.46,0,4.51))
+        draw_rect(Rect2(shop_top,shop_bottom-shop_top),Color("f2e5c1"))
+        for y in [shop_top.y,shop_bottom.y]:
+            draw_line(Vector2(shop_top.x,y),Vector2(shop_bottom.x,y),ink,1.4,true)
+        draw_rect(Rect2(shop_top.x,shop_bottom.y,shop_bottom.x-shop_top.x,foot.y-shop_bottom.y-3),Color("907d5cb3"))
+        draw_line(far+Vector2(7,-16),foot+Vector2(7,0),ink,1.7)
+        var track:=PackedVector2Array([mouth,far,foot,turn])
+        draw_polyline(track,Color("ecdcb3"),6.,true)
+        draw_polyline(track,blue,2.,true)
+    for id in pin_sheet:
+        var entry:=_point(C.PLACES[id][1])
+        var radius:=13.5 if zone=="street" and entry.distance_to(_point(player_at))<12 else 7.5
+        draw_arc(entry,radius,0,TAU,28,Color("f7eec9"),4.1,true)
+        draw_arc(entry,radius,0,TAU,28,ink,2.2,true)
+    if task.get("zone","")=="street" and (task.has("id") or task.has("personal")):
+        var p:=_point(task.at)
+        draw_circle(p,5.1,red,true,-1,true)
+        draw_arc(p,5.1,0,TAU,24,Ink.PAPER,1.6,true)
+        var r:=Rect2(Vector2(17,size.y-68),Vector2(minf(size.x*.248,176.),30))
+        if r.end.x<middle-207:
+            draw_rect(r,red)
+            draw_string(Ink.BODY,r.position+Vector2(4,20),task.name,HORIZONTAL_ALIGNMENT_CENTER,r.size.x-8,14,Ink.PAPER)
     if hit_rects.has(hovered):
         draw_rect(hit_rects[hovered].grow(2.0),red,false,2.0)
     if has_focus() and hit_rects.has(key_mark):
@@ -172,5 +253,8 @@ func _draw() -> void:
         draw_circle(here,7,blue,false,2.2,true)
         draw_circle(here,2.5,blue,true,-1,true)
     var legend := Vector2(middle, size.y - (11 if mini else 16))
-    draw_rect(Rect2(legend.x-161,legend.y-17,322,22),Color("f9e7c9e3"))
-    draw_string(Ink.BODY, legend-Vector2(160,0), ("街上 ▲" if zone == "street" else "所在入口 ◎") + "    目标 朱红    ← → 选点 · Enter 标记", HORIZONTAL_ALIGNMENT_CENTER, 320, 14, ink)
+    draw_rect(Rect2(legend.x-185,legend.y-17,370,22),Color("f9e7c9e3"))
+    pins_toggle=Rect2(legend.x+124,legend.y-19,68,25)
+    draw_rect(pins_toggle,red if hovered=="pins" else blue)
+    draw_string(Ink.BODY,pins_toggle.position+Vector2(0,18),"P 图钉",HORIZONTAL_ALIGNMENT_CENTER,68,14,Ink.PAPER)
+    draw_string(Ink.BODY, legend-Vector2(182,0), ("街上 ▲" if zone == "street" else "所在入口 ◎") + "  朱红目标   ← → 选点   Enter 标记", HORIZONTAL_ALIGNMENT_CENTER, 302, 14, ink)

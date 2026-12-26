@@ -84,8 +84,13 @@ func layout() -> void:
         header_code.visible = not tiny and not witness and header.text.length() < 20
     footer.visible = view.y >= 560 and (view.x >= 1100 or not witness)
     if is_instance_valid(side):
-        side.visible = view.x >= 940 and view.y >= 540
-        side.custom_minimum_size.x = clampf(w * 0.41, 320, 400)
+        if side.has_meta("inspection"):
+            side.visible=true
+            side.custom_minimum_size.x=clampf(w*.417,198,405)
+            row.add_theme_constant_override("separation",9 if tiny else 18)
+        else:
+            side.visible = view.x >= 940 and view.y >= 540
+            side.custom_minimum_size.x = clampf(w * 0.41, 320, 400)
     if is_instance_valid(stack):
         stack.custom_minimum_size.x = 0
     if not wide and not witness and not tiny:
@@ -215,6 +220,11 @@ func hide() -> void:
     panel.visible = false
     shade.visible = false
     caption.visible = false
+    # Free offscreen cameras and render targets on close, including a
+    # notebook reconstruction. The next spread builds its own controls.
+    if is_instance_valid(side) and side.has_meta("inspection"):
+        side.queue_free()
+        side=null
     canvas.clear()
 
 func paragraph(parent: Node, value: String, minimum: float) -> Label:
