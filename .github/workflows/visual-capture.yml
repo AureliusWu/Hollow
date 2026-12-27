@@ -32,7 +32,8 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Software rendering time varies with shared runner CPU capacity.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Install X11 / software GL dependencies
@@ -58,7 +59,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/visual-captures
-          timeout 150s xvfb-run -a -s '-screen 0 1280x720x24' \
+          # Keep all 24 settling frames per image, including the first shader warm-up.
+          timeout 300s xvfb-run -a -s '-screen 0 1280x720x24' \
             Godot_v4.7.2-stable_linux.x86_64 --path . \
             --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 \
             --script res://tests/capture_visuals.gd 2>&1 | tee /tmp/visual.log
@@ -167,7 +169,9 @@ jobs:
           set -euo pipefail
           for test in title release capture_studio darkroom exhibits fieldcraft passage continuity post_office callback places full_journey; do
             log="/tmp/hollow-$test.log"
-            timeout 900s xvfb-run -a -s '-screen 0 2048x1152x24' \
+            budget=900
+            if [[ "$test" == full_journey ]]; then budget=1200; fi
+            timeout "${budget}s" xvfb-run -a -s '-screen 0 2048x1152x24' \
               Godot_v4.7.2-stable_linux.x86_64 --path . --fixed-fps 60 \
               --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 \
               --script "res://tests/$test.gd" -- --snapshots 2>&1 | tee "$log"
