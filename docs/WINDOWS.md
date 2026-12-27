@@ -1,6 +1,37 @@
 # Windows x64 构建和复测
 
-本页适用于第一案 3.0.0。命令在仓库根目录用 PowerShell 7 运行。构建机使用 [Godot 4.7.2 Standard 与官方导出模板](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable)。导出时编辑器和模板使用同一版本。字体已纳入版本控制。用官方模板导出不需要 Python。
+**v6.0.0 旧街拾遗**　请先看[本版 Windows 构建、打包校验、连续行走和复测记录](v60/QA.md)。新版包含两种独立存档、东巷和实物调查，开发环境由 [Godot 查找脚本](../tools/find_godot.ps1) 识别。
+
+构建 v6.0.0 时请使用 [Windows 导出脚本](../tools/export_windows.ps1)。脚本先严格导入，再核对待烘焙的材质清单。导出时保留 Vulkan Forward+，关闭编辑器窗口的持续重绘。Windows 版编辑器可用多个工作线程并发编译着色器。本机导出时遇到过堆错误，因此脚本只让当前导出子进程使用其可用的第一个逻辑处理器。这个限制不涉及游戏、导入过程或系统设置。如果需要在其他构建机上复核并发行为，可用 `-ParallelBake`。两种方式都要通过同一套退出码、错误日志和着色器缓存检查。
+
+## 核对 v6.0.0 下载
+
+将 [SHA256SUMS.txt](https://github.com/AureliusWu/Hollow/releases/download/v6.0.0/SHA256SUMS.txt) 和你选的附件放在同一目录。在该目录打开 PowerShell，按原始文件名核对已有下载。以下命令只读本地文件，未下载的其他附件可以略过。校验失败时请重新下载对应附件。
+
+```powershell
+$count = 0
+foreach ($line in Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop) {
+    if ($line -notmatch '^([a-f0-9]{64})  (Hollow-6\.0\.0-(?:Windows-x64\.(?:zip|msi)|(?:Preview|Street-Walk)\.mp4))$') {
+        throw '请检查校验表的版本和格式'
+    }
+    $expected = $Matches[1]
+    $name = $Matches[2]
+    if (Test-Path -LiteralPath $name -PathType Leaf) {
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $name -ErrorAction Stop).Hash -ne $expected) {
+            throw "$name 与校验表不符"
+        }
+        Write-Output "$name 已核对"
+        $count++
+    }
+}
+if (!$count) { throw '当前目录里没有找到对应的下载文件' }
+```
+
+校验表自身的摘要列在[本版构建清单](v60/results/build.json)的 `published_files` 中。游戏程序和 MSI 均未签名。
+
+## 归档 · 第一案 3.0.0
+
+以下内容保留当时的包名与存档约定。命令在仓库根目录用 PowerShell 7 运行。构建机使用 [Godot 4.7.2 Standard 与官方导出模板](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable)。导出时编辑器和模板使用同一版本。字体已纳入版本控制。用官方模板导出不需要 Python。
 
 ## 运行与导出
 

@@ -1,0 +1,149 @@
+{
+  "source": "Hollow-6.0.0-Windows-x64.msi",
+  "sha256": "a4201fed71ef791b22f23b3bc9ffe95afead792b06d4f63d2f42be6e89f1b408",
+  "readOnly": true,
+  "installed": false,
+  "title": "旧梦乡：广播里的人",
+  "productVersion": "6.0.0",
+  "template": "x64;2052",
+  "manufacturer": "AureliusWu",
+  "shortcut": {
+    "Shortcut": "Play",
+    "Name": "lu1jtgkz|旧梦乡：广播里的人",
+    "Directory_": "ProgramMenuFolder",
+    "Target": "[INSTALLFOLDER]Hollow.exe",
+    "WkDir": "INSTALLFOLDER"
+  },
+  "directories": [
+    {
+      "Directory": "INSTALLFOLDER",
+      "Directory_Parent": "AUTHORFOLDER",
+      "DefaultDir": "Hollow"
+    },
+    {
+      "Directory": "AUTHORFOLDER",
+      "Directory_Parent": "LocalAppDataFolder",
+      "DefaultDir": "k8jo13vh|AureliusWu"
+    },
+    {
+      "Directory": "LocalAppDataFolder",
+      "Directory_Parent": "TARGETDIR",
+      "DefaultDir": "."
+    },
+    {
+      "Directory": "TARGETDIR",
+      "Directory_Parent": "",
+      "DefaultDir": "SourceDir"
+    },
+    {
+      "Directory": "ProgramMenuFolder",
+      "Directory_Parent": "TARGETDIR",
+      "DefaultDir": "."
+    }
+  ],
+  "registry": [
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "App"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "Data"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "Engine"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "MIT"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "Help"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "Sans"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "Serif"
+    },
+    {
+      "Root": "1",
+      "Key": "Software\\AureliusWu\\Hollow",
+      "Name": "Folder"
+    }
+  ],
+  "remove": [
+    {
+      "DirProperty": "INSTALLFOLDER",
+      "FileName": "",
+      "InstallMode": "2"
+    },
+    {
+      "DirProperty": "AUTHORFOLDER",
+      "FileName": "",
+      "InstallMode": "2"
+    }
+  ],
+  "upgrade": [
+    {
+      "UpgradeCode": "{588EF1A4-2D65-4BA2-B37E-91570D99067B}",
+      "VersionMin": "",
+      "VersionMax": "6.0.0",
+      "ActionProperty": "WIX_UPGRADE_DETECTED"
+    },
+    {
+      "UpgradeCode": "{588EF1A4-2D65-4BA2-B37E-91570D99067B}",
+      "VersionMin": "6.0.0",
+      "VersionMax": "",
+      "ActionProperty": "WIX_DOWNGRADE_DETECTED"
+    }
+  ],
+  "files": [
+    {
+      "File": "FileApp",
+      "FileName": "Hollow.exe",
+      "FileSize": "109150720"
+    },
+    {
+      "File": "FileData",
+      "FileName": "Hollow.pck",
+      "FileSize": "158314820"
+    },
+    {
+      "File": "FileEngine",
+      "FileName": "cwgkneun.txt|Godot-Notices.txt",
+      "FileSize": "87647"
+    },
+    {
+      "File": "FileMIT",
+      "FileName": "LICENSE.txt",
+      "FileSize": "1088"
+    },
+    {
+      "File": "FileHelp",
+      "FileName": "使用说明.txt",
+      "FileSize": "6621"
+    },
+    {
+      "File": "FileSans",
+      "FileName": "qf49sjze.txt|HuaishengSans-OFL.txt",
+      "FileSize": "4388"
+    },
+    {
+      "File": "FileSerif",
+      "FileName": "ycwbahl4.txt|HuaishengSerif-OFL.txt",
+      "FileSize": "4350"
+    }
+  ]
+}

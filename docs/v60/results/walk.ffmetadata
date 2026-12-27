@@ -1,0 +1,58 @@
+;FFMETADATA1
+title=旧梦乡 · 广播里的人 v6.0.0
+album=旧街拾遗
+[CHAPTER]
+TIMEBASE=1/30
+START=0
+END=359
+title=镇口与走访设置
+[CHAPTER]
+TIMEBASE=1/30
+START=359
+END=1040
+title=东巷 · 借用架旁的雨篷
+[CHAPTER]
+TIMEBASE=1/30
+START=1040
+END=2298
+title=修理铺 · 穿堂与借用单
+[CHAPTER]
+TIMEBASE=1/30
+START=2298
+END=3040
+title=车架与前轮 · 转动查号
+[CHAPTER]
+TIMEBASE=1/30
+START=3040
+END=4545
+title=取件签 · 问话与回访
+[CHAPTER]
+TIMEBASE=1/30
+START=4545
+END=4729
+title=候船室 · 许宁的信
+[CHAPTER]
+TIMEBASE=1/30
+START=4729
+END=5496
+title=侧窗 · 两块地砖上的试验
+[CHAPTER]
+TIMEBASE=1/30
+START=5496
+END=6853
+title=候船室 · 寄物与交班
+[CHAPTER]
+TIMEBASE=1/30
+START=6853
+END=7833
+title=怀声祠 · 缺口碗
+[CHAPTER]
+TIMEBASE=1/30
+START=7833
+END=9431
+title=两位街坊 · 听见与看见
+[CHAPTER]
+TIMEBASE=1/30
+START=9431
+END=10318
+title=祠前回访与旧街夜色

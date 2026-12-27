@@ -1,0 +1,4 @@
+test_id,source_project,route,attempt,stages,meters,represses,main,sha256,destination_version,main_retained,result_v4,side,source_identical
+P1,5.1.0,paper,2,59,393.3,0,47,6D5FE68EE0DD2A327CC040A68B980A7EB567BB0892E04ECB1083C7F6AE6B5369,6.0.0,47,end_paper,bike.loan,yes
+R1,5.1.0,air,1,59,355.9,0,47,92BC2B12B29D90064E426CF64873EED25CD955749E5DE300CBB6952FD042E70B,6.0.0,47,end_air,bike.frame+bike.rim,yes
+R2,5.1.0,air,1,59,355.9,0,47,92BC2B12B29D90064E426CF64873EED25CD955749E5DE300CBB6952FD042E70B,6.0.0,47,end_air,bike.rim+bike.frame,yes

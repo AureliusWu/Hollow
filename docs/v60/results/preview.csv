@@ -1,0 +1,16 @@
+time,source,kind,source_frame,duration_frames,caption,line
+00:00.000,12_tape,camera,1659,112,磁带存档   /   2003.07.17,怀声镇寻人广播
+00:03.733,01_gate,camera,15,133,怀声镇   /   二十三年后,这回，沿着车辙往里走。
+00:08.167,02_lane,camera,192,82,,
+00:10.900,03_cover,camera,324,87,,
+00:13.800,04_workbench,camera,453,94,,
+00:16.933,05_wheel,camera,601,83,,
+00:19.700,06_bike,camera,726,129,01    旧街修理铺,两张取件签，认的是同一辆车吗？
+00:24.000,s_14_hub,input,2563,74,,
+00:26.467,09_dock,camera,1239,92,,
+00:29.533,10_letter,camera,1374,113,02    西埠候船室,父亲坐在窗里，还是窗外？
+00:33.300,11_glass,camera,1518,86,,
+00:36.167,s_23_right,input,4862,100,,
+00:39.500,07_bowls,camera,893,122,03    怀声祠,第三只碗，是给谁留的？
+00:43.567,s_33_readable,input,7107,73,,
+00:46.000,08_sky,camera,1044,169,,

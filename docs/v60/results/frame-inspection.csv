@@ -1,0 +1,7 @@
+series,launches,size,unique_stage_ids,unique_png,min_channel_stddev,min_mean_luma,max_mean_luma
+pub6Street,2,1280x720,60,60,22.62,40.73,104.88
+pub6ReverseRun1,2,800x600,60,60,29.43,42.03,124.71
+pub6SoloRun1,1,1280x720,59,59,23.78,29.5,104.14
+pub6First,1,1280x720,117,117,22.62,29.51,104.88
+pub6LastRun2,1,1280x720,117,117,23.78,29.5,107.22
+pub6Movie,1,1920x1080,59,59,18.64,38.44,97.49

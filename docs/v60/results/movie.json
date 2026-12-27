@@ -1,0 +1,21 @@
+{
+  "fps": 30,
+  "frames": 10318,
+  "duration": 343.933333,
+  "width": 1920,
+  "height": 1080,
+  "channels": 2,
+  "sample_rate": 48000,
+  "levels_db": {
+    "mean": -28.2,
+    "max": -2.2
+  },
+  "source_stages": 59,
+  "playback_gain_db": 11.0,
+  "max_match_error": 0.665,
+  "chapters": 11,
+  "captions": 25,
+  "video_stream_sha256": "085cceb71690844bd7c5f56ae1a6e43820048a8c7e54444ea023d41dbc39d0c7",
+  "audio_stream_sha256": "091a0d2203c939d2681a963f259ea7cbfc60e3cffba0a9c9ac30347fe08e5153",
+  "sha256": "ccd6a21fa266cb8bc149b7bd550741cea7d6c8500d65054621a623b0af4e859c"
+}

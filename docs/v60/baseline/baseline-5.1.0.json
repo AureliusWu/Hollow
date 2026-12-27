@@ -1,0 +1,924 @@
+{
+  "project": "AureliusWu/Hollow",
+  "commit": "3e6fd9bf6043515c2c640fbc8591fe1b6aad898d",
+  "tree": "a85260ab22df22536044b1bd869d0d9c98e7f814",
+  "version": "5.1.0",
+  "date": "2026-12-26",
+  "build": "Fresh git archive, editor binary, isolated profile, Windows x64, OpenGL Compatibility, 1920x1080. No export or blind playtest. Dummy audio.",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "gpu": "NVIDIA GeForce GTX 1070 Ti / 560.94",
+  "suite": [
+    {
+      "test": "smoke",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.878
+    },
+    {
+      "test": "case01",
+      "ok": true,
+      "exit": 0,
+      "sec": 8.912
+    },
+    {
+      "test": "exploration",
+      "ok": true,
+      "exit": 0,
+      "sec": 4.645
+    },
+    {
+      "test": "player_ux",
+      "ok": true,
+      "exit": 0,
+      "sec": 5.678
+    },
+    {
+      "test": "free_roam",
+      "ok": true,
+      "exit": 0,
+      "sec": 6.235
+    },
+    {
+      "test": "school",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.56
+    },
+    {
+      "test": "room_beds",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.956
+    },
+    {
+      "test": "line_grip_regression",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.576
+    },
+    {
+      "test": "persistence",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.637
+    },
+    {
+      "test": "inquiry",
+      "ok": true,
+      "exit": 0,
+      "sec": 4.197
+    },
+    {
+      "test": "release",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.808
+    },
+    {
+      "test": "title",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.498
+    },
+    {
+      "test": "capture_studio",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.605
+    },
+    {
+      "test": "darkroom",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.088
+    },
+    {
+      "test": "exhibits",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.789
+    },
+    {
+      "test": "fieldcraft",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.609
+    },
+    {
+      "test": "sound",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.365
+    },
+    {
+      "test": "lines_logic",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.279
+    },
+    {
+      "test": "callback",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.996
+    },
+    {
+      "test": "post_office",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.173
+    },
+    {
+      "test": "continuity",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.783
+    },
+    {
+      "test": "places",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.064
+    },
+    {
+      "test": "second_bell_record",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.294
+    },
+    {
+      "test": "second_bell_scene",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.312
+    },
+    {
+      "test": "second_bell_deck_contract",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.279
+    },
+    {
+      "test": "v5_controls",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.281
+    },
+    {
+      "test": "v5_minimap",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.964
+    },
+    {
+      "test": "v5_silhouette",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.581
+    },
+    {
+      "test": "v5_art_surfaces",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.373
+    },
+    {
+      "test": "v5art_prop_assets",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.755
+    },
+    {
+      "test": "experience_seats",
+      "ok": true,
+      "exit": 0,
+      "sec": 1.783
+    },
+    {
+      "test": "experience_frontage_map",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.388
+    },
+    {
+      "test": "experience_wayfinding",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.497
+    },
+    {
+      "test": "experience_brief",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.288
+    },
+    {
+      "test": "experience_brief_scene",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.271
+    },
+    {
+      "test": "v51_field_ui",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.639
+    },
+    {
+      "test": "v51_opening_notes",
+      "ok": true,
+      "exit": 0,
+      "sec": 3.079
+    },
+    {
+      "test": "v51_shop_art",
+      "ok": true,
+      "exit": 0,
+      "sec": 0.574
+    },
+    {
+      "test": "v51_route_audio",
+      "ok": true,
+      "exit": 0,
+      "sec": 2.611
+    }
+  ],
+  "opening": [
+    {
+      "session": "normal1",
+      "reverse": false,
+      "metres": 20.2290750965476,
+      "wall_seconds": 14.868,
+      "walk_frames": {
+        "shop": {
+          "avg_fps": 59.9,
+          "frames": 43,
+          "max_ms": 17.748,
+          "median_ms": 16.657,
+          "p95_ms": 17.321
+        },
+        "street": {
+          "avg_fps": 57.6,
+          "frames": 236,
+          "max_ms": 33.597,
+          "median_ms": 16.68,
+          "p95_ms": 23.4
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 581.39,
+          "from": "street",
+          "to": "shop"
+        }
+      ],
+      "final_evidence": [
+        "poster",
+        "ledger"
+      ],
+      "input_represses": 0
+    },
+    {
+      "session": "normal2",
+      "reverse": false,
+      "metres": 20.2290750965476,
+      "wall_seconds": 14.423,
+      "walk_frames": {
+        "shop": {
+          "avg_fps": 60.0,
+          "frames": 43,
+          "max_ms": 16.913,
+          "median_ms": 16.663,
+          "p95_ms": 16.844
+        },
+        "street": {
+          "avg_fps": 60.0,
+          "frames": 247,
+          "max_ms": 22.685,
+          "median_ms": 16.665,
+          "p95_ms": 17.323
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 420.236,
+          "from": "street",
+          "to": "shop"
+        }
+      ],
+      "final_evidence": [
+        "poster",
+        "ledger"
+      ],
+      "input_represses": 0
+    },
+    {
+      "session": "normal3",
+      "reverse": false,
+      "metres": 20.2290750965476,
+      "wall_seconds": 14.602,
+      "walk_frames": {
+        "shop": {
+          "avg_fps": 60.3,
+          "frames": 43,
+          "max_ms": 16.862,
+          "median_ms": 16.668,
+          "p95_ms": 16.778
+        },
+        "street": {
+          "avg_fps": 58.4,
+          "frames": 239,
+          "max_ms": 38.765,
+          "median_ms": 16.666,
+          "p95_ms": 22.275
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 440.615,
+          "from": "street",
+          "to": "shop"
+        }
+      ],
+      "final_evidence": [
+        "poster",
+        "ledger"
+      ],
+      "input_represses": 0
+    },
+    {
+      "session": "normal4",
+      "reverse": false,
+      "metres": 20.2290750965476,
+      "wall_seconds": 15.197,
+      "walk_frames": {
+        "shop": {
+          "avg_fps": 60.0,
+          "frames": 43,
+          "max_ms": 16.834,
+          "median_ms": 16.661,
+          "p95_ms": 16.818
+        },
+        "street": {
+          "avg_fps": 49.5,
+          "frames": 202,
+          "max_ms": 36.847,
+          "median_ms": 17.367,
+          "p95_ms": 30.301
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 681.321,
+          "from": "street",
+          "to": "shop"
+        }
+      ],
+      "final_evidence": [
+        "poster",
+        "ledger"
+      ],
+      "input_represses": 0
+    },
+    {
+      "session": "normal6",
+      "reverse": false,
+      "metres": 20.2290750965476,
+      "wall_seconds": 15.409,
+      "walk_frames": {
+        "shop": {
+          "avg_fps": 60.0,
+          "frames": 43,
+          "max_ms": 17.086,
+          "median_ms": 16.687,
+          "p95_ms": 16.987
+        },
+        "street": {
+          "avg_fps": 54.0,
+          "frames": 222,
+          "max_ms": 36.904,
+          "median_ms": 16.737,
+          "p95_ms": 27.241
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 541.247,
+          "from": "street",
+          "to": "shop"
+        }
+      ],
+      "final_evidence": [
+        "poster",
+        "ledger"
+      ],
+      "input_represses": 0
+    }
+  ],
+  "reverse": {
+    "session": "reverseR",
+    "reverse": true,
+    "metres": 31.0100072398782,
+    "wall_seconds": 16.179,
+    "walk_frames": {
+      "shop": {
+        "avg_fps": 60.0,
+        "frames": 88,
+        "max_ms": 16.968,
+        "median_ms": 16.658,
+        "p95_ms": 16.785
+      },
+      "street": {
+        "avg_fps": 58.2,
+        "frames": 343,
+        "max_ms": 84.289,
+        "median_ms": 16.665,
+        "p95_ms": 18.719
+      }
+    },
+    "transitions": [
+      {
+        "elapsed_ms": 491.588,
+        "from": "street",
+        "to": "shop"
+      },
+      {
+        "elapsed_ms": 124.961,
+        "from": "shop",
+        "to": "street"
+      }
+    ],
+    "final_evidence": [
+      "ledger",
+      "poster"
+    ],
+    "input_represses": 0
+  },
+  "restores": [
+    {
+      "session": "resume1",
+      "result": "READBACK_OK normal=true zone=shop evidence=[\"poster\", \"ledger\"] target=那天晚上，街上的喇叭是几点响的？"
+    },
+    {
+      "session": "resumeR",
+      "result": "READBACK_OK normal=true zone=street evidence=[\"ledger\", \"poster\"] target=那天晚上，街上的喇叭是几点响的？"
+    }
+  ],
+  "interrupted": [
+    {
+      "session": "normal5",
+      "stage": "street / poster to ledger, focus lost and pause menu visible",
+      "retry": "normal6"
+    },
+    {
+      "session": "air",
+      "stage": "walk to shrine, re-press limit reached after focus change, no wall reported",
+      "retry": "air-rerun"
+    }
+  ],
+  "opening_summary": {
+    "street_walk_p95_ms": {
+      "min": 17.323,
+      "median": 23.4,
+      "max": 30.301
+    },
+    "shop_walk_p95_ms": {
+      "min": 16.778,
+      "median": 16.844,
+      "max": 17.321
+    },
+    "first_shop_ms": {
+      "min": 420.236,
+      "median": 541.247,
+      "max": 681.321
+    }
+  },
+  "endings": {
+    "paper": {
+      "session": "paper",
+      "stages": 59,
+      "records": 47,
+      "roundtrip": true,
+      "metres": 393.348,
+      "input_represses": 0,
+      "walk_frames": {
+        "ferry": {
+          "avg_fps": 60.0,
+          "frames": 194,
+          "max_ms": 17.401,
+          "median_ms": 16.657,
+          "p95_ms": 16.913
+        },
+        "post": {
+          "avg_fps": 60.3,
+          "frames": 194,
+          "max_ms": 29.194,
+          "median_ms": 16.654,
+          "p95_ms": 18.31
+        },
+        "radio": {
+          "avg_fps": 59.9,
+          "frames": 774,
+          "max_ms": 41.46,
+          "median_ms": 16.665,
+          "p95_ms": 16.904
+        },
+        "school": {
+          "avg_fps": 60.0,
+          "frames": 229,
+          "max_ms": 22.728,
+          "median_ms": 16.669,
+          "p95_ms": 16.941
+        },
+        "shop": {
+          "avg_fps": 60.0,
+          "frames": 307,
+          "max_ms": 23.538,
+          "median_ms": 16.666,
+          "p95_ms": 16.832
+        },
+        "shrine": {
+          "avg_fps": 60.1,
+          "frames": 144,
+          "max_ms": 19.662,
+          "median_ms": 16.662,
+          "p95_ms": 17.676
+        },
+        "street": {
+          "avg_fps": 56.6,
+          "frames": 3418,
+          "max_ms": 69.699,
+          "median_ms": 16.684,
+          "p95_ms": 25.18
+        },
+        "studio": {
+          "avg_fps": 60.0,
+          "frames": 165,
+          "max_ms": 21.22,
+          "median_ms": 16.665,
+          "p95_ms": 17.054
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 201.251,
+          "from": "street",
+          "to": "school"
+        },
+        {
+          "elapsed_ms": 115.166,
+          "from": "school",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 84.772,
+          "from": "street",
+          "to": "studio"
+        },
+        {
+          "elapsed_ms": 117.903,
+          "from": "studio",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 106.565,
+          "from": "street",
+          "to": "post"
+        },
+        {
+          "elapsed_ms": 119.357,
+          "from": "post",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 335.958,
+          "from": "street",
+          "to": "shop"
+        },
+        {
+          "elapsed_ms": 105.621,
+          "from": "shop",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 180.973,
+          "from": "street",
+          "to": "radio"
+        },
+        {
+          "elapsed_ms": 130.238,
+          "from": "radio",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 142.598,
+          "from": "street",
+          "to": "post"
+        },
+        {
+          "elapsed_ms": 269.573,
+          "from": "post",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 173.23,
+          "from": "street",
+          "to": "shrine"
+        },
+        {
+          "elapsed_ms": 204.755,
+          "from": "shrine",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 181.929,
+          "from": "street",
+          "to": "ferry"
+        },
+        {
+          "elapsed_ms": 203.956,
+          "from": "ferry",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 95.208,
+          "from": "street",
+          "to": "radio"
+        },
+        {
+          "elapsed_ms": 130.056,
+          "from": "radio",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 132.324,
+          "from": "street",
+          "to": "radio"
+        },
+        {
+          "elapsed_ms": 135.702,
+          "from": "radio",
+          "to": "street"
+        }
+      ]
+    },
+    "air": {
+      "session": "air-rerun",
+      "stages": 59,
+      "records": 47,
+      "roundtrip": true,
+      "metres": 355.898,
+      "input_represses": 2,
+      "walk_frames": {
+        "ferry": {
+          "avg_fps": 60.0,
+          "frames": 193,
+          "max_ms": 17.112,
+          "median_ms": 16.675,
+          "p95_ms": 16.877
+        },
+        "post": {
+          "avg_fps": 60.1,
+          "frames": 193,
+          "max_ms": 17.086,
+          "median_ms": 16.663,
+          "p95_ms": 16.845
+        },
+        "radio": {
+          "avg_fps": 59.7,
+          "frames": 639,
+          "max_ms": 33.367,
+          "median_ms": 16.668,
+          "p95_ms": 17.544
+        },
+        "school": {
+          "avg_fps": 60.0,
+          "frames": 227,
+          "max_ms": 21.72,
+          "median_ms": 16.671,
+          "p95_ms": 16.866
+        },
+        "shop": {
+          "avg_fps": 60.0,
+          "frames": 384,
+          "max_ms": 17.728,
+          "median_ms": 16.666,
+          "p95_ms": 16.812
+        },
+        "shrine": {
+          "avg_fps": 60.0,
+          "frames": 144,
+          "max_ms": 17.662,
+          "median_ms": 16.663,
+          "p95_ms": 16.823
+        },
+        "street": {
+          "avg_fps": 59.3,
+          "frames": 3103,
+          "max_ms": 33.652,
+          "median_ms": 16.673,
+          "p95_ms": 18.633
+        },
+        "studio": {
+          "avg_fps": 59.9,
+          "frames": 165,
+          "max_ms": 22.9,
+          "median_ms": 16.669,
+          "p95_ms": 17.619
+        }
+      },
+      "transitions": [
+        {
+          "elapsed_ms": 288.292,
+          "from": "street",
+          "to": "school"
+        },
+        {
+          "elapsed_ms": 119.287,
+          "from": "school",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 127.645,
+          "from": "street",
+          "to": "studio"
+        },
+        {
+          "elapsed_ms": 138.662,
+          "from": "studio",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 122.845,
+          "from": "street",
+          "to": "post"
+        },
+        {
+          "elapsed_ms": 133.726,
+          "from": "post",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 376.538,
+          "from": "street",
+          "to": "shop"
+        },
+        {
+          "elapsed_ms": 121.434,
+          "from": "shop",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 327.827,
+          "from": "street",
+          "to": "radio"
+        },
+        {
+          "elapsed_ms": 146.232,
+          "from": "radio",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 85.47,
+          "from": "street",
+          "to": "post"
+        },
+        {
+          "elapsed_ms": 166.506,
+          "from": "post",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 107.311,
+          "from": "street",
+          "to": "shop"
+        },
+        {
+          "elapsed_ms": 120.19,
+          "from": "shop",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 105.009,
+          "from": "street",
+          "to": "shrine"
+        },
+        {
+          "elapsed_ms": 125.154,
+          "from": "shrine",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 191.614,
+          "from": "street",
+          "to": "ferry"
+        },
+        {
+          "elapsed_ms": 150.185,
+          "from": "ferry",
+          "to": "street"
+        },
+        {
+          "elapsed_ms": 113.876,
+          "from": "street",
+          "to": "radio"
+        },
+        {
+          "elapsed_ms": 130.064,
+          "from": "radio",
+          "to": "street"
+        }
+      ]
+    }
+  },
+  "lane": {
+    "scope": "Temporary external input script inheriting tests/journey_runner.gd in main.tscn, isolated data, persistence off, no teleports",
+    "metres": 43.05,
+    "input_represses": 2,
+    "evidence": [],
+    "zone": "street",
+    "target_xz_metres": [
+      [
+        0,
+        18
+      ],
+      [
+        2,
+        13.7
+      ],
+      [
+        2,
+        9.2
+      ],
+      [
+        12.55,
+        9.2
+      ],
+      [
+        12.55,
+        2.98
+      ],
+      [
+        12.55,
+        9.2
+      ],
+      [
+        6.1,
+        9.2
+      ],
+      [
+        6.1,
+        2.98
+      ]
+    ],
+    "sample_grid": {
+      "x": [
+        0,
+        14
+      ],
+      "z": [
+        -4,
+        12
+      ],
+      "step": 0.1,
+      "points": 22701,
+      "actor_radius": 0.32,
+      "actor_height": 1.8,
+      "method": "Ground ray then standing capsule (+15 mm); local cross section only. No estimated area or navmesh."
+    }
+  },
+  "captures": {
+    "field/entrance.png": {
+      "method": "scripted input",
+      "sha256": "6984ac439bdea5c1b5a1e4139c6dd3a7ac048d3320880302d459242c7ecf7ead"
+    },
+    "field/back-lane.png": {
+      "method": "scripted input",
+      "sha256": "a385dd3e4a7f7782e0f4868d645fb118f8fcaf71f8e0da1f9aa90f47ceaf905e"
+    },
+    "field/shutter.png": {
+      "method": "scripted input",
+      "sha256": "187f80952e93d642dd996f26427364cd74a20f2577dff5e52bda46b9aa2d9021"
+    },
+    "field/ledger.png": {
+      "method": "scripted input",
+      "sha256": "82047b8e2ca5072487cf327399059e7e457b0e7d4fe6adaf91c469e45622f8b9"
+    },
+    "field/ferry.png": {
+      "method": "scripted input",
+      "sha256": "ae9e5bd252575759bdf72a5256e12f8716bb6a0a2293be5e3a942a9e858de17a"
+    },
+    "field/map.png": {
+      "method": "scripted input",
+      "sha256": "af6743d7285751e0f9a6796044efcecb78d81c43a5d47c7edb04a55ebe689785"
+    },
+    "field/chen.png": {
+      "method": "scripted input",
+      "sha256": "8767fe72826be584119d399dbff92f93e3c51a84a65998cb8f14577284a1d90b"
+    },
+    "field/wu.png": {
+      "method": "fixed scene camera",
+      "sha256": "f5faeb6075d9a140b775aa5cc914dfdf141c766860c81d659f2f7651bc9b8633"
+    }
+  }
+}

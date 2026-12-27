@@ -1,0 +1,16 @@
+{
+  "fps": 30,
+  "frames": 1549,
+  "duration": 51.633333,
+  "width": 1920,
+  "height": 1080,
+  "channels": 2,
+  "sample_rate": 48000,
+  "levels_db": {
+    "mean": -27.8,
+    "max": -3.6
+  },
+  "cuts": 15,
+  "input_clips": 3,
+  "sha256": "77aaff48530b1cc8c0ee3e2cfc75aa5d4b531f08dbb74a516f82d46bf985f05a"
+}

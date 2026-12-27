@@ -1,0 +1,18 @@
+suite,size,verdict,exit
+v60_cycles,1280x720,V60_CYCLES round_trips=20 checks=289 failures=0,0
+v60_field,1000x600,V60_FIELD views=41 failed=0,0
+title,1280x720,"TITLE_VIEW_OK: cover, 3D desk, focus, options, score player, credits, 640/1920 layouts; 7 captures",0
+passage,1280x720,"PASSAGE_OK: 26 checks; 5 frames; quick repeat, interruption and hidden UI",0
+v60_edges,960x540,V60_EDGES checks=31 failures=0,0
+v60_close,960x540,V60_CLOSE checks=14 failures=0,0
+v60_access,640x360,"V60_ACCESS (640, 360) checks=39 failures=0",0
+v60_cases,640x360,V60_CASES checks=205 failures=0 permutations=0,0
+v60_access,800x600,"V60_ACCESS (800, 600) checks=39 failures=0",0
+v60_cases,800x600,V60_CASES checks=205 failures=0 permutations=0,0
+v60_access,960x540,"V60_ACCESS (960, 540) checks=39 failures=0",0
+v60_cases,960x540,V60_CASES checks=205 failures=0 permutations=0,0
+v60_access,1280x720,"V60_ACCESS (1280, 720) checks=39 failures=0",0
+v60_cases,1280x720,V60_CASES checks=205 failures=0 permutations=0,0
+v60_access,1920x1080,"V60_ACCESS (1920, 1080) checks=39 failures=0",0
+v60_cases,1920x1080,V60_CASES checks=205 failures=0 permutations=0,0
+v60_mixer,WASAPI,V60_METER checks=40 failures=0,0

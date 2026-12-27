@@ -1,0 +1,9 @@
+series,route,phase,exe,resolution,cache_from,stages,switches,main,side,ending,bike,seat,bowl,metres,represses
+pub6Street,street,walk,True,1280x720,fresh,59,8,0,21,,0,1,0,267.5,0
+pub6Street,street,resume,True,1280x720,pub6Street,2,0,0,21,,0,1,0,0.0,0
+pub6ReverseRun1,reverse,walk,True,800x600,fresh,59,10,0,21,,1,0,1,306.5,0
+pub6ReverseRun1,reverse,resume,True,800x600,pub6ReverseRun1,2,0,0,21,,1,0,1,0.0,0
+pub6SoloRun1,main,walk,True,1280x720,fresh,59,20,47,0,end_air,,,,355.9,0
+pub6First,before,walk,True,1280x720,fresh,117,28,47,21,end_air,0,1,0,623.2,0
+pub6LastRun2,after,walk,True,1280x720,pub6First,117,30,47,21,end_paper,1,0,1,699.3,0
+pub6Movie,movie,walk,False,1920x1080,fresh,59,8,0,21,,0,1,0,267.2,0

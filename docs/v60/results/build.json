@@ -1,0 +1,184 @@
+{
+  "project": "AureliusWu/Hollow",
+  "release": "v6.0.0",
+  "platform": "Windows x64",
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "renderer": "gl_compatibility",
+  "baseline": "3e6fd9bf6043515c2c640fbc8591fe1b6aad898d",
+  "game_commit": "de01cca520010e1908bd8a07da329bf49a4cab2c",
+  "git_objects": {
+    "project.godot": "f7b58402bdc6780e219de13cbfccb697c860790d",
+    "export_presets.cfg": "a752f97e6ee32c8797678712453fb126e3ae55ba",
+    "assets": "e6ab723805d7a8bc39ef64c2eb03c69d6177df46",
+    "scripts": "38b332a36bd33b816f854d28cc2d680cb0f6a47b",
+    "scenes": "271fa4740a15a742b3449129cb59fb508f1da30e",
+    "tests/journey_runner.gd": "3e7576f12385e59fb5ed95ef6266ed8155c96f22",
+    "tests/v60_walk.gd": "43b599903360bd2fc8bb4f717b9561d07a540d1d",
+    "tests/persistence_runner.gd": "9f46a14636fbba787d9cc7ec418e4ad329e83e47",
+    "tools/installer/Hollow.wxs": "27949101b64671c71ff87acca87f0a7b406305ae",
+    "tools/使用说明.txt": "c5424c67d899a0d06b442c0e7d74002e090c2936",
+    "tools/export_windows.ps1": "51255f40305c35f29477f2f2c7e9f5f3a73f7bdc",
+    "tools/package_windows.ps1": "9e64cb2727f974921dc624aa35f1bf51e915b70e",
+    "tools/build_msi.ps1": "ac00354bff218d85a02991fd05baec33bcd3201d"
+  },
+  "export": {
+    "run": "abe8c5f9d8424b35ba18074b1ce74464-1",
+    "saved_paths": 811,
+    "vulkan_cache_entries": 160,
+    "shader_classes": 68
+  },
+  "packed_game": {
+    "bytes": 158314820,
+    "sha256": "81ccec4e6d2c8ba2317a3f2c47c3bf1ea283855f3c5ee5bde0227b54f08042d4"
+  },
+  "game_ci": "https://github.com/AureliusWu/Hollow/actions/runs/52054976979",
+  "real_render_ci": "https://github.com/AureliusWu/Hollow/actions/runs/52056112218",
+  "user_interface_checks": {
+    "desktop": "Windows",
+    "device": "NVIDIA GeForce GTX 1070 Ti",
+    "driver": "560.94",
+    "opengl_persistence": 87,
+    "angle_persistence": 87,
+    "zip_data_checks": 59,
+    "headless": 54,
+    "display": 17
+  },
+  "local_working_archive": {
+    "Hollow-6.0.0-Atelier.zip": {
+      "bytes": 11985603,
+      "sha256": "c4987a827eff6b7578371a33a01b46edca6485ce527eeb417e927c232c5d7ccc"
+    }
+  },
+  "published_files": {
+    "Hollow-6.0.0-Windows-x64.zip": {
+      "bytes": 192419671,
+      "sha256": "da9fe291e5c4cf854fa4b7b47c142d2a31f3fff3b5fb03b5b6ff1bd7ee2104d3"
+    },
+    "Hollow-6.0.0-Windows-x64.msi": {
+      "bytes": 178667520,
+      "sha256": "a4201fed71ef791b22f23b3bc9ffe95afead792b06d4f63d2f42be6e89f1b408"
+    },
+    "Hollow-6.0.0-Preview.mp4": {
+      "bytes": 108617462,
+      "sha256": "77aaff48530b1cc8c0ee3e2cfc75aa5d4b531f08dbb74a516f82d46bf985f05a"
+    },
+    "Hollow-6.0.0-Street-Walk.mp4": {
+      "bytes": 338772570,
+      "sha256": "ccd6a21fa266cb8bc149b7bd550741cea7d6c8500d65054621a623b0af4e859c"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 376,
+      "sha256": "f22e93992d8786ce47e23b264555dc5ae5c4df09ff942f5904022997ee3bc6d4"
+    }
+  },
+  "results": {
+    "audio.csv": {
+      "bytes": 692,
+      "sha256": "bf6c382191057262bcf23e8fc912cbff6b0762d1b30206681cd663259542560c"
+    },
+    "chapters.csv": {
+      "bytes": 722,
+      "sha256": "c8247a33e53201e2246667c766a62ef5e3ac48bddfcf8c2898225f78cb2a82dc"
+    },
+    "doors.csv": {
+      "bytes": 4638,
+      "sha256": "bd5e5921eaf26d5c017874b52c2b067c362a5f6656d806b06b4b1be0335dc9a6"
+    },
+    "earlier-doors.csv": {
+      "bytes": 1785,
+      "sha256": "040fc54b212e7a0f9bd8efca66750d0aef39e0e04b26689fff04292223482954"
+    },
+    "first-v60-1080p.csv": {
+      "bytes": 661,
+      "sha256": "7d7e0cf923f457e49d59021572907cfb45181c75aa49ad5707e2bfb47adc5b09"
+    },
+    "frame-inspection.csv": {
+      "bytes": 386,
+      "sha256": "1514f12444fd1583c76f01be7bead2a29f83ff6acc6182e63b9f496c1351c64a"
+    },
+    "github-render.csv": {
+      "bytes": 977,
+      "sha256": "56b1c2dfa8099b0a8f2089611b321eac70901249f1663a8c9d0c6e708c78c08c"
+    },
+    "headless.csv": {
+      "bytes": 1452,
+      "sha256": "58c208d2f03e613cf7d4a6dcdc36c1276676b8c1d5771ba4fe38515f3e04fa11"
+    },
+    "installer.json": {
+      "bytes": 3297,
+      "sha256": "c74ed235f2d2b5e5c03779a36db5ea18859860d703edb1e015dfecb48d810765"
+    },
+    "interactive.csv": {
+      "bytes": 385,
+      "sha256": "5ccb73e37a7f036c042b2cfd4754b088c02a6cce7bb1dae9eff69fd7834430c7"
+    },
+    "movie-frames.csv": {
+      "bytes": 1961,
+      "sha256": "069f3cd0caca956a75797e2e6c46d658c510f5d62c3b9bc26adbcbeb079bcb1c"
+    },
+    "movie.json": {
+      "bytes": 575,
+      "sha256": "8ddd15463beca3d50cac13e369cd7cc45f37644476cfdf03d619a4d4ac39b3db"
+    },
+    "paper-readback.csv": {
+      "bytes": 405,
+      "sha256": "dfb01b758f3e9cf999356a02f57f84f5ff1631e5ebdc1ef8ee2dc7b2677ff41a"
+    },
+    "payload.csv": {
+      "bytes": 633,
+      "sha256": "3943c48e1599dbfbe1a5bec88366ef5fbdbce29d1d6af5bbc257db9c81d36311"
+    },
+    "preview-packed-v60-1080p.csv": {
+      "bytes": 654,
+      "sha256": "96fab54cde244ded19a3d8dc1c4382f9ae084b770881bbcced9e6af83a5343e2"
+    },
+    "preview-v60-1080p.csv": {
+      "bytes": 643,
+      "sha256": "c02108a82fae8882051cb16c1a6cc0874b851afa1fa5e277e8af9e4fe757c437"
+    },
+    "preview.csv": {
+      "bytes": 885,
+      "sha256": "e28a1868a563efa0b4de95da847f79f18d6a40c80589c1fef49392ea07c6d783"
+    },
+    "preview.json": {
+      "bytes": 306,
+      "sha256": "43b8f995a91d92b8a250b58246a0cbe7b6287bbc49f67e6cc0033c1a2d5e78af"
+    },
+    "recovered.csv": {
+      "bytes": 343,
+      "sha256": "152d223d0f73e4a2bf97c969c93d776fef74d9d6284c80c05d9b436b575033f0"
+    },
+    "round-trips.csv": {
+      "bytes": 1014,
+      "sha256": "6a7c4910c7a7bb6f6f49c3c33ed4dfc3f4344332cfd954b7dfb499d3191c6c6a"
+    },
+    "shutdown.csv": {
+      "bytes": 1698,
+      "sha256": "d8c78a680006cc3ffc9b2ae05d779991bfb68d9caaed7e7245e419d1c1a59a3e"
+    },
+    "v51-1080p.csv": {
+      "bytes": 657,
+      "sha256": "bc927618445df10d27142fb9341c213f80cab32ead41aecc17e0981407288f2e"
+    },
+    "v51-continued.csv": {
+      "bytes": 538,
+      "sha256": "b11f46587f62952c78c7f4f0976e8fd36aa9cc676ca4be898f091ebb15e451b8"
+    },
+    "walk.ffmetadata": {
+      "bytes": 940,
+      "sha256": "e07fee4b66474508fc420fa13e2f36dc56fe63fb5328a27d3898f3ac2e195681"
+    },
+    "walk.zh-Hans.srt": {
+      "bytes": 2269,
+      "sha256": "d63e9f3f279b4939de616d2bbf750ab30ae7b383795f18a8f18c21daf686645a"
+    },
+    "windows-visual.csv": {
+      "bytes": 1182,
+      "sha256": "5a192e03e3de8a296af5de7285eabcd6512d90e37fd5aeeea3331d29bfef7cfe"
+    },
+    "windows-walks.csv": {
+      "bytes": 709,
+      "sha256": "9333d2e912c22dc0d48d71161b93cd8116807ff4ec3b2913dc3ccdb3e0f967bf"
+    }
+  }
+}

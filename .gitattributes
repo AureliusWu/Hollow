@@ -18,3 +18,7 @@
 # Preserve the upstream license blobs byte-for-byte (one original trailing space).
 /assets/fonts/*-OFL.txt -text whitespace=-blank-at-eol
 /tools/*.txt text eol=lf
+# Keep the release evidence byte-identical to the checksums on Windows.
+/docs/v60/results/*.csv text eol=lf
+/docs/v60/results/*.ffmetadata text eol=lf
+/docs/v60/results/*.srt text eol=lf
