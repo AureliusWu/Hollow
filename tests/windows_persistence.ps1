@@ -6,7 +6,10 @@ function Invoke-GodotCheck([string]$Executable, [string[]]$Arguments, [string]$N
     $stdout = Join-Path $qa "$Name.out.log"
     $stderr = Join-Path $qa "$Name.err.log"
     $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-    if (-not $process.WaitForExit(120000)) {
+    # Cold ANGLE runs on the shared software renderer have taken 109 s.
+    # Give the real EXE a margin without changing any success checks.
+    $timeoutMs = if ($Name -eq 'exported-exe-persistence') { 240000 } else { 120000 }
+    if (-not $process.WaitForExit($timeoutMs)) {
         $process.Kill()
         throw "$Name timed out"
     }

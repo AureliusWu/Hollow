@@ -25,7 +25,8 @@ $paths=@{main='--qa-case';before='--qa-case --qa-street';after='--qa-case --qa-s
 if($record){
     $target=& (Join-Path $root 'tools/find_godot.ps1') -Godot $Godot
     $encoder=(Get-Command $FFmpeg -CommandType Application).Source
-    $opts+=' --main-pack "'+$pack+'" --fixed-fps 30 --write-movie "'+$output+'/walk.avi"'
+    $pack=& (Join-Path $PSScriptRoot 'movie_pack.ps1') -Pack $pack -Folder $output -Size $Size
+    $opts+=' --path "'+(Split-Path -Parent $pack)+'" --main-pack "'+$pack+'" --fixed-fps 30 --write-movie "'+$output+'/walk.avi"'
 } else {
     $opts+=' --audio-driver Dummy'
 }
@@ -83,6 +84,7 @@ try {
         if(($initial.street_file|ConvertTo-Json -Depth 10 -Compress) -ne ($restored.street_file|ConvertTo-Json -Depth 10 -Compress)){throw 'Street file changed across relaunch'}
     }
     if($record){
+        & (Join-Path $PSScriptRoot 'movie_pack.ps1') -Video "$output/walk.avi" -Size $Size
         & $encoder -hide_banner -loglevel error -nostdin -n -i "$output/walk.avi" -map 0:v:0 -map 0:a:0 -c:v libx264 -pix_fmt yuv420p -crf 19 -preset fast -c:a aac -b:a 160k -movflags +faststart "$output/walk.mp4"
         if($LASTEXITCODE){throw 'Movie encoding failed'}
         & $encoder -hide_banner -nostdin -xerror -i "$output/walk.mp4" -af volumedetect -f null - 2> "$output/movie.txt"
