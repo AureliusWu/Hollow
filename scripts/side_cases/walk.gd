@@ -50,8 +50,7 @@ func enter(zone: String, initial: bool) -> void:
     paths=null
     tray_tween=null
     sound.enter(zone)
-    game.photo_notice_end=0
-    game.photo_notice.hide()
+    game._clear_notice()
     if not initial:
         if not file.facts.is_empty(): file.safe=""
         if zone in R.VISITS and zone not in file.seen: file.seen.append(zone)

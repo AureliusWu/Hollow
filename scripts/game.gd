@@ -75,7 +75,7 @@ var crosshair: Label
 var photo_notice: Label
 var photo_busy: bool = false
 var crossing := false
-var photo_notice_end: int = 0
+var notice_seconds_left := 0.0
 var witness_panel_mode: bool = false
 var tape_active: bool = false
 var tape_step: int = -1
@@ -279,7 +279,7 @@ func _close_modal() -> void:
     page = ""
     folio.hide()
     hud.set_modal(false)
-    if photo_notice_end>Time.get_ticks_msec(): photo_notice.show()
+    photo_notice.visible = notice_seconds_left > 0.0
     _update_location_label()
     _update_objective()
     player.can_move = true
@@ -540,9 +540,7 @@ func _process(_delta: float) -> void:
         world.deck.running = tape_active or page == "sync"
     if player.can_move and player.is_on_floor() and not modal.visible:
         ambience.walk(Vector2(player.velocity.x, player.velocity.z).length() * minf(_delta, 0.1))
-    if photo_notice.visible and Time.get_ticks_msec() >= photo_notice_end:
-        photo_notice.visible = false
-        hud.queue_redraw()
+    _advance_notice(_delta)
     if modal.visible:
         return
     # A seat follows the literal ray rather than the evidence assist cone. An
@@ -695,13 +693,7 @@ func _capture_photo() -> void:
     var path: String = Screenshots.store(frame, current_zone,
         Time.get_datetime_string_from_system(), Time.get_ticks_msec())
     photo_busy = false
-    hud.queue_redraw()
-    photo_notice.visible = not modal.visible
-    photo_notice_end = Time.get_ticks_msec() + 4500
-    if path == "":
-        photo_notice.text = "截图保存失败：请检查用户目录写入权限"
-    else:
-        photo_notice.text = "截图已保存  ·  " + path.get_file()
+    _show_notice("截图保存失败：请检查用户目录写入权限" if path == "" else "截图已保存  ·  " + path.get_file(), 4500)
 
 func _interact(id: String) -> void:
     if neighbors.act(id): return
@@ -991,9 +983,23 @@ func _show_notice(text: String, lifetime_ms := 10000) -> void:
     if photo_notice == null:
         return
     photo_notice.text = text
+    notice_seconds_left = lifetime_ms / 1000.0
+    photo_notice.visible = not modal.visible and notice_seconds_left > 0.0
     hud.queue_redraw()
-    photo_notice.visible = not modal.visible
-    photo_notice_end = Time.get_ticks_msec() + lifetime_ms
+
+func _clear_notice() -> void:
+    notice_seconds_left = 0.0
+    photo_notice.hide()
+    hud.queue_redraw()
+
+func _advance_notice(delta: float) -> void:
+    # Only count time on screen. Initial rendering and reading the recovery
+    # dialog may take longer than the notice's entire lifetime.
+    if modal.visible or not photo_notice.is_visible_in_tree():
+        return
+    notice_seconds_left -= delta
+    if notice_seconds_left <= 0.0:
+        _clear_notice()
 
 func _persist(data: Dictionary) -> bool:
     if not persistence_enabled:
